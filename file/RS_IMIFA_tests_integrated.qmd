@@ -1,0 +1,2762 @@
+---
+title: "RS-IMIFA: integrated experimental notebook"
+subtitle: "Historical exploration, fixed-G validation, initial PYP study, and second-round sensitivity cases"
+lang: zh
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: false
+    embed-resources: true
+execute:
+  echo: true
+  warning: true
+  message: false
+params:
+  source_dir: "second_round"
+  result_dir: "rs_qmd_results"
+  selected_case: "none"
+  n_iter: 1200
+  burn: 400
+  thin: 4
+  G_max: 80
+  data_seed: 200
+  fit_seed: 700
+---
+
+# Purpose and execution rules
+
+This notebook consolidates the historical tests in `ssgibbs.qmd`, `mifa.qmd`, `imifa_test.qmd`, `testmifa(1).R`, `runimifa.R`, and the previous second-round local-case QMD. The historical simulation plan and the **reported** second-round diagnostics are also preserved below. This is a **testing** file; the methodology and full historical derivations are in `RS_IMIFA_methods_integrated.qmd`.
+
+**Current implementation:** The only sampler loaded by the active testing engine is `second_round/group_sparse_imifa.R`. The generator and native baseline wrapper come from `second_round/pilot_sparse_imifa_simulation.R`. No inline historical sampler overrides them. Historical code is archived in executable-looking R chunks with `eval: false` and is **not part of current-model tests** unless explicitly and separately activated.
+
+The first step is to run the `setup` chunk. Then run one `run_case("case_id")` chunk in RStudio/Positron, or set `selected_case` in the YAML and render one case. Other case chunks are opt-in. By default, a full Quarto render does **not** launch dozens of MCMC runs.
+
+Minimal local layout:
+
+```text
+project/
+  RS_IMIFA_methods_integrated.qmd
+  RS_IMIFA_tests_integrated.qmd
+  second_round/
+    group_sparse_imifa.R
+    pilot_sparse_imifa_simulation.R
+    ...
+```
+
+The scripts expect `clue` and `mclust`; the native IMIFA comparison additionally needs installed `IMIFA` and `Rfast`. Never run the earlier truth-initialized examples as evidence of unsupervised clustering performance. `truth` passed to second-round fit is for post-fit evaluation, not constructing the initializer.
+
+**Test rationale.** For 150 observations, use the same nested master data with $q^*=(2,3,4)$, five active variables and loadings $(2,4,6)$. Diagnose p=20 Ginit5 and p=60 Ginit10 first; use p5 to characterize tiny extra occupied clusters and strong3 Ginit2 to exercise real opening. Report $G$ *and* ARI, modal-$G$ selection, accepted-split counts, birth persistence, slice-cap hits and matched posterior covariance. Do not tune to p150/240 stress outputs.
+
+## Experimental phases and controls
+
+| Phase | Main scenario | Purpose | Statistical target changed? |
+|---|---|---|---|
+| Smoke | quick p20, p60, strong3 | Check interface and diagnostics | No |
+| Initialisation | p5/p20/p60 and Ginit 5/10/15/20; hc/kmeans/projection | Assess multimodality and over-splitting | No |
+| Kernel ablation | same X and common external z, label / empty-index / split on-off | Measure effective mode exploration | No, provided each kernel is valid |
+| True opening | strong3, identifiable5, original-five | Check large accepted, persistent new components | No |
+| Proposal sensitivity | attempts, scale, refine, loading proposal | Locate low split acceptance from joint H/Q mismatch | No |
+| Spectral initialization | pooled/local/none with fixed z, projected/unprojected hc | Separate starting parameters from starting partition | No |
+| PYP prior | learned/fixed/DP spike | Change mixture hyperprior and occupied count preference | **Yes** |
+| Sparsity & geometry | partial overlap, unequal support, imbalance, reversed signal strength | Test row structure and clustering interaction | Different DGPs |
+| Boundary/stress | larger initial G, p150/p240 and cap320 | Measure computational boundary, without tuning | Cap changes finite approximation |
+
+## Reported second-round results (historical reference, not rerun)
+
+The following numbers were reported by the supplied second-round audit for a single dataset and fitting seed. They are **not** outputs of the newly authored notebook until cases are actually executed.
+
+| Scenario | G mode | $P(G=G^*)$ | ARI | Reading |
+|---|---:|---:|---:|---|
+| nested p5 / Ginit5 | 5 | 0.055 | 0.693 | Several small extra components |
+| nested p20 / Ginit5 | 3 | 0.730 | 0.792 | Better mode under this chain |
+| nested p20 / Ginit10 | 3 | 0.720 | 0.693 | Initialization sensitivity remains |
+| nested p60 / Ginit5 | 3 | 0.995 | 0.544 | G correct but allocation imperfect |
+| nested p60 / Ginit10 | 2 | 0.000 | 0.316 | Wrong merge persists |
+| strong3 / Ginit2 | 3 | 0.825 | 0.941 | Accepted large and persistent birth |
+| identifiable5 / Ginit2 | 7 | 0.085 | 0.349 | Opening/partition mixing still unstable |
+| p60 / Ginit15 | 3 | 1.000 | near 0 | G alone is not sufficient |
+
+Cases that turn `split_merge` on/off may consume RNG differently even when no split is accepted. A difference in ARI without an actual accepted move does **not** prove that move improved the chain. The p5 $G=4$ posterior may include a singleton or tiny extra component; do not force $G=3$ solely to match the DGP.
+
+---
+
+# Current second-round testing engine
+
+The core helpers and opt-in case catalogue below come from the previous second-round local QMD, with source-file/version checks and a correction to active-block covariance evaluation (permutation matching by the estimated **partition**, conditional on equal G). It reads **the latest local second_round R files at execution time**, and is not a copy of the sampler.
+
+## 0. 初始化与公共函数
+
+```{r}
+#| label: setup
+#| include: true
+#| echo: false
+if (!exists("params", inherits = FALSE)) {
+  params <- list(source_dir = "second_round", result_dir = "rs_qmd_results",
+                 selected_case = "none", n_iter = 1200L, burn = 400L,
+                 thin = 4L, G_max = 80L, data_seed = 200L, fit_seed = 700L)
+}
+
+if (!requireNamespace("clue", quietly = TRUE) ||
+    !requireNamespace("mclust", quietly = TRUE)) {
+  stop("请先安装 R 包: install.packages(c('clue', 'mclust'))")
+}
+
+candidates <- unique(c(params$source_dir, "second_round", ".", "../second_round"))
+valid <- vapply(candidates, function(d) {
+  file.exists(file.path(d, "group_sparse_imifa.R")) &&
+    file.exists(file.path(d, "pilot_sparse_imifa_simulation.R"))
+}, logical(1))
+if (!any(valid)) stop("找不到 second_round 的两个 R 源文件。请修改 YAML source_dir 或工作目录。")
+source_dir <- normalizePath(candidates[which(valid)[1L]], mustWork = TRUE)
+model_path <- file.path(source_dir, "group_sparse_imifa.R")
+sim_path <- file.path(source_dir, "pilot_sparse_imifa_simulation.R")
+source(model_path)
+source(sim_path)
+model_md5 <- unname(tools::md5sum(model_path))
+sim_md5 <- unname(tools::md5sum(sim_path))
+output_dir <- params$result_dir
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+cat("Model:", model_path, "\nMD5:", model_md5, "\nResults:", output_dir, "\n")
+
+# Defaults: one data seed, one fit seed, and the reported second-round chain.
+base_case <- list(dgp = "nested", p = 20L, G_init = 5L, K = 8L,
+                  G_max = as.integer(params$G_max),
+                  n_iter = as.integer(params$n_iter),
+                  burn = as.integer(params$burn), thin = as.integer(params$thin),
+                  data_seed = as.integer(params$data_seed),
+                  fit_seed = as.integer(params$fit_seed),
+                  init_method = "hc", init_projection = TRUE,
+                  spectral_init = "pooled", external_z = FALSE,
+                  label_moves = TRUE, empty_label_moves = TRUE,
+                  split_merge = TRUE, split_attempts = 1L,
+                  split_scale = 1, split_refine = 6L,
+                  split_loading_proposal = "both",
+                  split_direction_probability = 0.5,
+                  split_gate_floor = 0.01,
+                  learn_alpha = TRUE, learn_discount = TRUE,
+                  pyp_concentration = 0.5, pyp_discount = 0.1,
+                  kappa = 0, slice_rho = 0.75, mu_sd = 1)
+
+case_book <- list()
+add_case <- function(id, ...) {
+  updates <- list(...)
+  unknown <- setdiff(names(updates), names(base_case))
+  if (length(unknown)) stop("Unknown fields: ", paste(unknown, collapse = ", "))
+  conf <- modifyList(base_case, updates)
+  conf$id <- id
+  if (conf$n_iter <= conf$burn) stop(id, ": n_iter must exceed burn")
+  if (conf$G_init > conf$G_max) stop(id, ": G_init exceeds G_max")
+  case_book[[id]] <<- conf
+  invisible(id)
+}
+
+# Simulation data: p=5/20/60/150/240 all come from the same p=240 master.
+subset_sim <- function(sim, p) {
+  ix <- seq_len(p)
+  sim$X <- sim$X[, ix, drop = FALSE]
+  sim$X_cluster <- lapply(sim$X_cluster, function(a) a[, ix, drop = FALSE])
+  sim$noise <- lapply(sim$noise, function(a) a[, ix, drop = FALSE])
+  sim$Lambda <- lapply(sim$Lambda, function(a) a[ix, , drop = FALSE])
+  sim$Sigma <- lapply(sim$Sigma, function(a) a[ix, ix, drop = FALSE])
+  sim$gamma_true <- sim$gamma_true[ix, , drop = FALSE]
+  sim$active <- lapply(seq_len(sim$G), function(g) which(sim$gamma_true[, g] != 0))
+  sim$covariance_distance <- outer(seq_len(sim$G), seq_len(sim$G),
+    Vectorize(function(g, h) norm(sim$Sigma[[g]] - sim$Sigma[[h]], "F")))
+  sim$p <- p
+  sim
+}
+
+sim_cache <- new.env(parent = emptyenv())
+make_sim <- function(conf) {
+  key <- paste(conf$dgp, conf$p, conf$data_seed, sep = "_")
+  if (exists(key, envir = sim_cache, inherits = FALSE))
+    return(get(key, envir = sim_cache, inherits = FALSE))
+  s <- conf$data_seed
+  if (conf$dgp == "nested") {
+    master <- simfun_study(n = 50, p = 240, q = c(2, 3, 4), active = 5,
+                           loadings = c(2, 4, 6), psi = 1, seed = s)
+    sim <- subset_sim(master, conf$p)
+  } else if (conf$dgp == "strong3") {
+    sim <- simfun_study(n = 50, p = 30, q = rep(2, 3),
+      active = list(1:6, 7:12, 13:18), loadings = rep(6, 3), psi = 1, seed = s)
+  } else if (conf$dgp == "ident5") {
+    sim <- simfun_study(n = 30, p = 40, q = rep(2, 5),
+      active = list(1:6, 7:12, 13:18, 19:24, 25:30),
+      loadings = rep(6, 5), psi = 1, seed = s)
+  } else if (conf$dgp == "old5") {
+    sim <- simfun_study(n = rep(30, 5), p = 60, q = 1:5,
+      active = 5, loadings = 2:6, psi = 1, seed = s + 1L)
+  } else if (conf$dgp == "partial") {
+    sim <- simfun_study(n = 50, p = 60, q = c(2, 3, 4),
+      active = list(1:5, c(1,2,6,7,8), c(1,2,9,10,11)),
+      loadings = c(2, 4, 6), psi = 1, seed = s + 1L)
+  } else if (conf$dgp == "unequal") {
+    sim <- simfun_study(n = 50, p = 60, q = c(2, 3, 4),
+      active = list(1:5, 1:10, 1:15), loadings = c(2, 4, 6),
+      equal_energy = TRUE, psi = 1, seed = s + 2L)
+  } else if (conf$dgp == "imbalance") {
+    sim <- simfun_study(n = c(75, 50, 25), p = 60, q = c(2, 3, 4),
+      active = 5, loadings = c(2, 4, 6), psi = 1, seed = s + 3L)
+  } else if (conf$dgp == "reverse") {
+    sim <- simfun_study(n = 50, p = 60, q = c(2, 3, 4),
+      active = 5, loadings = c(6, 4, 2), psi = 1, seed = s)
+  } else stop("Unknown DGP: ", conf$dgp)
+  assign(key, sim, envir = sim_cache)
+  sim
+}
+
+# Matched initialization for kernel ablation: constructed only from X.
+common_initial_z <- function(X, G_init, method, projection, fit_seed) {
+  N <- nrow(X); P <- ncol(X)
+  X0 <- X
+  if (projection) {
+    centered <- scale(X, center = TRUE, scale = FALSE)
+    eig <- eigen(crossprod(centered)/(N - 1), symmetric = TRUE)
+    selected <- which(eig$values > (1 + sqrt(P/(N - 1)))^2)
+    if (!length(selected)) selected <- seq_len(min(8L, P - 1L, N - 1L))
+    X0 <- centered %*% eig$vectors[, selected, drop = FALSE]
+  }
+  if (method == "hc") {
+    return(as.integer(mclust::hclass(
+      if (ncol(X0) >= N) mclust::hcEII(X0) else mclust::hcVVV(X0),
+      G = G_init)))
+  }
+  if (method == "kmeans") {
+    set.seed(fit_seed + 10000L)
+    return(kmeans(X0, centers = G_init, nstart = 10)$cluster)
+  }
+  stop("external_z only supports hc/kmeans")
+}
+
+mode_integer <- function(x) as.integer(names(which.max(table(x))))
+
+# Oracle allocation uses known simulation parameters for EVALUATION ONLY.
+oracle_partition_ari <- function(sim) {
+  p <- ncol(sim$X)
+  logp <- vapply(seq_len(sim$G), function(g) {
+    R <- chol(sim$Sigma[[g]])
+    white <- forwardsolve(t(R), t(sim$X))
+    log(sim$n[g] / sum(sim$n)) - 0.5 *
+      (p * log(2 * pi) + 2 * sum(log(diag(R))) + colSums(white^2))
+  }, numeric(nrow(sim$X)))
+  mclust::adjustedRandIndex(sim$z_true, max.col(logp, ties.method = "first"))
+}
+
+active_covariance_error <- function(fit, sim) {
+  if (fit$pyp$G_summary$mode != sim$G || length(fit$Sigma) != sim$G)
+    return(NA_real_)
+  # Align fitted components to true groups by maximum overlap of their partitions.
+  # This mapping is for evaluation ONLY, and never changes the sampler.
+  tab <- table(factor(sim$z_true, levels = seq_len(sim$G)),
+               factor(fit$z_hat, levels = seq_len(sim$G)))
+  match_est <- as.integer(clue::solve_LSAP(tab, maximum = TRUE))
+  mean(vapply(seq_len(sim$G), function(g) {
+    ind <- which(sim$gamma_true[, g] != 0)
+    A <- fit$Sigma[[match_est[g]]][ind, ind, drop = FALSE]
+    B <- sim$Sigma[[g]][ind, ind, drop = FALSE]
+    norm(A - B, "F") / max(norm(B, "F"), .Machine$double.eps)
+  }, numeric(1)))
+}
+
+# One compact diagnostic row; row metrics are modal-G post-processing summaries.
+summarize_fit <- function(fit, sim, conf, elapsed, warnings) {
+  G <- fit$G_store
+  d <- fit$iteration_diagnostics
+  sp <- fit$split_diagnostics
+  births <- subset(fit$birth_events, source != "initial")
+  half <- max(1L, length(G) %/% 2L)
+  proposals <- if (is.null(sp)) numeric() else sp$log_ratio[sp$splitting]
+  proposals <- proposals[is.finite(proposals)]
+  parts <- fit$pyp$component_summary
+  sizes <- parts$dahl_size[parts$dahl_size > 0]
+  prior_terms <- if (is.null(sp)) numeric() else
+    sp$log_prior_over_proposal[sp$splitting]
+  prior_terms <- prior_terms[is.finite(prior_terms)]
+  data.frame(
+    id = conf$id, dgp = conf$dgp, p = ncol(sim$X), N = nrow(sim$X),
+    G_true = sim$G, G_init = conf$G_init, K = fit$settings$K,
+    init_method = conf$init_method, projection = conf$init_projection,
+    external_z = conf$external_z, spectral = conf$spectral_init,
+    learned_PYP = conf$learn_alpha && conf$learn_discount,
+    split_merge = conf$split_merge,
+    initial_sizes = paste(as.integer(table(fit$data_info$initial_partition)), collapse = "/"),
+    initial_ARI = mclust::adjustedRandIndex(
+      sim$z_true, fit$data_info$initial_partition),
+    G_mode = fit$pyp$G_summary$mode,
+    P_Gtrue = mean(G == sim$G),
+    G_first = mode_integer(G[seq_len(half)]),
+    G_second = mode_integer(G[-seq_len(half)]),
+    G_changes = sum(diff(G) != 0),
+    ARI = fit$clustering$ARI,
+    oracle_ARI = oracle_partition_ari(sim),
+    covariance_active_RE = active_covariance_error(fit, sim),
+    dahl_sizes = paste(as.integer(sizes), collapse = "/"),
+    row_F1 = paste(round(fit$row_summary$F1, 3), collapse = "/"),
+    q_mode = paste(fit$factor_summary$q_mode, collapse = "/"),
+    slice_births = sum(d$slice_births),
+    split_attempts = sum(d$split_attempts),
+    split_accepted = sum(d$split_accepted),
+    split_best_logratio = if (length(proposals)) max(proposals) else NA_real_,
+    split_best_log_H_over_Q = if (length(prior_terms)) max(prior_terms) else NA_real_,
+    empty_loglik_gap = if (all(is.na(d$empty_loglik_gap))) NA_real_ else
+      mean(d$empty_loglik_gap, na.rm = TRUE),
+    merge_accepted = sum(d$merge_accepted),
+    large_persistent_births = sum(births$lifetime >= 20 & births$max_size >= 5),
+    slice_cap_fraction = fit$pyp$slice_summary$cap_hit_probability,
+    state_prefix_max = max(fit$state_prefix_store),
+    alpha_mean = unname(fit$pyp$alpha_summary["mean"]),
+    discount_mean = unname(fit$pyp$discount_summary["mean"]),
+    label_fixed_accept = unname(fit$pyp$move_acceptance["fixed_sticks"]),
+    label_empty_accept = unname(fit$pyp$move_acceptance["adjacent_empty"]),
+    runtime_sec = elapsed, warning_count = length(warnings),
+    stringsAsFactors = FALSE
+  )
+}
+
+# Make the default case catalog; each call below executes exactly one case.
+for (p in c(5L, 20L, 60L)) for (g in c(5L, 10L))
+  add_case(sprintf("p%d_G%d", p, g), p = p, G_init = g)
+for (p in c(10L, 30L, 40L, 50L)) for (g in c(5L, 10L))
+  add_case(sprintf("p%d_G%d", p, g), p = p, G_init = g)
+for (g in c(15L, 20L)) for (p in c(5L, 20L, 60L))
+  add_case(sprintf("boundary_p%d_G%d", p, g), p = p, G_init = g)
+
+add_case("quick_p20_G5", p = 20L, G_init = 5L, n_iter = 320L, burn = 100L)
+add_case("quick_p60_G10", p = 60L, G_init = 10L, n_iter = 320L, burn = 100L)
+add_case("quick_strong3_G2", dgp = "strong3", p = 30L, G_init = 2L,
+         n_iter = 320L, burn = 100L)
+
+# Same X-only externally generated initial z across the following kernel controls.
+for (prefix in c("p20_G5", "p60_G10")) {
+  p <- if (grepl("p20", prefix, fixed = TRUE)) 20L else 60L
+  g <- if (p == 20L) 5L else 10L
+  add_case(paste0(prefix, "_matched"), p = p, G_init = g, external_z = TRUE)
+  add_case(paste0(prefix, "_no_split"), p = p, G_init = g,
+           external_z = TRUE, split_merge = FALSE)
+  add_case(paste0(prefix, "_no_empty"), p = p, G_init = g,
+           external_z = TRUE, empty_label_moves = FALSE)
+  add_case(paste0(prefix, "_no_labels"), p = p, G_init = g,
+           external_z = TRUE, label_moves = FALSE, empty_label_moves = FALSE)
+}
+
+for (g in c(1L, 2L)) {
+  add_case(paste0("strong3_G", g), dgp = "strong3", p = 30L,
+           G_init = g, external_z = TRUE)
+  add_case(paste0("ident5_G", g), dgp = "ident5", p = 40L,
+           G_init = g, external_z = TRUE)
+}
+add_case("strong3_G2_no_split", dgp = "strong3", p = 30L,
+         G_init = 2L, external_z = TRUE, split_merge = FALSE)
+add_case("ident5_G2_no_split", dgp = "ident5", p = 40L,
+         G_init = 2L, external_z = TRUE, split_merge = FALSE)
+add_case("old5_G2", dgp = "old5", p = 60L, G_init = 2L, external_z = TRUE)
+add_case("old5_G10", dgp = "old5", p = 60L, G_init = 10L, external_z = TRUE)
+
+# Proposal controls retain the same p60/G10 external z.
+add_case("p60_G10_attempt3", p = 60L, G_init = 10L,
+         external_z = TRUE, split_attempts = 3L)
+add_case("p60_G10_scale05", p = 60L, G_init = 10L,
+         external_z = TRUE, split_scale = 0.5)
+add_case("p60_G10_scale2", p = 60L, G_init = 10L,
+         external_z = TRUE, split_scale = 2)
+add_case("p60_G10_refine0", p = 60L, G_init = 10L,
+         external_z = TRUE, split_refine = 0L)
+add_case("p60_G10_refine12", p = 60L, G_init = 10L,
+         external_z = TRUE, split_refine = 12L)
+add_case("p60_G10_spectral_only", p = 60L, G_init = 10L,
+         external_z = TRUE, split_loading_proposal = "spectral")
+add_case("p60_G10_covariance_only", p = 60L, G_init = 10L,
+         external_z = TRUE, split_loading_proposal = "covariance")
+
+# Spectral initializer with the SAME initial z. Projection/kmeans compare different z.
+for (s in c("pooled", "local", "none"))
+  add_case(paste0("p60_G5_spec_", s), p = 60L, G_init = 5L,
+           external_z = TRUE, spectral_init = s)
+add_case("p60_G5_unprojected", p = 60L, G_init = 5L,
+         init_projection = FALSE)
+add_case("p60_G5_kmeans", p = 60L, G_init = 5L,
+         init_method = "kmeans")
+
+# Changing these PYP settings changes the target model; do not call it a pure MH ablation.
+for (p in c(20L, 60L)) {
+  add_case(sprintf("pyp_p%d_learn", p), p = p, G_init = 5L,
+           external_z = TRUE)
+  add_case(sprintf("pyp_p%d_spike", p), p = p, G_init = 5L,
+           external_z = TRUE, kappa = 0.5)
+  add_case(sprintf("pyp_p%d_DP", p), p = p, G_init = 5L,
+           external_z = TRUE, kappa = 1)
+  add_case(sprintf("pyp_p%d_fixed", p), p = p, G_init = 5L,
+           external_z = TRUE, learn_alpha = FALSE, learn_discount = FALSE)
+}
+
+for (name in c("partial", "unequal", "imbalance", "reverse"))
+  add_case(paste0("geometry_", name), dgp = name, p = 60L, G_init = 5L)
+for (cap in c(80L, 160L, 320L))
+  add_case(sprintf("p5_G5_cap%d", cap), p = 5L, G_init = 5L, G_max = cap)
+for (seed in c(700L, 701L, 702L))
+  add_case(sprintf("p60_G10_fitseed%d", seed), p = 60L, G_init = 10L,
+           fit_seed = seed)
+add_case("p60_G10_long", p = 60L, G_init = 10L,
+         n_iter = 3600L, burn = 1200L)
+add_case("p5_G5_long", p = 5L, G_init = 5L,
+         n_iter = 3600L, burn = 1200L)
+add_case("stress_p150", p = 150L, G_init = 5L)
+add_case("stress_p240", p = 240L, G_init = 5L)
+
+# Run ONE selected case; only compact artifacts are saved.
+run_case <- function(id, force = FALSE, show_plot = TRUE) {
+  conf <- case_book[[id]]
+  if (is.null(conf)) stop("Unknown case ID: ", id, ". See names(case_book).")
+  checkpoint <- file.path(output_dir, paste0(id, ".rds"))
+  if (file.exists(checkpoint) && !force) {
+    old <- readRDS(checkpoint)
+    if (!identical(old$config, conf) || !identical(old$model_md5, model_md5) ||
+        !identical(old$sim_md5, sim_md5)) {
+      stop("已有同名案例，但配置或源代码版本不同。使用新的 case ID，或 run_case(id, force=TRUE) 覆盖旧检查点。")
+    }
+    cat("[CACHE]", id, "\n")
+    report_case(old, show_plot)
+    return(invisible(old))
+  }
+  sim <- make_sim(conf)
+  z_external <- if (conf$external_z) {
+    common_initial_z(sim$X, conf$G_init, conf$init_method,
+                     conf$init_projection, conf$fit_seed)
+  } else NULL
+  loading_kernels <- if (conf$split_loading_proposal == "both")
+    c("spectral", "covariance") else conf$split_loading_proposal
+  args <- list(X = sim$X, K = conf$K, n_iter = conf$n_iter,
+    burn = conf$burn, thin = conf$thin,
+    G_init = conf$G_init, G_max = conf$G_max,
+    seed = conf$fit_seed, truth = sim, verbose = FALSE,
+    init_method = conf$init_method, init_projection = conf$init_projection,
+    spectral_init = conf$spectral_init, z_init = z_external,
+    label_moves = conf$label_moves,
+    empty_label_moves = conf$empty_label_moves,
+    split_merge = conf$split_merge, split_attempts = conf$split_attempts,
+    split_scale = conf$split_scale, split_refine = conf$split_refine,
+    split_loading_proposal = loading_kernels,
+    split_direction_probability = conf$split_direction_probability,
+    split_gate_floor = conf$split_gate_floor,
+    pyp_concentration = conf$pyp_concentration,
+    pyp_discount = conf$pyp_discount, kappa = conf$kappa,
+    slice_rho = conf$slice_rho,
+    learn_alpha = conf$learn_alpha,
+    learn_discount = conf$learn_discount, mu_sd = conf$mu_sd)
+  warnings <- character()
+  elapsed <- system.time({
+    fit <- withCallingHandlers(do.call(group_sparse_imifa, args),
+      warning = function(w) {
+        warnings <<- c(warnings, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      })
+  })[["elapsed"]]
+  compact <- list(
+    config = conf, model_md5 = model_md5, sim_md5 = sim_md5,
+    summary = summarize_fit(fit, sim, conf, elapsed, warnings),
+    per_cluster = fit$row_summary,
+    factor = fit$factor_summary,
+    G = fit$G_store, z_initial = fit$data_info$initial_partition,
+    z_hat = fit$z_hat, z_true = sim$z_true,
+    d = fit$iteration_diagnostics,
+    split = fit$split_diagnostics, birth = fit$birth_events,
+    warnings = unique(warnings)
+  )
+  saveRDS(compact, checkpoint, compress = "xz")
+  cat("[DONE]", id, "| elapsed:", round(elapsed, 1), "sec\n")
+  report_case(compact, show_plot)
+  invisible(compact)
+}
+
+report_case <- function(a, show_plot = TRUE) {
+  chosen <- c("id", "p", "G_init", "G_true", "G_mode", "P_Gtrue",
+              "ARI", "G_changes", "split_accepted", "split_best_logratio",
+              "large_persistent_births", "slice_cap_fraction", "runtime_sec")
+  print(a$summary[, chosen, drop = FALSE], row.names = FALSE)
+  cat("Initial sizes:", a$summary$initial_sizes, "| Dahl sizes:",
+      a$summary$dahl_sizes, "| q:", a$summary$q_mode,
+      "| row F1:", a$summary$row_F1, "\n")
+  if (nrow(a$per_cluster)) {
+    vars <- intersect(c("cluster", "n_hat", "F1", "TPR", "FPR",
+                        "active_PIP", "noise_PIP", "selected_n"),
+                      names(a$per_cluster))
+    if (length(vars)) print(a$per_cluster[, vars, drop = FALSE], row.names = FALSE)
+  }
+  if (length(a$warnings)) cat("Warnings:", paste(a$warnings, collapse = " | "), "\n")
+  if (show_plot) {
+    op <- par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
+    on.exit(par(op))
+    g <- a$G
+    plot(seq_along(g), g, type = "l", col = "gray30", lwd = 1,
+         xlab = "Retained draw", ylab = "Occupied G",
+         main = paste(a$config$id, "| G"))
+    abline(h = a$summary$G_true, col = "firebrick", lty = 2)
+    sp <- a$split
+    if (!is.null(sp) && nrow(sp) && any(sp$splitting & is.finite(sp$log_ratio), na.rm = TRUE)) {
+      ss <- sp[sp$splitting & is.finite(sp$log_ratio), , drop = FALSE]
+      plot(ss$iteration, pmax(ss$log_ratio, -150), pch = 16, cex = 0.45,
+           col = "gray45", xlab = "MCMC iteration", ylab = "Split log MH ratio (floored -150)",
+           main = paste("Accepted:", a$summary$split_accepted))
+      abline(h = 0, col = "firebrick", lty = 2)
+    } else {
+      counts <- table(g)
+      barplot(counts, col = "gray65", xlab = "Occupied G",
+              ylab = "Retained draws", main = "G distribution (no split proposals)")
+    }
+  }
+  invisible(a)
+}
+
+# Re-load earlier runs and compare their partitions without refitting.
+case_summary <- function(ids = NULL) {
+  files <- list.files(output_dir, pattern = "\\.rds$", full.names = TRUE)
+  runs <- lapply(files, function(f) tryCatch(readRDS(f), error = function(e) NULL))
+  runs <- Filter(Negate(is.null), runs)
+  if (!is.null(ids)) runs <- Filter(function(x) x$config$id %in% ids, runs)
+  if (!length(runs)) {message("No saved cases."); return(invisible(NULL))}
+  ans <- do.call(rbind, lapply(runs, `[[`, "summary"))
+  rownames(ans) <- NULL
+  print(ans[, c("id", "p", "G_init", "G_mode", "P_Gtrue", "ARI",
+                "G_changes", "split_accepted", "large_persistent_births",
+                "runtime_sec"), drop = FALSE], row.names = FALSE)
+  invisible(ans)
+}
+
+compare_partitions <- function(ids) {
+  runs <- lapply(ids, function(id) {
+    path <- file.path(output_dir, paste0(id, ".rds"))
+    if (!file.exists(path)) stop("Run this case first: ", id)
+    readRDS(path)
+  })
+  pairs <- combn(seq_along(runs), 2L)
+  ans <- lapply(seq_len(ncol(pairs)), function(j) {
+    a <- runs[[pairs[1L, j]]]; b <- runs[[pairs[2L, j]]]
+    if (a$config$dgp != b$config$dgp || a$config$p != b$config$p ||
+        a$config$data_seed != b$config$data_seed) {
+      return(data.frame(a = a$config$id, b = b$config$id,
+                        between_ARI = NA_real_))
+    }
+    data.frame(a = a$config$id, b = b$config$id,
+               between_ARI = mclust::adjustedRandIndex(a$z_hat, b$z_hat))
+  })
+  ans <- do.call(rbind, ans)
+  print(ans, row.names = FALSE)
+  invisible(ans)
+}
+
+cat("Available cases:", length(case_book), "| Use names(case_book) to browse.\n")
+```
+
+## 1. 首先只运行一个短链验证
+
+这些短链只能验证文件、模型接口和输出，不用于评估统计性能。
+
+```{r}
+#| label: smoke-p20
+#| eval: false
+run_case("quick_p20_G5")
+```
+
+```{r}
+#| label: smoke-p60
+#| eval: false
+run_case("quick_p60_G10")
+```
+
+```{r}
+#| label: smoke-open
+#| eval: false
+run_case("quick_strong3_G2")
+```
+
+## 2. 初值与维度：优先 p20 / p60
+
+先从 p20 G5、G10 与 p60 G5、G10 开始。**相同 Gmode 并不意味着 partition 相同**；应对比 ARI、Dahl component sizes、G changes 和逐簇 support。
+
+```{r}
+#| label: initial-p20-g5
+#| eval: false
+run_case("p20_G5")
+```
+
+```{r}
+#| label: initial-p20-g10
+#| eval: false
+run_case("p20_G10")
+```
+
+```{r}
+#| label: initial-p60-g5
+#| eval: false
+run_case("p60_G5")
+```
+
+```{r}
+#| label: initial-p60-g10
+#| eval: false
+run_case("p60_G10")
+```
+
+```{r}
+#| label: initial-p5-g5
+#| eval: false
+run_case("p5_G5")
+```
+
+## 3. Online moves / split–merge 消融（共用初始 z）
+
+这组 `*_matched` / `*_no_*` 使用完全相同的 **X-only external z_init**，不会引入真实标签。每次关闭一类 move，但**同一 fit seed 不代表后续消耗了相同随机数**。若 split_accepted=0 而 ARI 有大差异，不能把它归因为成功 split。
+
+```{r}
+#| label: kernel-p60-full
+#| eval: false
+run_case("p60_G10_matched")
+```
+
+```{r}
+#| label: kernel-p60-no-split
+#| eval: false
+run_case("p60_G10_no_split")
+```
+
+```{r}
+#| label: kernel-p60-no-empty
+#| eval: false
+run_case("p60_G10_no_empty")
+```
+
+```{r}
+#| label: kernel-p60-no-labels
+#| eval: false
+run_case("p60_G10_no_labels")
+```
+
+```{r}
+#| label: kernel-p20-full
+#| eval: false
+run_case("p20_G5_matched")
+```
+
+```{r}
+#| label: kernel-p20-no-split
+#| eval: false
+run_case("p20_G5_no_split")
+```
+
+## 4. 从 underfitted state 真正开簇
+
+strong3 真 G=3、ident5 真 G=5，二者设计得比旧五簇更容易分开；旧五簇 oracle 本身更难。除了 Gmode，还应看 split_accepted、large_persistent_births、ARI、逐簇 F1 与 q。
+
+```{r}
+#| label: opening-strong3-g2
+#| eval: false
+run_case("strong3_G2")
+```
+
+```{r}
+#| label: opening-strong3-g2-nosplit
+#| eval: false
+run_case("strong3_G2_no_split")
+```
+
+```{r}
+#| label: opening-strong3-g1
+#| eval: false
+run_case("strong3_G1")
+```
+
+```{r}
+#| label: opening-ident5-g2
+#| eval: false
+run_case("ident5_G2")
+```
+
+```{r}
+#| label: opening-ident5-g2-nosplit
+#| eval: false
+run_case("ident5_G2_no_split")
+```
+
+```{r}
+#| label: opening-old5
+#| eval: false
+run_case("old5_G2")
+```
+
+## 5. Split proposal 的局部敏感性
+
+这些案例与 `p60_G10_matched` 共用外部初始分区。`split_attempts` 只改变 proposal 次数；`split_scale`、`split_refine` 和 `split_loading_proposal` 改变 proposal distribution，不应理解为修改 Group-ReLU/MGP posterior。
+
+```{r}
+#| label: proposal-attempts
+#| eval: false
+run_case("p60_G10_attempt3")
+```
+
+```{r}
+#| label: proposal-scale05
+#| eval: false
+run_case("p60_G10_scale05")
+```
+
+```{r}
+#| label: proposal-scale2
+#| eval: false
+run_case("p60_G10_scale2")
+```
+
+```{r}
+#| label: proposal-refine12
+#| eval: false
+run_case("p60_G10_refine12")
+```
+
+```{r}
+#| label: proposal-spectral
+#| eval: false
+run_case("p60_G10_spectral_only")
+```
+
+```{r}
+#| label: proposal-covariance
+#| eval: false
+run_case("p60_G10_covariance_only")
+```
+
+## 6. Spectral/partition initialization 的分离实验
+
+前三个实验固定相同的 X-only z_init，因此比较的是谱 state 初始化；后两个改变 initial partition 生成方法，因此不能与前三个直接混为同一消融。
+
+```{r}
+#| label: spectral-pooled
+#| eval: false
+run_case("p60_G5_spec_pooled")
+```
+
+```{r}
+#| label: spectral-local
+#| eval: false
+run_case("p60_G5_spec_local")
+```
+
+```{r}
+#| label: spectral-none
+#| eval: false
+run_case("p60_G5_spec_none")
+```
+
+```{r}
+#| label: init-unprojected
+#| eval: false
+run_case("p60_G5_unprojected")
+```
+
+```{r}
+#| label: init-kmeans
+#| eval: false
+run_case("p60_G5_kmeans")
+```
+
+## 7. PYP model sensitivity（改变统计目标）
+
+与 kernel on/off 不同，严格 PYP / discount spike / DP / fixed PYP 是不同的统计模型或超先验设置。不能将不同 ARI 简单解释为 sampler proposal 效率差异。
+
+```{r}
+#| label: pyp-learn
+#| eval: false
+run_case("pyp_p20_learn")
+```
+
+```{r}
+#| label: pyp-spike
+#| eval: false
+run_case("pyp_p20_spike")
+```
+
+```{r}
+#| label: pyp-dp
+#| eval: false
+run_case("pyp_p20_DP")
+```
+
+```{r}
+#| label: pyp-fixed
+#| eval: false
+run_case("pyp_p20_fixed")
+```
+
+## 8. 后续扩展（按需运行，不同时启动）
+
+可用 `names(case_book)` 找到所有预定义案例。以下四个分别代表 feature-support heterogeneity、PYP cap sensitivity、长链确认与高维压力测试。
+
+```{r}
+#| label: geometry-partial
+#| eval: false
+run_case("geometry_partial")
+```
+
+```{r}
+#| label: geometry-unequal
+#| eval: false
+run_case("geometry_unequal")
+```
+
+```{r}
+#| label: cap-p5-320
+#| eval: false
+run_case("p5_G5_cap320")
+```
+
+```{r}
+#| label: long-p60
+#| eval: false
+run_case("p60_G10_long")
+```
+
+```{r}
+#| label: stress-p150
+#| eval: false
+run_case("stress_p150")
+```
+
+```{r}
+#| label: stress-p240
+#| eval: false
+run_case("stress_p240")
+```
+
+## 9. 读取已完成结果（不重复抽样）
+
+完成至少两个可比较的案例后运行这些 chunk。
+
+```{r}
+#| label: summaries
+#| eval: false
+case_summary(c("p20_G5", "p20_G10", "p60_G5", "p60_G10"))
+```
+
+```{r}
+#| label: pairwise-ari
+#| eval: false
+compare_partitions(c("p20_G5", "p20_G10"))
+compare_partitions(c("p60_G10_matched", "p60_G10_no_split", "p60_G10_no_empty"))
+```
+
+```{r}
+#| label: inspect-split-density
+#| eval: false
+z <- readRDS(file.path(output_dir, "p60_G10_matched.rds"))
+if (!is.null(z$split)) {
+  print(head(z$split[, c("iteration", "splitting", "delta_likelihood",
+                         "log_prior_over_proposal", "log_qz", "log_ratio")], 12))
+}
+```
+
+## 10. YAML 指定单次 HTML render
+
+下面是完整 Render 唯一可能触发拟合的 chunk。默认 `selected_case: "none"` 不会运行任何测试。每次要渲染一个案例，改 YAML 再 Render 即可。
+
+```{r}
+#| label: render-one-case
+if (!is.null(params$selected_case) && params$selected_case != "none") {
+  run_case(params$selected_case)
+}
+```
+
+**解释规则**：在 p5，Dahl 多出的 singleton 可能是 PYP occupied-count 特性；在 p60，`Gmode=3` 但 `ARI≈0` 仍是错误 partition；即使没有 accepted split，运行路径改变也可能影响 ARI。仅凭单 seed/短链不能声称收敛或给出正式方法学优劣结论。
+
+
+## 11. Original IMIFA benchmark (current, opt-in)
+
+This uses the **second-round** native comparison wrapper; it is not the earlier `run_imifa()` helper in the historical appendix. It explicitly requests one scenario and learned PYP (original package is not modified). It needs installed `IMIFA` / `Rfast`, and the package's own seed handling is already implemented in the source wrapper.
+
+```{r}
+#| label: native-current-single-p20
+#| eval: false
+comparison <- test_sparse_imifa_simulation(
+  n_iter = 1200L, burn = 400L, thin = 4L, p = 20L,
+  G_init = 5L, G_max = 80L, data_seed = 200L, fit_seed = 700L,
+  methods = c("rs_matched", "native_matched"),
+  scenario_filter = "dimension_p20",
+  keep_fits = FALSE, verbose = FALSE
+)
+print(comparison$summary, row.names = FALSE)
+```
+
+```{r}
+#| label: native-current-single-p60
+#| eval: false
+comparison60 <- test_sparse_imifa_simulation(
+  n_iter = 1200L, burn = 400L, thin = 4L, p = 60L,
+  G_init = 5L, G_max = 80L, data_seed = 200L, fit_seed = 700L,
+  methods = c("rs_learned", "native_learned", "oracle_union_imifa"),
+  scenario_filter = "dimension_p60",
+  keep_fits = FALSE, verbose = FALSE
+)
+print(comparison60$summary, row.names = FALSE)
+```
+
+
+---
+
+# Original sparse IMIFA simulation plan (preserved)
+
+This chapter predates second-round repairs; for example its dimension grid and initialiser assumptions are planning targets, **not** endorsements of the first-round Ginit25 start.
+
+### Objective
+
+The simulation study will evaluate whether the proposed Group-ReLU sparse IMIFA preserves the clustering and latent-factor recovery of the original IMIFA while adding accurate cluster-specific variable selection. The original IMIFA will therefore remain a primary benchmark even though it does not provide exact row selection.
+
+The study will focus on three questions:
+
+1. Does row selection protect clustering from increasing numbers of irrelevant variables?
+2. Can the model recover cluster-specific rather than only globally shared active variables?
+3. Does the sparse extension retain reliable Pitman--Yor inference for the number of clusters under more difficult mixture structures?
+
+### Common data-generating model
+
+All main simulations will use a sparse mixture of factor analysers,
+
+$$
+x_i=\Lambda_g\eta_i+\epsilon_i,\qquad
+\eta_i\sim N_{q_g}(0,I),\qquad
+\epsilon_i\sim N_p(0,I),
+$$
+
+with zero cluster-specific means. Thus, cluster separation is generated through the covariance structure rather than artificial mean shifts.
+
+The reference setting is
+
+$$
+N=150,\qquad G=3,\qquad n=(50,50,50),\qquad q=(2,3,4),
+$$
+
+with five active loading rows per cluster and loading strengths
+
+$$
+c=(2,4,6).
+$$
+
+Unless a scenario explicitly changes one component, all other settings remain fixed.
+
+### Methods compared
+
+Each simulated dataset will be fitted using:
+
+- **Group-ReLU sparse IMIFA:** the proposed model using all variables.
+- **Native IMIFA:** the original IMIFA implementation using all variables.
+- **Oracle IMIFA:** native IMIFA fitted only to the truly active variables, used as a reference for the performance achievable under perfect variable screening.
+
+The same simulated dataset will be supplied to all methods. Simulation truth will be used only for evaluation and label matching, not for initialization or tuning.
+
+### Experiment 1: Increasing irrelevant dimension
+
+The primary experiment will hold the five informative variables fixed while adding increasing numbers of independent noise variables:
+
+$$
+X^{(5)}\subset X^{(20)}\subset X^{(60)}\subset X^{(150)}\subset X^{(240)}.
+$$
+
+The same active block will be retained across all dimensions, so increasing $p$ changes only the amount of irrelevant information.
+
+| Setting | $p$ | Active variables | Noise variables |
+|---|---:|---:|---:|
+| No-noise control | 5 | 5 | 0 |
+| Low noise | 20 | 5 | 15 |
+| Reference | 60 | 5 | 55 |
+| High-dimensional | 150 | 5 | 115 |
+| $p>N$ stress | 240 | 5 | 235 |
+
+This experiment provides the main comparison between sparse IMIFA, native IMIFA, and oracle IMIFA.
+
+### Experiment 2: Cluster-specific sparsity
+
+At $p=60$, the active-row structure will be varied while keeping the remaining model fixed.
+
+**Shared support**
+
+$$
+A_1=A_2=A_3=\{1,\ldots,5\}.
+$$
+
+**Partially overlapping support**
+
+$$
+A_1=\{1,2,3,4,5\},\quad
+A_2=\{1,2,6,7,8\},\quad
+A_3=\{1,2,9,10,11\}.
+$$
+
+A supplementary unequal-sparsity setting may use different numbers of active rows across clusters. If used, loading magnitudes will be rescaled so that total signal energy is comparable across clusters rather than increasing automatically with the number of active variables.
+
+### Experiment 3: Unknown-$G$ and PYP stress
+
+The third experiment will test whether the sparse model retains stable inference for the number of occupied clusters.
+
+| Setting | True cluster sizes | $G$ | $q$ |
+|---|---|---:|---|
+| Balanced | $(50,50,50)$ | 3 | $(2,3,4)$ |
+| Imbalanced | $(75,50,25)$ | 3 | $(2,3,4)$ |
+| More clusters | $(30,30,30,30,30)$ | 5 | $(1,2,3,4,5)$ |
+
+The imbalanced setting is particularly important because it tests whether a smaller component can retain its loading structure rather than being absorbed by a larger component.
+
+### Evaluation
+
+Clustering will be summarized primarily by
+
+$$
+\mathrm{ARI},\qquad P(\widehat G=G^\ast),\qquad E|\widehat G-G^\ast|.
+$$
+
+Factor recovery will use the error in the estimated cluster-specific effective dimensions and covariance recovery, for example
+
+$$
+\frac{1}{G^\ast}\sum_g|\widehat q_g-q_g^\ast|,
+\qquad
+\frac{\|\widehat\Sigma_g-\Sigma_g^\ast\|_F}{\|\Sigma_g^\ast\|_F}.
+$$
+
+For sparse IMIFA, row selection will be evaluated using PIP-based TPR, FPR, F1, and AUPRC. Selection accuracy will not be emphasized because it becomes misleading when the number of inactive variables is large.
+
+Runtime will also be recorded for the proposed method and native IMIFA.
+
+---
+
+# Historical executable investigations (disabled by default)
+
+The original notebooks documented how the project moved from native IMIFA through spike-and-slab Gibbs and fixed-G MIFA to the first RS-IMIFA pilot. These **historical** code blocks are present intact, but do not execute during normal Quarto rendering, are not part of the current `run_case()` catalogue, and may depend on old `R/` sources absent from the second-round bundle. In particular, some initializations intentionally use `sim$z_true`; those are **diagnostic/oracle starts**, not a fair unsupervised method.
+
+## Archive 1 - `ssgibbs.qmd`
+
+This is the historical code sequence from the original document, retained in its original order. Every chunk is **opt-in** (`eval: false`). It may require the old source files in `R/`, and its assumptions should not be used as second-round defaults. Start a fresh R session if you choose to reproduce this historical stage.
+
+### Original code block 1
+
+```{r}
+#| label: history-ssgibbs-qmd-01
+#| eval: false
+#| echo: true
+if (!requireNamespace("here", quietly = TRUE)) install.packages("here")
+library(IMIFA)
+library(tidyverse)
+library(mclust)
+```
+
+### Original code block 2
+
+```{r}
+#| label: history-ssgibbs-qmd-02
+#| eval: false
+#| echo: true
+simfun <- function(n = 50, p = 60, q = c(2, 2, 3), active = 5,
+                   loadings = c(2, 3, 4), psi = 1, seed = 200) {
+  set.seed(seed)
+  G <- length(q)
+  stopifnot(length(loadings) == G)
+
+  Xg <- vector("list", G)
+  eta <- vector("list", G)
+  eps <- vector("list", G)
+  Lambda <- vector("list", G)
+  Sigma <- vector("list", G)
+  allocation <- vector("list", G)
+
+  for (g in seq_len(G)) {
+    L <- matrix(0, p, q[g])
+    A <- matrix(0, active, q[g])
+
+    for (j in seq_len(active)) {
+      main <- 1L + (j - 1L) %% q[g]
+
+      rest <- setdiff(seq_len(q[g]), main)
+      rest <- rest[sample.int(length(rest))]
+      order <- c(main, rest)
+
+      left <- loadings[g]^2
+      share <- numeric(q[g])
+
+      if (q[g] == 1L) {
+        share[main] <- left
+      } else {
+        for (k in seq_len(q[g] - 1L)) {
+          part <- sample(60:70, 1) / 100
+          share[order[k]] <- left * part
+          left <- left - share[order[k]]
+        }
+
+        share[order[q[g]]] <- left
+      }
+
+      A[j, ] <- sqrt(share)
+
+      if (q[g] > 1L) {
+        A[j, rest] <- A[j, rest] *
+          sample(c(-1, 1), length(rest), replace = TRUE)
+      }
+    }
+
+    L[seq_len(active), ] <- A
+    eta[[g]] <- matrix(rnorm(n * q[g]), n, q[g])
+    eps[[g]] <- matrix(rnorm(n * p, sd = sqrt(psi)), n, p)
+    Xg[[g]] <- eta[[g]] %*% t(L) + eps[[g]]
+    Lambda[[g]] <- L
+    Sigma[[g]] <- tcrossprod(L) + diag(psi, p)
+    allocation[[g]] <- A^2 / rowSums(A^2)
+  }
+
+  X <- do.call(rbind, Xg)
+  z <- rep(seq_len(G), each = n)
+  ind <- sample.int(G * n)
+  X <- X[ind, , drop = FALSE]
+  z <- z[ind]
+  colnames(X) <- paste0("V", seq_len(p))
+
+  distance <- matrix(0, G, G)
+  for (g in seq_len(G)) {
+    for (h in seq_len(G)) distance[g, h] <- sqrt(sum((Sigma[[g]] - Sigma[[h]])^2))
+  }
+
+  list(
+    X = X, z_true = z, X_cluster = Xg, eta = eta, noise = eps,
+    Lambda = Lambda, Sigma = Sigma, allocation = allocation,
+    gamma_true = matrix(rep(c(rep(1L, active), rep(0L, p - active)), G),
+                        nrow = p, ncol = G),
+    q = q, n = n, p = p, G = G, active = seq_len(active),
+    loadings = loadings, psi = psi, covariance_distance = distance, seed = seed
+  )
+}
+```
+
+### Original code block 3
+
+```{r}
+#| label: history-ssgibbs-qmd-03
+#| eval: false
+#| echo: true
+sim <- simfun()
+
+# Simulation checks
+stopifnot(dim(sim$X)[1] == 150L, dim(sim$X)[2] == 60L)
+stopifnot(all(tabulate(sim$z_true) == 50L))
+stopifnot(all(vapply(sim$Lambda, function(x) qr(x)$rank, integer(1)) == sim$q))
+stopifnot(all(vapply(seq_along(sim$Lambda), function(g)
+  max(abs(sqrt(rowSums(sim$Lambda[[g]][1:5, , drop = FALSE]^2)) -
+            sim$loadings[g])), numeric(1)) < 1e-10))
+stopifnot(all(sim$covariance_distance[upper.tri(sim$covariance_distance)] > 0))
+```
+
+### Original code block 4
+
+```{r}
+#| label: history-ssgibbs-qmd-04
+#| eval: false
+#| echo: true
+run_imifa <- function(sim, z_init = sim$z_true,
+                      n_iter = 5000, burn = 1000, thin = 2) {
+  z_list <- list(
+    factor(z_init, levels = seq_len(sim$G))
+  )
+
+  q_start <- round(3 * log(sim$p))
+
+  set.seed(sim$seed)
+
+  fit_mfa <- IMIFA::mcmc_IMIFA(
+    sim$X,
+    method = "MFA",
+    range.G = sim$G,
+    range.Q = sort(unique(sim$q)),
+    n.iters = n_iter,
+    burnin = burn,
+    thinning = thin,
+    centering = FALSE,
+    scaling = "none",
+    uni.type = "single",
+    psi.alpha = 3,
+    psi.beta = 2,
+    mu.zero = 0,
+    prec.mu = 1,
+    equal.pro = TRUE,
+    z.init = "list",
+    z.list = z_list,
+    verbose = FALSE
+  )
+
+  fit_mifa <- IMIFA::mcmc_IMIFA(
+    sim$X,
+    method = "MIFA",
+    range.G = sim$G,
+    range.Q = q_start,
+    n.iters = n_iter,
+    burnin = burn,
+    thinning = thin,
+    centering = FALSE,
+    scaling = "none",
+    uni.type = "single",
+    psi.alpha = 3,
+    psi.beta = 2,
+    mu.zero = 0,
+    prec.mu = 1,
+    equal.pro = TRUE,
+    z.init = "list",
+    z.list = z_list,
+    verbose = FALSE
+  )
+
+  fit_imfa <- IMIFA::mcmc_IMIFA(
+    sim$X,
+    method = "IMFA",
+    range.G = sim$G,
+    trunc.G = sim$G + 3L,
+    range.Q = sort(unique(sim$q)),
+    n.iters = n_iter,
+    burnin = burn,
+    thinning = thin,
+    centering = FALSE,
+    scaling = "none",
+    uni.type = "single",
+    psi.alpha = 3,
+    psi.beta = 2,
+    mu.zero = 0,
+    prec.mu = 1,
+    z.init = "list",
+    z.list = z_list,
+    verbose = FALSE
+  )
+
+  fit_imifa <- IMIFA::mcmc_IMIFA(
+    sim$X,
+    method = "IMIFA",
+    range.G = sim$G,
+    trunc.G = sim$G + 3L,
+    range.Q = q_start,
+    n.iters = n_iter,
+    burnin = burn,
+    thinning = thin,
+    centering = FALSE,
+    scaling = "none",
+    uni.type = "single",
+    psi.alpha = 3,
+    psi.beta = 2,
+    mu.zero = 0,
+    prec.mu = 1,
+    z.init = "list",
+    z.list = z_list,
+    verbose = FALSE
+  )
+
+  fits <- list(
+    MFA = fit_mfa,
+    MIFA = fit_mifa,
+    IMFA = fit_imfa,
+    IMIFA = fit_imifa
+  )
+
+  results <- lapply(fits, function(fit) {
+    IMIFA::get_IMIFA_results(
+      fit,
+      zlabels = sim$z_true,
+      error.metrics = FALSE
+    )
+  })
+
+  comparison <- data.frame(
+    method = names(results),
+    G_hat = vapply(
+      results,
+      function(x) length(unique(x$Clust$MAP)),
+      integer(1)
+    ),
+    ARI = vapply(
+      results,
+      function(x) {
+        mclust::adjustedRandIndex(
+          x$Clust$MAP,
+          sim$z_true
+        )
+      },
+      numeric(1)
+    ),
+    row.names = NULL
+  )
+
+  list(
+    fits = fits,
+    results = results,
+    comparison = comparison
+  )
+}
+```
+
+### Original code block 5
+
+```{r}
+#| label: history-ssgibbs-qmd-05
+#| eval: false
+#| echo: true
+imifa_truth_init <- run_imifa(
+  sim,
+  z_init = sim$z_true,
+  n_iter = 5000,
+  burn = 1000,
+  thin = 2
+)
+
+print(imifa_truth_init$comparison)
+```
+
+### Original code block 6
+
+```{r}
+#| label: history-ssgibbs-qmd-06
+#| eval: false
+#| echo: true
+A <- sim$X[, sim$active, drop = FALSE]
+pairs <- combn(ncol(A), 2)
+
+X_quad <- cbind(
+  A^2,
+  sapply(seq_len(ncol(pairs)), function(k) {
+    A[, pairs[1, k]] * A[, pairs[2, k]]
+  })
+)
+
+set.seed(sim$seed)
+
+z_quad <- kmeans(
+  scale(X_quad),
+  centers = sim$G,
+  nstart = 100
+)$cluster
+
+table(z_quad)
+
+mclust::adjustedRandIndex(
+  z_quad,
+  sim$z_true
+)
+
+imifa_quad_init <- run_imifa(
+  sim,
+  z_init = z_quad,
+  n_iter = 5000,
+  burn = 1000,
+  thin = 2
+)
+
+print(imifa_quad_init$comparison)
+```
+
+### Original code block 7
+
+```{r}
+#| label: history-ssgibbs-qmd-07
+#| eval: false
+#| echo: true
+ESS.Gibbs <- function(b.c, LL, id = list(seq_along(b.c)), sd.0 = rep(1, length(b.c)),
+                      N = 1, S.max = 500) {
+  mc.b <- matrix(NA_real_, N, length(b.c))
+  n.s <- matrix(NA_integer_, N, length(id))
+
+  for (i in seq_len(N)) {
+    for (k in seq_along(id)) {
+      slice <- LL(b.c) + log(runif(1))
+      theta <- runif(1, 0, 2 * pi)
+      lower <- theta - 2 * pi
+      upper <- theta
+      nu <- rnorm(length(id[[k]]), sd = sd.0[id[[k]]])
+
+      for (step in seq_len(S.max)) {
+        proposal <- b.c
+        proposal[id[[k]]] <- b.c[id[[k]]] * cos(theta) + nu * sin(theta)
+
+        if (LL(proposal) > slice) {
+          b.c <- proposal
+          break
+        }
+
+        if (theta < 0) lower <- theta else upper <- theta
+        theta <- runif(1, lower, upper)
+      }
+      n.s[i, k] <- step
+    }
+    mc.b[i, ] <- b.c
+  }
+
+  list(mc.b = mc.b, n.s = n.s)
+}
+```
+
+### Original code block 8
+
+```{r}
+#| label: history-ssgibbs-qmd-08
+#| eval: false
+#| echo: true
+sparse_mfa <- function(X, G, q, mode = c("default", "threshold"),
+                       threshold_scope = c("cluster", "global"),
+                       n_iter = 4000, burn = 2000, thin = 2,
+                       v1 = 4, a_pi = 1, b_pi = 9,
+                       a_psi = 2, b_psi = 1, mu_sd = 3,
+                       t_mean = 1.28, t_sd = 0.5,
+                       z_init = NULL, seed = 200, verbose = TRUE) {
+  mode <- match.arg(mode)
+  threshold_scope <- match.arg(threshold_scope)
+  set.seed(seed)
+
+  X <- as.matrix(X)
+  N <- nrow(X)
+  P <- ncol(X)
+  stopifnot(length(q) == G)
+
+  z <- if (is.null(z_init)) sample(rep(seq_len(G), length.out = N)) else as.integer(z_init)
+  mu <- matrix(0, P, G)
+  psi <- matrix(rep(apply(X, 2, var), G), P, G)
+  Lambda <- lapply(q, function(k) matrix(rnorm(P * k, sd = 0.1), P, k))
+  eta <- lapply(q, function(k) matrix(0, N, k))
+  mix <- rep(1 / G, G)
+
+  if (mode == "default") {
+    gamma <- lapply(q, function(k) matrix(rbinom(P * k, 1, 0.1), P, k))
+    S <- lapply(q, function(k) matrix(rnorm(P * k, sd = sqrt(v1)), P, k))
+    incl <- rep(0.1, G)
+    for (g in seq_len(G)) Lambda[[g]] <- S[[g]] * gamma[[g]]
+  } else {
+    S <- lapply(q, function(k) matrix(rnorm(P * k), P, k))
+    U <- lapply(q, function(k) matrix(rnorm(P * k), P, k))
+    tpar <- rep(0, if (threshold_scope == "cluster") G else 1L)
+    for (g in seq_len(G)) Lambda[[g]] <- S[[g]] * (U[[g]] > t_mean)
+  }
+
+  keep <- seq.int(burn + 1L, n_iter, by = thin)
+  B <- length(keep)
+  z_store <- matrix(0L, B, N)
+  row_store <- array(0, c(P, G, B))
+  element_store <- lapply(q, function(k) array(0, c(P, k, B)))
+  norm_store <- array(0, c(P, G, B))
+  threshold_store <- if (mode == "threshold")
+    matrix(0, B, if (threshold_scope == "cluster") G else 1L) else NULL
+  save <- 0L
+
+  for (iter in seq_len(n_iter)) {
+    logp <- matrix(0, N, G)
+    for (g in seq_len(G)) {
+      Dinv <- 1 / psi[, g]
+      C <- diag(q[g]) + crossprod(Lambda[[g]] * Dinv, Lambda[[g]])
+      R <- chol(C)
+      centered <- sweep(X, 2, mu[, g])
+      XD <- centered * rep(Dinv, each = N)
+      quad <- rowSums(centered * XD) -
+        rowSums((XD %*% Lambda[[g]] %*% chol2inv(R)) * (XD %*% Lambda[[g]]))
+      logdet <- sum(log(psi[, g])) + 2 * sum(log(diag(R)))
+      logp[, g] <- log(mix[g]) - 0.5 * (P * log(2 * pi) + logdet + quad)
+    }
+
+    logp <- exp(logp - apply(logp, 1, max))
+    logp <- logp / rowSums(logp)
+    z <- apply(logp, 1, function(x) sample.int(G, 1, prob = x))
+    mix <- as.numeric(rgamma(G, 1 + tabulate(z, G)))
+    mix <- mix / sum(mix)
+
+    for (g in seq_len(G)) {
+      ind <- which(z == g)
+      ng <- length(ind)
+      if (ng == 0L) next
+
+      C <- diag(q[g]) + crossprod(Lambda[[g]] / psi[, g], Lambda[[g]])
+      R <- chol(C)
+      V <- chol2inv(R)
+      M <- sweep(X[ind, , drop = FALSE], 2, mu[, g]) %*%
+        (Lambda[[g]] / psi[, g]) %*% V
+      eta[[g]][ind, ] <- M + matrix(rnorm(ng * q[g]), ng, q[g]) %*% chol(V)
+
+      for (j in seq_len(P)) {
+        y <- X[ind, j] - mu[j, g]
+        H <- eta[[g]][ind, , drop = FALSE]
+
+        if (mode == "default") {
+          LL <- function(b) {
+            L <- b * gamma[[g]][j, ]
+            -sum((y - H %*% L)^2) / (2 * psi[j, g])
+          }
+          S[[g]][j, ] <- ESS.Gibbs(
+            S[[g]][j, ], LL, sd.0 = rep(sqrt(v1), q[g]), S.max = 200
+          )$mc.b[1, ]
+
+          for (k in seq_len(q[g])) {
+            gate0 <- gamma[[g]][j, ]
+            gate1 <- gamma[[g]][j, ]
+            gate0[k] <- 0L
+            gate1[k] <- 1L
+            log0 <- log1p(-incl[g]) -
+              sum((y - H %*% (S[[g]][j, ] * gate0))^2) / (2 * psi[j, g])
+            log1 <- log(incl[g]) -
+              sum((y - H %*% (S[[g]][j, ] * gate1))^2) / (2 * psi[j, g])
+            gamma[[g]][j, k] <- rbinom(1, 1, plogis(log1 - log0))
+          }
+          Lambda[[g]][j, ] <- S[[g]][j, ] * gamma[[g]][j, ]
+        } else {
+          tg <- t_mean + t_sd * tpar[if (threshold_scope == "cluster") g else 1L]
+          LLs <- function(b) {
+            L <- b * (U[[g]][j, ] > tg)
+            -sum((y - H %*% L)^2) / (2 * psi[j, g])
+          }
+          S[[g]][j, ] <- ESS.Gibbs(
+            S[[g]][j, ], LLs, sd.0 = rep(sqrt(v1), q[g]), S.max = 200
+          )$mc.b[1, ]
+
+          LLu <- function(b) {
+            L <- S[[g]][j, ] * (b > tg)
+            -sum((y - H %*% L)^2) / (2 * psi[j, g])
+          }
+          U[[g]][j, ] <- ESS.Gibbs(
+            U[[g]][j, ], LLu, sd.0 = rep(1, q[g]), S.max = 200
+          )$mc.b[1, ]
+          Lambda[[g]][j, ] <- S[[g]][j, ] * (U[[g]][j, ] > tg)
+        }
+      }
+
+      residual <- X[ind, , drop = FALSE] -
+        eta[[g]][ind, , drop = FALSE] %*% t(Lambda[[g]])
+      for (j in seq_len(P)) {
+        precision <- ng / psi[j, g] + 1 / mu_sd^2
+        mean_mu <- sum(residual[, j]) / psi[j, g] / precision
+        mu[j, g] <- rnorm(1, mean_mu, sqrt(1 / precision))
+      }
+      residual <- sweep(X[ind, , drop = FALSE], 2, mu[, g]) -
+        eta[[g]][ind, , drop = FALSE] %*% t(Lambda[[g]])
+      psi[, g] <- 1 / rgamma(P, a_psi + ng / 2,
+                              b_psi + colSums(residual^2) / 2)
+
+      if (mode == "default") {
+        incl[g] <- rbeta(1, a_pi + sum(gamma[[g]]),
+                         b_pi + P * q[g] - sum(gamma[[g]]))
+      }
+    }
+
+    if (mode == "threshold") {
+      for (h in seq_along(tpar)) {
+        groups <- if (threshold_scope == "cluster") h else seq_len(G)
+        LLt <- function(b) {
+          tt <- t_mean + t_sd * b
+          out <- 0
+          for (g in groups) {
+            ind <- which(z == g)
+            if (length(ind) == 0L) next
+            L <- S[[g]] * (U[[g]] > tt)
+            R <- sweep(X[ind, , drop = FALSE], 2, mu[, g]) -
+              eta[[g]][ind, , drop = FALSE] %*% t(L)
+            out <- out - sum(sweep(R^2, 2, psi[, g], "/")) / 2
+          }
+          out
+        }
+        tpar[h] <- ESS.Gibbs(tpar[h], LLt, sd.0 = 1, S.max = 300)$mc.b[1, 1]
+      }
+      for (g in seq_len(G)) {
+        tg <- t_mean + t_sd * tpar[if (threshold_scope == "cluster") g else 1L]
+        Lambda[[g]] <- S[[g]] * (U[[g]] > tg)
+      }
+    }
+
+    strength <- vapply(Lambda, function(L) sum(L^2), numeric(1))
+    ord <- seq_len(G)
+    for (k in unique(q)) {
+      same_q <- which(q == k)
+      ord[same_q] <- same_q[order(strength[same_q])]
+    }
+    if (!identical(ord, seq_len(G))) {
+      z <- match(z, ord)
+      mu <- mu[, ord, drop = FALSE]
+      psi <- psi[, ord, drop = FALSE]
+      Lambda <- Lambda[ord]
+      eta <- eta[ord]
+      mix <- mix[ord]
+      if (mode == "default") {
+        gamma <- gamma[ord]
+        S <- S[ord]
+        incl <- incl[ord]
+      } else {
+        S <- S[ord]
+        U <- U[ord]
+        if (threshold_scope == "cluster") tpar <- tpar[ord]
+      }
+    }
+
+    if (iter %in% keep) {
+      save <- save + 1L
+      z_store[save, ] <- z
+      for (g in seq_len(G)) {
+        gate <- if (mode == "default") gamma[[g]] else {
+          tg <- t_mean + t_sd * tpar[if (threshold_scope == "cluster") g else 1L]
+          U[[g]] > tg
+        }
+        element_store[[g]][, , save] <- gate
+        row_store[, g, save] <- apply(gate, 1, any)
+        norm_store[, g, save] <- sqrt(rowSums(Lambda[[g]]^2))
+      }
+      if (mode == "threshold") threshold_store[save, ] <-
+        t_mean + t_sd * tpar
+    }
+
+    if (verbose && iter %% 100 == 0L) {
+      cat("iteration", iter, "cluster sizes", tabulate(z, G), "\n")
+    }
+  }
+
+  row_pip <- apply(row_store, c(1, 2), mean)
+  element_pip <- lapply(element_store, function(a) apply(a, c(1, 2), mean))
+  row_norm <- apply(norm_store, c(1, 2), mean)
+
+  list(
+    mode = mode, threshold_scope = if (mode == "threshold") threshold_scope else NULL,
+    row_pip = row_pip, element_pip = element_pip, row_norm = row_norm,
+    selected = row_pip >= 0.5, z_store = z_store,
+    z_hat = apply(z_store, 2, function(x) as.integer(names(which.max(table(x))))),
+    threshold = threshold_store, Lambda = Lambda, psi = psi, mu = mu,
+    q = q, G = G, burn = burn, thin = thin, seed = seed
+  )
+}
+```
+
+### Original code block 9
+
+```{r}
+#| label: history-ssgibbs-qmd-09
+#| eval: false
+#| echo: true
+fit_default <- sparse_mfa(
+  sim$X, G = sim$G, q = sim$q, mode = "default",
+  n_iter = 6000, burn = 2000, thin = 2, z_init = sim$z_true,
+  verbose = FALSE
+)
+
+fit_cluster_t <- sparse_mfa(
+  sim$X, G = sim$G, q = sim$q, mode = "threshold",
+  threshold_scope = "cluster", n_iter = 6000, burn = 2000, thin = 2,
+  z_init = sim$z_true, verbose = FALSE
+)
+
+fit_global_t <- sparse_mfa(
+  sim$X, G = sim$G, q = sim$q, mode = "threshold",
+  threshold_scope = "global", n_iter = 6000, burn = 2000, thin = 2,
+  z_init = sim$z_true, verbose = FALSE
+)
+
+selection_summary <- function(fit, truth, z_true = NULL) {
+  G <- ncol(truth)
+  out <- vector("list", G)
+
+  for (g in seq_len(G)) {
+    selected <- fit$row_pip[, g] >= 0.5
+    actual <- truth[, g] == 1L
+    TP <- sum(selected & actual)
+    FP <- sum(selected & !actual)
+    FN <- sum(!selected & actual)
+    out[[g]] <- data.frame(
+      cluster = g, selected = sum(selected), TP = TP, FP = FP, FN = FN,
+      precision = ifelse(TP + FP == 0, 0, TP / (TP + FP)),
+      recall = TP / (TP + FN),
+      F1 = ifelse(2 * TP + FP + FN == 0, 0, 2 * TP / (2 * TP + FP + FN))
+    )
+  }
+
+  ans <- do.call(rbind, out)
+  if (!is.null(z_true) && requireNamespace("mclust", quietly = TRUE)) {
+    attr(ans, "ARI") <- mclust::adjustedRandIndex(fit$z_hat, z_true)
+  }
+  ans
+}
+
+print(selection_summary(fit_default, sim$gamma_true, sim$z_true))
+print(selection_summary(fit_cluster_t, sim$gamma_true, sim$z_true))
+print(selection_summary(fit_global_t, sim$gamma_true, sim$z_true))
+
+# Full comparison for deciding whether t is cluster-specific or global.
+# Use the same seed and initial partition; compare ARI, row-level F1, and
+# posterior mean selected rows rather than choosing by training likelihood alone.
+comparison <- rbind(
+  transform(selection_summary(fit_cluster_t, sim$gamma_true), scope = "cluster"),
+  transform(selection_summary(fit_global_t, sim$gamma_true), scope = "global")
+)
+print(comparison[, c("scope", "cluster", "selected", "precision", "recall", "F1")])
+```
+
+### Original code block 10
+
+```{r}
+#| label: history-ssgibbs-qmd-10
+#| eval: false
+#| echo: true
+selection_summary <- function(fit, truth, z_true = NULL) {
+  G <- ncol(truth)
+  out <- vector("list", G)
+
+  for (g in seq_len(G)) {
+    selected <- fit$row_pip[, g] >= 0.5
+    actual <- truth[, g] == 1L
+    TP <- sum(selected & actual)
+    FP <- sum(selected & !actual)
+    FN <- sum(!selected & actual)
+    out[[g]] <- data.frame(
+      cluster = g, selected = sum(selected), TP = TP, FP = FP, FN = FN,
+      precision = ifelse(TP + FP == 0, 0, TP / (TP + FP)),
+      recall = TP / (TP + FN),
+      F1 = ifelse(2 * TP + FP + FN == 0, 0, 2 * TP / (2 * TP + FP + FN))
+    )
+  }
+
+  ans <- do.call(rbind, out)
+  if (!is.null(z_true) && requireNamespace("mclust", quietly = TRUE)) {
+    attr(ans, "ARI") <- mclust::adjustedRandIndex(fit$z_hat, z_true)
+  }
+  ans
+}
+```
+
+### Original code block 11
+
+```{r}
+#| label: history-ssgibbs-qmd-11
+#| eval: false
+#| echo: true
+fits <- list(
+  default = fit_default,
+  cluster_t = fit_cluster_t,
+  global_t = fit_global_t
+)
+
+data.frame(
+  method = names(fits),
+  ARI = vapply(
+    fits,
+    \(fit) mclust::adjustedRandIndex(sim$z_true, fit$z_hat),
+    numeric(1)
+  )
+)
+
+lapply(
+  fits,
+  \(fit) table(true = sim$z_true, estimated = fit$z_hat)
+)
+
+lapply(
+  fits,
+  \(fit) {
+    sizes <- t(apply(
+      fit$z_store, 1, tabulate,
+      nbins = sim$G
+    ))
+
+    rbind(
+      mean = colMeans(sizes),
+      sd = apply(sizes, 2, sd)
+    )
+  }
+)
+```
+
+### Original code block 12
+
+```{r}
+#| label: history-ssgibbs-qmd-12
+#| eval: false
+#| echo: true
+oracle_logp <- sapply(seq_len(sim$G), \(g) {
+  R <- chol(sim$Sigma[[g]])
+  Sinv <- chol2inv(R)
+
+  -0.5 * (
+    2 * sum(log(diag(R))) +
+      rowSums((sim$X %*% Sinv) * sim$X)
+  )
+})
+
+oracle_z <- max.col(oracle_logp)
+
+mclust::adjustedRandIndex(sim$z_true, oracle_z)
+table(true = sim$z_true, oracle = oracle_z)
+```
+
+
+## Archive 2 - `mifa.qmd`
+
+This is the historical code sequence from the original document, retained in its original order. Every chunk is **opt-in** (`eval: false`). It may require the old source files in `R/`, and its assumptions should not be used as second-round defaults. Start a fresh R session if you choose to reproduce this historical stage.
+
+### Original code block 1
+
+```{r}
+#| label: history-mifa-qmd-01
+#| eval: false
+#| echo: true
+if (!requireNamespace("here", quietly = TRUE)) install.packages("here")
+library(IMIFA)
+library(tidyverse)
+library(mclust)
+```
+
+### Original code block 2
+
+```{r}
+#| label: history-mifa-qmd-02
+#| eval: false
+#| echo: true
+source(here::here("R", "simfun.R"))
+source(here::here("R", "group_sparse_mifa.R"))
+```
+
+### Original code block 3
+
+```{r}
+#| label: history-mifa-qmd-03
+#| eval: false
+#| echo: true
+sim <- simfun(
+  n = 50,
+  p = 60,
+  q = c(2, 3, 4),
+  active = 5,
+  loadings = c(2, 4, 6),
+  psi = 1,
+  seed = 200
+)
+
+fit <- group_sparse_mifa(
+  X = sim$X,
+  G = sim$G,
+  K = 8,
+  n_iter = 6000,
+  burn = 2000,
+  thin = 2,
+  rank_prop = 0.99,
+  rank_abs = 1.5,
+  z_init = sim$z_true,
+  update_z = TRUE,
+  equal_weights = TRUE,
+  truth = sim,
+  seed = 700,
+  verbose = FALSE
+)
+```
+
+### Original code block 4
+
+```{r}
+#| label: history-mifa-qmd-04
+#| eval: false
+#| echo: true
+cat("\nData and simulation truth\n")
+print(fit$data_info)
+print(fit$truth_info)
+
+cat("\nClustering\n")
+print(c(
+  RI = fit$clustering$RI,
+  ARI = fit$clustering$ARI,
+  accuracy = fit$clustering$accuracy
+))
+print(fit$clustering$confusion_matrix)
+
+cat("\nCluster-specific effective factor dimension\n")
+print(fit$factor_summary, row.names = FALSE)
+
+cat("\nRow selection and shrinkage recovery\n")
+print(fit$row_summary, row.names = FALSE)
+print(fit$selected_rows)
+print(fit$true_active_rows)
+print(fit$selected_true_rows)
+
+cat("\nGlobal and cluster shrinkage\n")
+print(fit$global_shrinkage$omega, row.names = FALSE)
+print(fit$global_shrinkage$threshold, row.names = FALSE)
+print(fit$global_shrinkage$sigma, row.names = FALSE)
+
+cat("\nCovariance recovery\n")
+print(fit$covariance_summary, row.names = FALSE)
+
+# Detailed posterior objects are retained in fit and viewed only when needed.
+fit$row_pip[1:10, , drop = FALSE]
+fit$row_norm[1:10, , drop = FALSE]
+fit$psi_mean[1:10, , drop = FALSE]
+fit$mu_mean[1:10, , drop = FALSE]
+fit$eigen_mean
+fit$tau_mean
+fit$global_shrinkage$tau_final
+fit$column_diagnostics
+```
+
+### Original code block 5
+
+```{r}
+#| label: history-mifa-qmd-05
+#| eval: false
+#| echo: true
+source("R/simfun.R")
+source("R/group_sparse_imifa.R")
+
+test_group_sparse_imifa <- function(
+  n_iter = 6000, burn = 2000, thin = 2,
+  pyp_concentration = 0.5, pyp_discount = 0.1,
+  slice_rho = 0.75, G_max = 40,
+  a_psi = 20, bpsi_shape = 38, bpsi_rate = 2,
+  spectral_init = TRUE,
+  splits_per_cluster = 1L,
+  seed = 700, verbose = FALSE, print_result = TRUE
+) {
+  sim <- simfun(
+    n = 50,
+    p = 60,
+    q = c(2, 3, 4),
+    active = 5,
+    loadings = c(2, 4, 6),
+    psi = 1,
+    seed = 200
+  )
+
+  set.seed(seed + 1L)
+  label <- sim$G * splits_per_cluster
+  if (splits_per_cluster == 1L) {
+    z_init <- sample.int(sim$G)[sim$z_true]
+  } else {
+    z_init <- integer(length(sim$z_true))
+    offset <- 0L
+    for (g in seq_len(sim$G)) {
+      ind <- which(sim$z_true == g)
+      split <- sample(rep(seq_len(splits_per_cluster), length.out = length(ind)))
+      z_init[ind] <- offset + split
+      offset <- offset + splits_per_cluster
+    }
+    z_init <- sample.int(label)[z_init]
+  }
+
+  fit <- group_sparse_imifa(
+    X = sim$X,
+    K = 8,
+    n_iter = n_iter,
+    burn = burn,
+    thin = thin,
+    G_init = label,
+    G_max = G_max,
+    pyp_concentration = pyp_concentration,
+    pyp_discount = pyp_discount,
+    slice_rho = slice_rho,
+    a_psi = a_psi,
+    bpsi_shape = bpsi_shape,
+    bpsi_rate = bpsi_rate,
+    spectral_init = spectral_init,
+    rank_prop = 0.99,
+    rank_abs = 1.5,
+    z_init = z_init,
+    truth = sim,
+    seed = seed,
+    verbose = verbose
+  )
+
+  checks <- c(
+    total_sample_size_is_150 = nrow(sim$X) == 150L,
+    initial_G_is_expected = length(unique(z_init)) == sim$G * splits_per_cluster,
+    initial_sizes_are_balanced = diff(range(tabulate(z_init, label))) <= 1L,
+    posterior_G_mode_is_true = fit$pyp$G_summary$mode == sim$G,
+    dahl_G_is_true = fit$pyp$G_summary$dahl == sim$G,
+    dahl_clusters_are_not_dust = isTRUE(
+      length(fit$clustering$estimated_cluster_sizes) == sim$G &&
+        min(fit$clustering$estimated_cluster_sizes) >= sim$n / 2
+    ),
+    effective_q_is_true = isTRUE(nrow(fit$factor_summary) == sim$G &&
+      all(fit$factor_summary$q_mode == sim$q)),
+    row_F1_is_one = isTRUE(nrow(fit$row_summary) == sim$G &&
+      all(fit$row_summary$F1 == 1)),
+    active_psi_is_controlled = isTRUE(nrow(fit$row_summary) == sim$G &&
+      all(fit$row_summary$active_psi < 1.5)),
+    tau_is_strictly_increasing = isTRUE(all(apply(
+      fit$global_shrinkage$tau_final, 2, function(x) all(diff(x) > 0)
+    ))),
+    pyp_weights_are_valid = all(fit$mix_store >= 0) &&
+      all(rowSums(fit$mix_store) <= 1 + 1e-12) &&
+      all(fit$tail_mass_store >= -1e-12),
+    slice_has_enough_proposals = all(fit$slice_store >= fit$G_store),
+    slice_cap_is_rare = fit$pyp$slice_summary$cap_hit_probability <= 0.01
+  )
+
+  if (print_result) {
+    cat("\nSimulation and initialization\n")
+    print(c(
+      N = nrow(sim$X), P = ncol(sim$X), true_G = sim$G,
+      initial_G = length(unique(z_init)), G_max = G_max,
+      splits_per_cluster = splits_per_cluster
+    ))
+    print(table(initial_cluster = z_init))
+
+    cat("\nPYP cluster-number recovery\n")
+    print(fit$pyp$G_summary, row.names = FALSE)
+    print(fit$pyp$G_distribution, row.names = FALSE)
+
+    cat("\nClustering\n")
+    print(c(
+      RI = fit$clustering$RI,
+      ARI = fit$clustering$ARI,
+      accuracy = fit$clustering$accuracy
+    ))
+    print(fit$clustering$confusion_matrix)
+
+    cat("\nWithin-cluster effective factors\n")
+    print(fit$factor_summary, row.names = FALSE)
+
+    cat("\nWithin-cluster row recovery\n")
+    print(fit$row_summary, row.names = FALSE)
+
+    cat("\nRegression checks\n")
+    print(checks)
+  }
+
+  invisible(list(simulation = sim, z_init = z_init, fit = fit, checks = checks))
+}
+```
+
+### Original code block 6
+
+```{r}
+#| label: history-mifa-qmd-06
+#| eval: false
+#| echo: true
+result <- test_group_sparse_imifa()                       # preserve 3 x 50
+result_overfit <- test_group_sparse_imifa(splits_per_cluster = 3L) # 9 -> 3
+```
+
+### Original code block 7
+
+```{r}
+#| label: history-mifa-qmd-07
+#| eval: false
+#| echo: true
+fit <- result_overfit$fit
+fit$pyp
+fit$global_shrinkage
+fit$row_pip[1:10, , drop = FALSE]
+fit$row_norm[1:10, , drop = FALSE]
+fit$psi_mean[1:10, , drop = FALSE]
+fit$column_diagnostics
+```
+
+
+## Archive 3 - `imifa_test.qmd`
+
+This is the historical code sequence from the original document, retained in its original order. Every chunk is **opt-in** (`eval: false`). It may require the old source files in `R/`, and its assumptions should not be used as second-round defaults. Start a fresh R session if you choose to reproduce this historical stage.
+
+### Original code block 1
+
+```{r}
+#| label: history-imifa-test-qmd-01
+#| eval: false
+#| echo: true
+if (!requireNamespace("here", quietly = TRUE)) install.packages("here")
+library(IMIFA)
+library(tidyverse)
+library(mclust)
+```
+
+### Original code block 2
+
+```{r}
+#| label: history-imifa-test-qmd-02
+#| eval: false
+#| echo: true
+source(here::here("R", "simfun.R"))
+source(here::here("R", "group_sparse_imifa.R"))
+```
+
+### Original code block 3
+
+```{r}
+#| label: history-imifa-test-qmd-03
+#| eval: false
+#| echo: true
+# One dataset per scenario. Source group_sparse_imifa.R before calling the test.
+# The generator follows simfun.R; vector n and a list of active rows extend it
+# to unequal cluster sizes and cluster-specific support.
+simfun_study <- function(n = 50, p = 60, q = c(2, 3, 4), active = 5,
+                         loadings = c(2, 4, 6), psi = 1,
+                         equal_energy = FALSE, seed = 200) {
+  set.seed(seed)
+  G <- length(q)
+  if (length(n) == 1L) n <- rep(n, G)
+  if (!is.list(active)) active <- rep(list(seq_len(active)), G)
+  stopifnot(length(n) == G, length(active) == G, length(loadings) == G,
+            all(n > 1), all(q >= 1), all(q <= p), psi > 0,
+            all(vapply(active, function(a) length(a) > 0 &&
+              length(unique(a)) == length(a) && all(a >= 1 & a <= p), logical(1))))
+
+  Xg <- eta <- eps <- Lambda <- Sigma <- allocation <- vector("list", G)
+  gamma_true <- matrix(0L, p, G)
+  for (g in seq_len(G)) {
+    s <- length(active[[g]])
+    scale <- if (equal_energy) sqrt(5 / s) else 1
+    L <- matrix(0, p, q[g])
+    A <- matrix(0, s, q[g])
+    for (j in seq_len(s)) {
+      main <- 1L + (j - 1L) %% q[g]
+      rest <- setdiff(seq_len(q[g]), main)
+      if (length(rest)) rest <- rest[sample.int(length(rest))]
+      order <- c(main, rest)
+      left <- (loadings[g] * scale)^2
+      share <- numeric(q[g])
+      if (q[g] == 1L) {
+        share[main] <- left
+      } else {
+        for (k in seq_len(q[g] - 1L)) {
+          part <- sample(60:70, 1) / 100
+          share[order[k]] <- left * part
+          left <- left - share[order[k]]
+        }
+        share[order[q[g]]] <- left
+      }
+      A[j, ] <- sqrt(share)
+      if (length(rest)) {
+        A[j, rest] <- A[j, rest] * sample(c(-1, 1), length(rest), replace = TRUE)
+      }
+    }
+    L[active[[g]], ] <- A
+    gamma_true[active[[g]], g] <- 1L
+    eta[[g]] <- matrix(rnorm(n[g] * q[g]), n[g], q[g])
+    eps[[g]] <- matrix(rnorm(n[g] * p, sd = sqrt(psi)), n[g], p)
+    Xg[[g]] <- eta[[g]] %*% t(L) + eps[[g]]
+    Lambda[[g]] <- L
+    Sigma[[g]] <- tcrossprod(L) + diag(psi, p)
+    allocation[[g]] <- A^2 / rowSums(A^2)
+  }
+
+  permutation <- sample.int(sum(n))
+  X <- do.call(rbind, Xg)[permutation, , drop = FALSE]
+  z <- rep(seq_len(G), times = n)[permutation]
+  colnames(X) <- paste0("V", seq_len(p))
+  covariance_distance <- outer(seq_len(G), seq_len(G), Vectorize(function(g, h) {
+    sqrt(sum((Sigma[[g]] - Sigma[[h]])^2))
+  }))
+  list(X = X, z_true = z, X_cluster = Xg, eta = eta, noise = eps,
+       Lambda = Lambda, Sigma = Sigma, allocation = allocation,
+       gamma_true = gamma_true, q = q, n = n, p = p, G = G,
+       active = active, loadings = loadings, psi = psi,
+       covariance_distance = covariance_distance, seed = seed)
+}
+
+# All methods see the same X in each scenario; neither fit sees the truth.
+# For the no-noise p=5 control, q and covariance errors are descriptive only:
+# q=(2,3,4) exceeds the factor-analysis identifiability bound at p=5.
+test_sparse_imifa_simulation <- function(
+  n_iter = 6000L, burn = 2000L, thin = 2L,
+  p = c(5L, 20L, 60L, 150L, 240L),
+  K = 8L, G_init = 25L, G_max = 40L,
+  pyp_concentration = 0.5, pyp_discount = 0.1,
+  data_seed = 200L, fit_seed = 700L,
+  methods = c("sparse", "native", "oracle"),
+  keep_fits = FALSE, verbose = FALSE
+) {
+  methods <- match.arg(methods, c("sparse", "native", "oracle"), several.ok = TRUE)
+  stopifnot(n_iter > burn, thin >= 1, pyp_discount > 0, pyp_discount < 1,
+            pyp_concentration > -pyp_discount,
+            all(p >= 5), identical(as.integer(p), c(5L, 20L, 60L, 150L, 240L)),
+            G_init <= G_max, G_max < 150)
+  if ("sparse" %in% methods) {
+    stopifnot(exists("group_sparse_imifa", mode = "function"))
+  }
+  if (any(c("native", "oracle") %in% methods)) {
+    stopifnot(requireNamespace("IMIFA", quietly = TRUE))
+  }
+  stopifnot(requireNamespace("clue", quietly = TRUE))
+
+  # Baseline is generated once at p=240. Every smaller X is a column prefix.
+  master <- simfun_study(n = 50, p = 240, q = c(2, 3, 4), active = 5,
+                         loadings = c(2, 4, 6), seed = data_seed)
+  subset_data <- function(sim, columns) {
+    sim$X <- sim$X[, columns, drop = FALSE]
+    sim$X_cluster <- lapply(sim$X_cluster, function(x) x[, columns, drop = FALSE])
+    sim$noise <- lapply(sim$noise, function(x) x[, columns, drop = FALSE])
+    sim$Lambda <- lapply(sim$Lambda, function(x) x[columns, , drop = FALSE])
+    sim$Sigma <- lapply(sim$Sigma, function(x) x[columns, columns, drop = FALSE])
+    sim$gamma_true <- sim$gamma_true[columns, , drop = FALSE]
+    sim$p <- length(columns)
+    sim$active <- lapply(seq_len(sim$G), function(g) which(sim$gamma_true[, g] == 1L))
+    sim$covariance_distance <- outer(seq_len(sim$G), seq_len(sim$G),
+      Vectorize(function(g, h) sqrt(sum((sim$Sigma[[g]] - sim$Sigma[[h]])^2))))
+    sim
+  }
+  baseline <- subset_data(master, seq_len(60L))
+  scenarios <- c(
+    setNames(lapply(p, function(d) subset_data(master, seq_len(d))),
+             paste0("dimension_p", p)),
+    list(
+      partial_overlap = simfun_study(
+        n = 50, p = 60, q = c(2, 3, 4),
+        active = list(1:5, c(1, 2, 6, 7, 8), c(1, 2, 9, 10, 11)),
+        loadings = c(2, 4, 6), seed = data_seed + 1L),
+      unequal_support = simfun_study(
+        n = 50, p = 60, q = c(2, 3, 4),
+        active = list(1:5, 1:10, 1:15),
+        loadings = c(2, 4, 6), equal_energy = TRUE,
+        seed = data_seed + 2L),
+      imbalanced_75_50_25 = simfun_study(
+        n = c(75, 50, 25), p = 60, q = c(2, 3, 4), active = 5,
+        loadings = c(2, 4, 6), seed = data_seed + 3L),
+      five_clusters = simfun_study(
+        n = rep(30, 5), p = 60, q = 1:5, active = 5,
+        loadings = 2:6, seed = data_seed + 4L)
+    )
+  )
+  # Use the exact same object for the baseline in all three sections.
+  scenarios$dimension_p60 <- baseline
+  blocks <- c(rep("irrelevant_dimensions", length(p)),
+              "support_structure", "support_structure",
+              "pyp_cluster_stress", "pyp_cluster_stress")
+
+  score_partition <- function(z_true, z_hat) {
+    tab <- table(z_true, z_hat)
+    both <- sum(choose(tab, 2))
+    same_t <- sum(choose(rowSums(tab), 2))
+    same_e <- sum(choose(colSums(tab), 2))
+    total <- choose(length(z_true), 2)
+    expected <- same_t * same_e / total
+    ari <- if (0.5 * (same_t + same_e) == expected) NA_real_ else
+      (both - expected) / (0.5 * (same_t + same_e) - expected)
+    # Truth is used here solely to evaluate the fit, not to initialise it.
+    square <- matrix(0, max(nrow(tab), ncol(tab)), max(nrow(tab), ncol(tab)))
+    square[seq_len(nrow(tab)), seq_len(ncol(tab))] <- tab
+    match_est <- as.integer(clue::solve_LSAP(square, maximum = TRUE))[
+      seq_len(nrow(tab))]
+    accuracy <- sum(square[cbind(seq_len(nrow(tab)), match_est)]) / length(z_true)
+    list(ARI = ari, accuracy = accuracy, match_est = match_est)
+  }
+  score_rows <- function(pip, gamma) {
+    if (is.null(pip)) return(c(F1 = NA_real_, TPR = NA_real_,
+                                FPR = NA_real_, AUPRC = NA_real_))
+    selected <- pip >= 0.5
+    TP <- sum(selected & gamma == 1L)
+    FP <- sum(selected & gamma == 0L)
+    FN <- sum(!selected & gamma == 1L)
+    ord <- order(pip, decreasing = TRUE)
+    groups <- split(gamma[ord], cumsum(c(TRUE, diff(pip[ord]) != 0)))
+    positives <- vapply(groups, sum, numeric(1))
+    counts <- lengths(groups)
+    auprc <- sum(positives * cumsum(positives) / cumsum(counts)) / sum(gamma)
+    c(F1 = 2 * TP / (2 * TP + FP + FN), TPR = TP / sum(gamma),
+      FPR = if (sum(gamma == 0L)) FP / sum(gamma == 0L) else NA_real_,
+      AUPRC = auprc)
+  }
+
+  results <- vector("list", length(scenarios) * length(methods))
+  details <- if (keep_fits) vector("list", length(results)) else NULL
+  row <- 0L
+  for (s in seq_along(scenarios)) {
+    sim <- scenarios[[s]]
+    name <- names(scenarios)[s]
+    for (method in methods) {
+      row <- row + 1L
+      if (verbose) message(name, ": ", method)
+      X_fit <- if (method == "oracle") {
+        sim$X[, which(rowSums(sim$gamma_true) > 0), drop = FALSE]
+      } else sim$X
+      start <- proc.time()[[3L]]
+      if (method == "sparse") {
+        set.seed(fit_seed + s)
+        fit <- group_sparse_imifa(
+          X = X_fit, K = K, n_iter = n_iter, burn = burn, thin = thin,
+          G_init = G_init, G_max = G_max,
+          pyp_concentration = pyp_concentration,
+          pyp_discount = pyp_discount,
+          z_init = NULL, truth = NULL,
+          seed = fit_seed + s, verbose = verbose)
+        z_hat <- fit$z_hat
+        G_draw <- fit$G_store
+        q_hat <- fit$q_hat
+        # Sigma is the sampler's final state, not a posterior covariance mean.
+        cov_est <- if (length(unique(fit$z)) == fit$pyp$G_summary$mode) {
+          fit$Sigma
+        } else NULL
+        pip <- fit$row_pip
+      } else {
+        set.seed(fit_seed + s)
+        raw <- IMIFA::mcmc_IMIFA(
+          X_fit, method = "IMIFA", range.G = G_init,
+          range.Q = min(K, ncol(X_fit) - 1L),
+          alpha = pyp_concentration,
+          n.iters = n_iter, burnin = burn, thinning = thin,
+          centering = FALSE, scaling = "none", z.init = "kmeans",
+          learn.alpha = FALSE, discount = pyp_discount, learn.d = FALSE,
+          truncated = TRUE, trunc.G = G_max, verbose = verbose)
+        native <- IMIFA::get_IMIFA_results(raw, error.metrics = FALSE)
+        G_draw <- raw[[1L]][[1L]]$G.store
+        z_hat <- if (is.null(native$Clust$MAP)) {
+          rep(1L, nrow(sim$X))
+        } else as.integer(native$Clust$MAP)
+        q_hat <- as.integer(native$GQ.results$Q)
+        # IMIFA's last valid draw is conditioned on the reported cluster count.
+        cov_est <- lapply(seq_along(q_hat), function(g) {
+          L <- native$Loadings$last.load[[g]]
+          diag(native$Uniquenesses$last.psi[, g], ncol(X_fit)) +
+            if (is.null(L)) 0 else tcrossprod(as.matrix(L))
+        })
+        pip <- NULL
+        fit <- if (keep_fits) list(raw = raw, summary = native) else NULL
+      }
+      elapsed <- proc.time()[[3L]] - start
+      partition <- score_partition(sim$z_true, z_hat)
+      G_true <- sim$G
+      G_mode <- as.integer(names(which.max(table(G_draw))))
+      # Cluster-wise q and covariance comparisons require a one-to-one match.
+      q_mae <- q_exact <- cov_re <- NA_real_
+      if (length(unique(z_hat)) == G_true && length(q_hat) == G_true &&
+          length(cov_est) == G_true &&
+          all(partition$match_est <= G_true)) {
+        q_aligned <- q_hat[partition$match_est]
+        q_mae <- mean(abs(q_aligned - sim$q))
+        q_exact <- as.numeric(all(q_aligned == sim$q))
+        # Compare the same signal covariance block for all three methods.
+        active_union <- which(rowSums(sim$gamma_true) > 0)
+        cov_re <- mean(vapply(seq_len(G_true), function(g) {
+          fitted <- cov_est[[partition$match_est[g]]]
+          if (method != "oracle") {
+            fitted <- fitted[active_union, active_union, drop = FALSE]
+          }
+          truth <- sim$Sigma[[g]][active_union, active_union, drop = FALSE]
+          sqrt(sum((fitted - truth)^2) / sum(truth^2))
+        }, numeric(1)))
+      }
+      row_metrics <- c(F1 = NA_real_, TPR = NA_real_, FPR = NA_real_,
+                       AUPRC = NA_real_)
+      if (method == "sparse" && length(unique(z_hat)) == G_true &&
+          ncol(pip) == G_true && all(partition$match_est <= G_true)) {
+        row_metrics <- rowMeans(vapply(seq_len(G_true), function(g) {
+          score_rows(pip[, partition$match_est[g]], sim$gamma_true[, g])
+        }, numeric(4)))
+      }
+      results[[row]] <- data.frame(
+        block = blocks[s], scenario = name, method = method,
+        N = nrow(sim$X), p = sim$p, G_true = G_true,
+        G_mode = G_mode, P_G_true = mean(G_draw == G_true),
+        E_abs_G_error = mean(abs(G_draw - G_true)),
+        ARI = partition$ARI, accuracy = partition$accuracy,
+        q_MAE = if (sim$p == 5L) NA_real_ else q_mae,
+        q_exact = if (sim$p == 5L) NA_real_ else q_exact,
+        covariance_active_RE = if (sim$p == 5L) NA_real_ else cov_re,
+        F1 = row_metrics["F1"], TPR = row_metrics["TPR"],
+        FPR = row_metrics["FPR"], AUPRC = row_metrics["AUPRC"],
+        seconds = elapsed, row.names = NULL)
+      if (keep_fits) details[[row]] <- fit
+    }
+  }
+  summary <- do.call(rbind, results)
+  if (keep_fits) names(details) <- paste(summary$scenario, summary$method, sep = "/")
+  list(summary = summary, scenarios = scenarios, fits = details)
+}
+```
+
+### Original code block 4
+
+```{r}
+#| label: history-imifa-test-qmd-04
+#| eval: false
+#| echo: true
+pilot <- test_sparse_imifa_simulation()
+print(pilot$summary, row.names = FALSE, digits = 3)
+pilot$scenarios$dimension_p5$X == pilot$scenarios$dimension_p240$X[, 1:5]  # all TRUE
+```
+
+
+## Archive 4 - `runimifa.R`
+
+Original standalone R test script. Disabled by default.
+
+```{r}
+#| label: history-script-4
+#| eval: false
+# test/run_imifa.R
+source(here::here("R", "simfun.R"))
+
+sim <- simfun()
+
+imifa <- run_imifa(
+  sim,
+  n_iter = 5000,
+  burn = 1000,
+  thin = 2
+)
+
+print(imifa$comparison)
+```
+
+## Archive 5 - `testmifa(1).R`
+
+Original standalone R test script. Disabled by default.
+
+```{r}
+#| label: history-script-5
+#| eval: false
+source(here::here('R', 'group_sparse_mifa.R'))
+
+
+# This is the simfun from the supplied QMD.
+simfun <- function(n = 50, p = 60, q = c(2, 2, 3), active = 5,
+                   loadings = c(2, 3, 4), psi = 1, seed = 200) {
+  set.seed(seed)
+  G <- length(q)
+  stopifnot(length(loadings) == G)
+
+  Xg <- vector("list", G)
+  eta <- vector("list", G)
+  eps <- vector("list", G)
+  Lambda <- vector("list", G)
+  Sigma <- vector("list", G)
+  allocation <- vector("list", G)
+
+  for (g in seq_len(G)) {
+    L <- matrix(0, p, q[g])
+    A <- matrix(0, active, q[g])
+
+    for (j in seq_len(active)) {
+      main <- 1L + (j - 1L) %% q[g]
+      rest <- setdiff(seq_len(q[g]), main)
+      rest <- rest[sample.int(length(rest))]
+      order <- c(main, rest)
+      left <- loadings[g]^2
+      share <- numeric(q[g])
+
+      if (q[g] == 1L) {
+        share[main] <- left
+      } else {
+        for (k in seq_len(q[g] - 1L)) {
+          part <- sample(60:70, 1) / 100
+          share[order[k]] <- left * part
+          left <- left - share[order[k]]
+        }
+        share[order[q[g]]] <- left
+      }
+
+      A[j, ] <- sqrt(share)
+      if (q[g] > 1L) {
+        A[j, rest] <- A[j, rest] *
+          sample(c(-1, 1), length(rest), replace = TRUE)
+      }
+    }
+
+    L[seq_len(active), ] <- A
+    eta[[g]] <- matrix(rnorm(n * q[g]), n, q[g])
+    eps[[g]] <- matrix(rnorm(n * p, sd = sqrt(psi)), n, p)
+    Xg[[g]] <- eta[[g]] %*% t(L) + eps[[g]]
+    Lambda[[g]] <- L
+    Sigma[[g]] <- tcrossprod(L) + diag(psi, p)
+    allocation[[g]] <- A^2 / rowSums(A^2)
+  }
+
+  X <- do.call(rbind, Xg)
+  z <- rep(seq_len(G), each = n)
+  ind <- sample.int(G * n)
+  X <- X[ind, , drop = FALSE]
+  z <- z[ind]
+  colnames(X) <- paste0("V", seq_len(p))
+
+  distance <- matrix(0, G, G)
+  for (g in seq_len(G)) {
+    for (h in seq_len(G)) {
+      distance[g, h] <- sqrt(sum((Sigma[[g]] - Sigma[[h]])^2))
+    }
+  }
+
+  list(
+    X = X, z_true = z, X_cluster = Xg, eta = eta, noise = eps,
+    Lambda = Lambda, Sigma = Sigma, allocation = allocation,
+    gamma_true = matrix(rep(c(rep(1L, active), rep(0L, p - active)), G),
+                        nrow = p, ncol = G),
+    q = q, n = n, p = p, G = G, active = seq_len(active),
+    loadings = loadings, psi = psi, covariance_distance = distance, seed = seed
+  )
+}
+
+
+selection_summary <- function(fit, truth) {
+  out <- vector("list", ncol(truth))
+
+  for (g in seq_len(ncol(truth))) {
+    selected <- fit$row_pip[, g] >= 0.5
+    actual <- truth[, g] == 1L
+    TP <- sum(selected & actual)
+    FP <- sum(selected & !actual)
+    FN <- sum(!selected & actual)
+
+    out[[g]] <- data.frame(
+      cluster = g,
+      selected = sum(selected),
+      TP = TP,
+      FP = FP,
+      FN = FN,
+      precision = ifelse(TP + FP == 0, 0, TP / (TP + FP)),
+      recall = TP / (TP + FN),
+      F1 = ifelse(2 * TP + FP + FN == 0, 0,
+                  2 * TP / (2 * TP + FP + FN))
+    )
+  }
+  do.call(rbind, out)
+}
+
+
+test_group_sparse_mifa <- function() {
+  # Verify the supplied simulation before fitting anything.
+  sim0 <- simfun()
+  stopifnot(dim(sim0$X)[1] == 150L, dim(sim0$X)[2] == 60L)
+  stopifnot(all(tabulate(sim0$z_true) == 50L))
+  stopifnot(all(vapply(sim0$Lambda, function(x) qr(x)$rank,
+                       integer(1)) == sim0$q))
+  stopifnot(all(vapply(seq_along(sim0$Lambda), function(g) {
+    max(abs(sqrt(rowSums(sim0$Lambda[[g]][1:5, , drop = FALSE]^2)) -
+              sim0$loadings[g]))
+  }, numeric(1)) < 1e-10))
+  stopifnot(all(sim0$covariance_distance[upper.tri(
+    sim0$covariance_distance
+  )] > 0))
+
+  # A smaller draw from exactly the same simfun keeps the smoke tests quick.
+  sim <- simfun(
+    n = 12, p = 12, q = c(2, 2, 3), active = 5,
+    loadings = c(2, 2.5, 3), seed = 301
+  )
+
+  common <- list(
+    X = sim$X,
+    G = sim$G,
+    q_start = 3,
+    q_cap = 4,
+    adapt = FALSE,
+    n_iter = 50,
+    burn = 25,
+    thin = 5,
+    z_init = sim$z_true,
+    equal_weights = TRUE,
+    verbose = FALSE
+  )
+
+  fit_indicator <- do.call(group_sparse_mifa, c(common, list(
+    gate = "indicator", update_z = TRUE, seed = 401
+  )))
+  fit_relu <- do.call(group_sparse_mifa, c(common, list(
+    gate = "relu", update_z = FALSE, seed = 402
+  )))
+
+  for (fit in list(fit_indicator, fit_relu)) {
+    stopifnot(
+      all(dim(fit$row_pip) == c(sim$p, sim$G)),
+      all(dim(fit$z_store) == c(5, sim$n * sim$G)),
+      all(fit$row_pip >= 0 & fit$row_pip <= 1),
+      all(is.finite(fit$row_norm)),
+      all(is.finite(fit$threshold)),
+      all(fit$q_store == 3L),
+      all(vapply(seq_len(sim$G), function(g) {
+        isTRUE(all.equal(fit$tau[[g]], cumprod(fit$delta[[g]])))
+      }, logical(1)))
+    )
+
+    for (g in seq_len(sim$G)) {
+      activation <- if (fit$gate == "indicator") {
+        as.numeric(fit$alpha[, g] > fit$alpha0)
+      } else {
+        pmax(fit$alpha[, g] - fit$alpha0, 0)
+      }
+      stopifnot(isTRUE(all.equal(
+        fit$Lambda[[g]], fit$slab[[g]] * activation,
+        tolerance = 1e-10
+      )))
+    }
+  }
+
+  # Directly exercise adaptive addition/removal and the q_g = 0 boundary.
+  fit_adapt <- group_sparse_mifa(
+    sim$X, sim$G, gate = "indicator",
+    q_start = 3, q_cap = 4,
+    adapt = TRUE, factor_eps = 1e6,
+    n_iter = 30, burn = 15, thin = 3,
+    z_init = sim$z_true, update_z = FALSE,
+    equal_weights = TRUE, seed = 403, verbose = FALSE
+  )
+  stopifnot(
+    all(fit_adapt$q_store >= 0L),
+    all(fit_adapt$q_store <= 4L),
+    any(fit_adapt$q_store == 0L)
+  )
+
+  # Known label permutation: postprocessing must recover one common labeling.
+  z_fake <- rbind(c(1L, 1L, 2L, 2L), c(2L, 2L, 1L, 1L))
+  row_fake <- norm_fake <- array(0, c(2, 2, 2))
+  row_fake[, , 1] <- norm_fake[, , 1] <- matrix(c(1, 1, 2, 2), 2, 2)
+  row_fake[, , 2] <- norm_fake[, , 2] <- matrix(c(2, 2, 1, 1), 2, 2)
+  q_fake <- rbind(c(1L, 2L), c(2L, 1L))
+  sigma_fake <- rbind(c(1, 2), c(2, 1))
+
+  post <- relabel_mifa(
+    z_fake, row_fake, norm_fake, q_fake, sigma_fake, z_fake[2, ]
+  )
+  stopifnot(
+    identical(as.integer(post$z_store[1, ]),
+              as.integer(post$z_store[2, ])),
+    identical(as.integer(post$q_store[1, ]),
+              as.integer(post$q_store[2, ])),
+    identical(as.numeric(post$row_store[, , 1]),
+              as.numeric(post$row_store[, , 2]))
+  )
+
+  message("simfun, group gates, MGP updates, adaptive q, and relabeling: passed")
+  invisible(list(
+    sim = sim,
+    indicator = fit_indicator,
+    relu = fit_relu,
+    adaptive = fit_adapt,
+    indicator_selection = selection_summary(fit_indicator, sim$gamma_true),
+    relu_selection = selection_summary(fit_relu, sim$gamma_true)
+  ))
+}
+```
+
+
+---
+
+# Second-round audit: full reported results (historical reference)
+
+This section reproduces the completed Work audit result tables and limitations. These results were obtained separately and are not generated by rendering the current QMD with `selected_case: none`.
+
+### 实测结果：单 seed，不作方法学验证
+
+原计划 51 个 RS 检查点的实验 source MD5 均为 `8328776b8eeef0ebe5603dddc48a5983`。最终交付 MD5 为 `027fd6deb9e27a2bc95390e4a4088d8a`，唯一 sampler 文本变化是删除 `G_max < N` 输入限制；全部既有参数下的转移逐字相同，记录于 `validation/final_input_guard_fix.json`。另补 1 个 cap 检查，共 52 个诊断配置、3 个 RS-matched、3 个 secondary RS-fixed、12 个 native/oracle-union comparison 和 3 行 prior-candidate 对照，CSV 共 73 行。其中配置重复、同一个 seed 的比较不是独立重复实验，oracle-union 在三个 nested 场景的输入也完全相同。完整保留失败案例。
+
+#### 主初始化比较（1200/400/4）
+
+| 配置 | Gmode | P(Gtrue) | 前半众数 | 后半众数 | ARI | 逐簇 F1 | 逐簇 q |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| nested_p5_G5 | 5 | 0.055 | 7 | 4 | 0.693 | 1/1/1/NA/NA | 2/3/4/0/0 |
+| nested_p5_G10 | 4 | 0.075 | 4 | 4 | 0.628 | 1/1/1/NA | 2/3/4/0 |
+| nested_p20_G5 | 3 | 0.730 | 3 | 3 | 0.792 | 1/1/1 | 2/3/4 |
+| nested_p20_G10 | 3 | 0.720 | 3 | 3 | 0.693 | 1/1/1 | 2/3/4 |
+| nested_p60_G5 | 3 | 0.995 | 3 | 3 | 0.544 | 1/1/1 | 2/3/4 |
+| nested_p60_G10 | 2 | 0.000 | 2 | 2 | 0.316 | 0.909/1 | 2/5 |
+
+p20 Ginit5 的初始 sizes 仍为 `16/103/8/18/5`，初始 ARI=0.072；未通过平衡配额、最小簇大小或真标签改变它。新默认链最终 ARI=0.792，Ginit10 为 0.693，两者的 posterior representative partitions 之间 ARI=0.774，三簇 active PIP 均为 1、F1 均为 1、q 均为 2/3/4。这比原先“某一簇 F1=0”的现象有所改善，但并非完全消除 initialization sensitivity。local/no-moves/fixed-PYP 等合法设置仍会落入不同错误模态，见消融图和 CSV。
+
+p60 Ginit10 错误合并成两簇，q=2/5；Ginit5 的 G 更稳定，但 ARI 仅 0.544。不同初始化的 final partition ARI=0.343，证明“p60 总能稳定正确恢复”的说法不成立。
+
+#### p5 与延长链
+
+| 配置 | 迭代 | Gmode | P(Gtrue) | 前半 | 后半 | ARI | F1 | q |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| confirm_p5 | 3600 | 4 | 0.220 | 4 | 4 | 0.763 | 1/1/1/NA | 2/3/4/1 |
+| confirm_p60 | 3600 | 2 | 0.013 | 2 | 2 | 0.366 | 1/1 | 2/5 |
+| confirm_strong3_G1 | 3600 | 3 | 0.433 | 3 | 4 | 0.542 | 0/0.667/1 | 0/4/2 |
+
+p5 Ginit5 延长至 3600 后，Gmode=4，P(G=3)=0.22，G 的 5%–95% 分位约 3–7.05，retained G 变化 418 次；两个半链众数均为 4。三个主要组件的后验平均 sizes 约 45.43/50.85/49.93，额外组件约 1.48，代表分区额外组只有 1 个观测。短链额外组多为 q=0，长链该小组件 qmode=1。这与小质量额外组件的 posterior 支持相容，不能归结为“卡在 G=4 不移动”；但仍不能仅凭一个延长链确认完整 posterior 已充分混合。结论为 **p5 over-occupancy 未解决，统计倾向与混合问题尚未完全分离**，不强制 G=3，也不要求 p5 的 q 完全恢复。
+
+p60 Ginit10 延长至 3600 后仍 Gmode=2、P(G=3)=0.0133、ARI=0.366，两个半链众数均为 2。因此短链长度不是这次错误合并的充分解释。
+
+#### 真正 opening 与原失败案例
+
+| 配置 | 真参数 MAP ARI | Gmode | P(Gtrue) | ARI | split接受 | 较大且持久 split | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| strong3_G1 | 0.921 | 4 | 0.135 | 0.541 | 1 | 1 | 0/0.667/1/NA |
+| strong3_G2 | 0.921 | 3 | 0.825 | 0.941 | 1 | 1 | 1/1/1 |
+| identifiable5_G1 | 0.934 | 5 | 0.490 | 0.561 | 2 | 2 | 0.25/0.667/0.923/0.667/0 |
+| identifiable5_G2 | 0.934 | 7 | 0.085 | 0.349 | 0 | 0 | 0.286/0.667/0.5/0/0/NA/NA |
+| old5_G2 | 0.511 | 2 | 0.000 | 0.000 | 0 | 0 | 1/0.8 |
+| old5_G10 | 0.511 | 2 | 0.090 | 0.097 | 0 | 0 | 0.909/1 |
+
+strong3 Ginit2 的第 1 次迭代，slice 没有出生；新增 split 接受了一个 initial_size=50 的 child，此组件 max_size=55，存活全部 1200 次迭代。最终 ARI=0.941、F1=(1,1,1)、q=(2,2,2)。这直接证明存在 **真实的、多观测且持久的开簇通路**，并非只在输出里补一个 cluster。
+
+strong3 Ginit1 也在第 16 次迭代接受了 48 个观测的 child，存活到链末；但其余错误结构未被完全拆开。延长链 Gmode 虽变为 3，F1=0/0.667/1、q=0/4/2、ARI=0.542，仍不能算成功恢复三簇。
+
+identifiable5 Ginit1 接受两个持久 child，initial_size=47/27、max_size=63/35，Gmode=5，但变量选择/因子结构明显不正确。Ginit2 更差，Gmode=7。新五簇 control 的 oracle MAP ARI=0.934，不能仅用“DGP 不可分”解释失败。旧五簇 DGP 的 oracle MAP ARI=0.511，具有更多真实重叠和 loading/uniqueness 可辨识问题，但当前 ARI 近 0/0.097 仍远不足以由重叠完全解释。
+
+**Opening 的结论：功能已被数学与实测支持，可靠性尚未通过验收。** 在原 nested p20 G5 和 p60 G10 中，split 最大 log acceptance ratio 约为 -48.6/-75.0，均没有接受；不能声称新 split 已修好这些模态。其最大建议的 log H/Q 约 -46.8/-68.4，联合参数建议的后验匹配仍是障碍。
+
+#### p60 因果消融的可支持范围
+
+| 设置 | 初始 sizes | Gmode | P(Gtrue) | ARI | F1 |
+| --- | --- | --- | --- | --- | --- |
+| nested_p60_G5 | 13/64/45/13/15 | 3 | 0.995 | 0.544 | 1/1/1 |
+| p60_local | 13/64/45/13/15 | 3 | 1.000 | 0.556 | 1/1/1 |
+| p60_none | 13/64/45/13/15 | 4 | 0.220 | 0.347 | 1/0/1/NA |
+| p60_unprojected | 127/16/5/1/1 | 2 | 0.090 | 0.000 | 1/0.8 |
+| p60_kmeans | 12/16/43/32/47 | 4 | 0.000 | 0.632 | 1/1/1/NA |
+| p60_no_labels | 13/64/45/13/15 | 3 | 0.915 | -0.000 | 0/1/0.889 |
+| p60_fixed_pyp | 13/64/45/13/15 | 3 | 1.000 | 0.627 | 1/1/1 |
+| p60_no_empty_labels | 13/64/45/13/15 | 2 | 0.000 | 0.323 | 0.909/1 |
+
+- pooled 和 local 初始化在本 p60 G5 链均保住 q=2/3/4；所以不能把成功唯一归于 pooled。
+- no spectral 后 Gmode=4，某簇行恢复失败，说明数据尺度的 spectral state 对启动有帮助。
+- no projection 将 HC 初值变成 127/16/5/1/1，最终 ARI=0；初始分区几何是重要因素。
+- 关闭全部 online moves 后虽 Gmode=3，ARI 近 0；只关闭 empty-index move 时 Gmode=2、ARI=0.323，支持该 mixing 通路的实际价值。
+- 固定 PYP 仍能 Gmode=3，ARI=0.627；learned PYP 不是 p60 成功的必要条件，也不能解释所有维度差异。
+- kmeans 产生更均衡的初始 sizes 和 ARI=0.632，但 Gmode=4，不能据此一律改用 kmeans。
+
+因此 p60 的特殊性更可信地解释为：投影/谱初始化与 indexed moves 的组合能进入某些较好模态，而噪声维度带来的 empty-candidate likelihood penalty 也会冻结错误合并。真实 oracle likelihood ratio 完全不随新增噪声列改变；不存在“p60 的真实三簇突然更可分”的证据。消融仍只有一个 seed，且 RNG 路径不共同耦合，故不作效应量或显著性断言。
+
+#### 边界与冻结后的压力测试
+
+| 配置 | Gmode | P(Gtrue) | ARI | F1 | q | slice cap | 运行秒 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| boundary_p5_G15 | 4 | 0.225 | 0.763 | 1/1/1/NA | 2/3/4/0 | 0 | 50.666 |
+| boundary_p20_G15 | 3 | 0.865 | 0.678 | 1/1/1 | 2/3/4 | 0 | 75.448 |
+| boundary_p60_G15 | 3 | 1.000 | -0.000 | 0/1/0.8 | 1/5/3 | 0 | 134.613 |
+| boundary_p5_G20 | 4 | 0.105 | 0.731 | 1/1/1/NA | 2/3/4/1 | 0 | 54.737 |
+| boundary_p20_G20 | 3 | 0.730 | 0.722 | 1/1/1 | 2/3/4 | 0 | 65.289 |
+| boundary_p60_G20 | 4 | 0.435 | -0.000 | 0/1/0.889/NA | 2/5/4/4 | 0 | 162.372 |
+| stress_p150 | 4 | 0.000 | 0.000 | 0/1/0.571/NA | 1/5/3/3 | 0 | 282.66 |
+| stress_p240 | 5 | 0.000 | -0.001 | 1/0/0.75/NA/NA | 5/1/3/2/2 | 0 | 489.827 |
+
+这组测试不再驱动模型或建议分布调参。G_max=80；`slice_cap` 只统计 retained slice 触顶，不代表无限尾部偏差严格为零。新增高维样本列不能修复错误 partition。代码 frozen hash 与前述主诊断相同。
+
+#### 最后发现的 slice-cap 边界
+
+p5 Ginit5 的 retained cap-hit fraction 为 0.015，而不是 0。原主链不能被当作已充分验证的无限模型结果。删除 `G_max < N` 仅修正输入范围：occupied count 最多 N，不意味着 indexed slice prefix 必须小于 N。补跑 cap=320>N=150 的同 seed 短链后，Gmode=4、P(Gtrue)=0.17、ARI=0.703、F1=1/1/1/NA、q=2/3/4/0，cap-hit=0、最大 prefix=33。额外低质量占据组仍存在，但不能把它与 cap=80 主链的差异作纯 cap 因果解释。
+
+G_max 会影响初始化 RNG 消耗，因此同 seed 不固定完整初始状态。cap=80/320 还是不同的有限条件化近似，并非同一个有限目标；底层 PYP/稀疏模型和所有转移公式未改。该检查验证更大的索引范围可运行、该次未触顶，不证明无限尾部偏差严格为零，也不借此调 G。
+
+#### 修复后的原生基线 driver
+
+| 比较 | Gmode | P(Gtrue) | ARI | E(a) | E(d) | active covariance RE |
+| --- | --- | --- | --- | --- | --- | --- |
+| dimension_p5_native_learned | 3 | 0.435 | 0.365 | 0.318 | 0.185 | — |
+| dimension_p5_rs_matched | 5 | 0.055 | 0.693 | 0.523 | 0.227 | — |
+| dimension_p5_native_matched | 3 | 0.715 | 0.346 | 0.251 | 0.171 | — |
+| dimension_p5_rs_fixed | 5 | 0.155 | 0.664 | 0.500 | 0.100 | — |
+| dimension_p5_native_fixed | 3 | 0.500 | 0.365 | 0.500 | 0.100 | — |
+| dimension_p5_oracle_union_imifa | 3 | 0.435 | 0.365 | 0.318 | 0.185 | — |
+| dimension_p20_native_learned | 3 | 1.000 | 0.171 | 0.323 | 0.121 | 0.712 |
+| dimension_p20_rs_matched | 3 | 0.730 | 0.792 | 0.451 | 0.127 | 0.256 |
+| dimension_p20_native_matched | 3 | 1.000 | 0.274 | 0.257 | 0.151 | 0.673 |
+| dimension_p20_rs_fixed | 3 | 0.510 | 0.432 | 0.500 | 0.100 | 0.934 |
+| dimension_p20_native_fixed | 3 | 0.970 | 0.223 | 0.500 | 0.100 | 0.699 |
+| dimension_p20_oracle_union_imifa | 3 | 0.435 | 0.365 | 0.318 | 0.185 | 0.583 |
+| dimension_p60_native_learned | 4 | 0.000 | 0.008 | 0.107 | 0.326 | — |
+| dimension_p60_rs_matched | 3 | 0.995 | 0.544 | 0.422 | 0.109 | 0.216 |
+| dimension_p60_native_matched | 5 | 0.000 | 0.004 | 0.295 | 0.254 | — |
+| dimension_p60_rs_fixed | 3 | 1.000 | 0.627 | 0.500 | 0.100 | 0.200 |
+| dimension_p60_native_fixed | 5 | 0.000 | 0.004 | 0.500 | 0.100 | — |
+| dimension_p60_oracle_union_imifa | 3 | 0.435 | 0.365 | 0.318 | 0.185 | 0.583 |
+
+原生主基线确实学习浓度与 discount，kappa=0，secondary fixed baseline 才固定 a=.5,d=.1。Matched 对照使用全部 150 个完全相同的 externally generated z_init，未将 truth 传给 RS 拟合；native 从公开 z.list 输入相同标签。Covariance 使用每个 modal-G draw 的完整 ΛΛᵀ+Ψ，经 draw-wise relabel 后再求均值。
+
+oracle-union IMIFA 仅知道 informative-variable union；它的 ARI≈0.365，**不是**已知真参数的 oracle MAP ARI≈0.903，也不是 ARI 的数学上界。Native p60 同样失败不代表 RS 已通过验收。两者先验、门控和 factor adaptation 均不同，不能用 baseline 失败替代本模型验证。
+
+### 完成状态与四个明确回答
+
+| 项目 | 状态 | 证据与剩余问题 |
+|---|---|---|
+| PYP/slice 条件密度、indexed empty gaps、超参数及 DP limit 审计 | 已完成（限定验证范围） | 推导、精确有限转移矩阵、连续 reference posterior、实际 R 不变量；不是完整高维收敛证明 |
+| Beta clipping、组件同步 permutation、cap/prefix 区分及索引上限输入 | 已修复/核查 | log-Gamma Beta，无边界夹断；原两种 moves 保留，新 empty-index move 可关闭 |
+| 真正 component opening | 部分改善 | strong3 Ginit2 持久 birth 且 ARI .941；Ginit1/五簇/nested merged modes 仍不稳 |
+| p5 over-splitting | 尚未解决 | 长链小质量额外组件与宽 occupied-G posterior；统计倾向与剩余 mixing 未完全分离 |
+| p20 initialization sensitivity | 部分改善 | Ginit5/10 默认配置均 F1=1、q正确；不同合法机制设置仍能产生错误分区 |
+| p60 特殊稳定性的因果解释 | 部分定位 | true oracle 几何不变；projection/spectral/moves 与高维 prior-birth penalty 的证据明确，单 seed 不支持普遍效应 |
+| native baseline / matched-init / covariance / oracle 命名 | 已修复并实际运行 | learned-PYP 主基线，严格 PYP，公开独立 RNG seed，原 IMIFA 未改 |
+| Ginit15/20 与 p150/240 stress | 已执行并保留失败 | 冻结模型后无调参；详见 CSV 与上表 |
+
+1. **p5 为什么 over-split？** 主要可观察现象是小质量额外组件被保留，而非 G 固定不动；PYP occupied count 并不自动等于有限真实成分数。当前证据不足以把全部偏差确诊为统计后验特性，MCMC 不确定性仍在。
+2. **p20 初始化敏感性缓解了吗？** 默认 G5/G10 的行/列恢复已改善，原不均衡初值仍未被人为改写；但稳健性验收只部分通过。
+3. **PYP 真正能 opening 吗？** 能，且已观察到持久、非单点的正确新簇；不能据此说从任意 underfitted start 都可靠恢复。
+4. **p60 有可信因果解释吗？** 有部分机制证据，尤其真实可分性不变、投影影响初始分区、空候选的维度惩罚和 online move 的价值；不存在已证明的“p60 特殊最优性”。
+
+本轮交付是可审查、可复现的 sampler 修复与剩余问题定位，**不是“所有失败已解决”**。下一步若继续开发，重点应是保持 parent/child 联合后验匹配的可逆建议或更强的有效 marginalization；不应强化先验来强迫 G、用 truth 选初始化，或仅继续延长已冻结的错误模态。
+

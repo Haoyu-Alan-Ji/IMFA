@@ -1,23 +1,6 @@
 # Group-ReLU spectral IMIFA with a Pitman-Yor process over clusters.
-# The only package dependency is clue, used for square-assignment relabeling.
-
-ESS.Gibbs <- function(b, loglik, sd = 1, max_steps = 300L) {
-  slice <- loglik(b) + log(runif(1))
-  angle <- runif(1, 0, 2 * pi)
-  lower <- angle - 2 * pi
-  upper <- angle
-  direction <- rnorm(length(b), sd = sd)
-
-  for (step in seq_len(max_steps)) {
-    proposal <- b * cos(angle) + direction * sin(angle)
-    if (loglik(proposal) > slice) return(proposal)
-    if (angle < 0) lower <- angle else upper <- angle
-    angle <- runif(1, lower, upper)
-  }
-
-  b
-}
-
+# Posterior postprocessing and model initialization. See rs_imifa_mcmc.R for the MCMC kernel.
+# Relabeling uses clue; model-based initialization uses mclust.
 
 relabel_mifa <- function(
   z_store, row_store, norm_store, q_store, eig_store,
@@ -47,11 +30,17 @@ relabel_mifa <- function(
   maps <- matrix(0L, B, G)
 
   for (b in seq_len(B)) {
-    counts <- table(
-      factor(z_store[b, ], levels = seq_len(G)),
-      factor(reference, levels = seq_len(G))
+    labels <- sort(unique(z_store[b, ]))
+    square <- max(length(labels), G_mode)
+    counts <- matrix(0, square, square)
+    counts[seq_along(labels), seq_len(G_mode)] <- table(
+      factor(z_store[b, ], levels = labels),
+      factor(reference, levels = seq_len(G_mode))
     )
-    map <- as.integer(clue::solve_LSAP(counts, maximum = TRUE))
+    assignment <- as.integer(clue::solve_LSAP(counts, maximum = TRUE))
+    map <- integer(G)
+    map[labels] <- assignment[seq_along(labels)]
+    map[setdiff(seq_len(G), labels)] <- setdiff(seq_len(G), map[labels])
     permutation <- order(map)
     maps[b, ] <- map
     z_store[b, ] <- map[z_store[b, ]]
@@ -66,10 +55,17 @@ relabel_mifa <- function(
     mix_store[b, ] <- mix_store[b, permutation]
   }
 
-  counts <- table(
-    factor(z_final, levels = seq_len(G)),
-    factor(reference, levels = seq_len(G))
+  labels <- sort(unique(z_final))
+  square <- max(length(labels), G_mode)
+  counts <- matrix(0, square, square)
+  counts[seq_along(labels), seq_len(G_mode)] <- table(
+    factor(z_final, levels = labels),
+    factor(reference, levels = seq_len(G_mode))
   )
+  assignment <- as.integer(clue::solve_LSAP(counts, maximum = TRUE))
+  final_map <- integer(G)
+  final_map[labels] <- assignment[seq_along(labels)]
+  final_map[setdiff(seq_len(G), labels)] <- setdiff(seq_len(G), final_map[labels])
 
   list(
     z_store = z_store,
@@ -87,31 +83,38 @@ relabel_mifa <- function(
     conditioned = conditioned,
     psm = psm,
     maps = maps,
-    final_map = as.integer(clue::solve_LSAP(counts, maximum = TRUE))
+    final_map = final_map
   )
 }
 
 
-# G_init seeds an over-partition; G_max is only the slice/storage ceiling.
-# Smaller pyp_concentration favours fewer occupied clusters; positive
-# pyp_discount gives the PYP its heavier tail of small clusters.
+# G_max is the computational slice ceiling, not a target cluster count.
 group_sparse_imifa <- function(
   X, K = round(3 * log(ncol(X))),
   n_iter = 6000, burn = 2000, thin = 2,
-  G_init = min(max(ceiling(3 * log(nrow(X))), 25L), nrow(X) - 1L),
-  G_max = max(G_init, min(nrow(X) - 1L, 50L)),
+  G_init = min(ceiling(log(nrow(X))), nrow(X) - 1L),
+  G_max = max(G_init, min(nrow(X) - 1L, 80L)),
   pyp_concentration = 0.5, pyp_discount = 0.1, slice_rho = 0.75,
+  learn_alpha = TRUE, alpha_hyper = c(2, 4),
+  learn_discount = TRUE, d_hyper = c(1, 1), kappa = 0,
+  init_method = "hc", init_projection = TRUE,
+  label_moves = TRUE, empty_label_moves = TRUE,
+  split_merge = TRUE, split_attempts = 1L,
+  split_scale = 1, split_gate_floor = 0.01, split_direction_probability = 0.5,
+  split_loading_proposal = c("spectral", "covariance"), split_refine = 6L,
+  diagnostic = FALSE,
   nu1 = 3, nu2 = 2,
   alpha1 = 2.1, beta1 = 1, alpha2 = 3.1, beta2 = 1,
   rho1 = 3, rho2 = 2, omega1 = 3, omega2 = 2,
   a_psi = 20, bpsi_shape = 38, bpsi_rate = 2,
-  mu_sd = 1,
+  mu_sd = 1, init_noise = bpsi_shape / (bpsi_rate * (a_psi - 1)),
   rank_prop = 0.99, rank_abs = 1.5,
   threshold_mean = 1.28, threshold_sd = 0.5,
-  spectral_init = TRUE,
+  spectral_init = "pooled",
   z_init = NULL,
   truth = NULL, pip_cut = 0.5,
-  seed = 200, verbose = TRUE
+  seed = 200, verbose = TRUE,
+  mcmc_backend = NULL, ess_sampler = NULL
 ) {
   set.seed(seed)
 
@@ -123,22 +126,79 @@ group_sparse_imifa <- function(
   G_max <- as.integer(G_max)
   stopifnot(
     K >= 1L, n_iter > burn, thin >= 1L,
-    G_init >= 1L, G_max >= G_init, G_max < N,
+    G_init >= 1L, G_max >= G_init,
     pyp_discount >= 0, pyp_discount < 1,
     pyp_concentration > -pyp_discount,
-    slice_rho > 0, slice_rho < 1
+    !learn_alpha || pyp_concentration > 0,
+    !learn_discount || pyp_concentration > 0,
+    split_attempts >= 1L, split_scale > 0,
+    split_gate_floor > 0, split_gate_floor < 0.5,
+    split_direction_probability >= 0, split_direction_probability <= 1,
+    all(split_loading_proposal %in% c("spectral", "covariance")), split_refine >= 0,
+    slice_rho > 0, slice_rho < 1,
+    length(alpha_hyper) == 2L, all(alpha_hyper > 0),
+    length(d_hyper) == 2L, all(d_hyper > 0),
+    kappa >= 0, kappa <= 1,
+    init_method %in% c("hc", "kmeans", "mclust", "prior")
   )
+  if (is.logical(spectral_init)) spectral_init <- if (spectral_init) "pooled" else "none"
+  stopifnot(spectral_init %in% c("pooled", "local", "none"))
+  if (G_init > N / 5) warning("Initial partition has many small clusters.")
+  if (slice_rho < 0.5) warning("A small rho may require a very large slice ceiling.")
+  if (!learn_discount && pyp_discount > 0.5) warning("Fixed high PYP discount favours over-partitioning.")
+  if (K > floor((P - 1) / 2)) warning("Working K exceeds the conservative factor-identifiability bound; check effective rank.")
 
   feature_names <- colnames(X)
   if (is.null(feature_names)) feature_names <- paste0("V", seq_len(P))
 
+  # Use the model's uniqueness scale, not the total variance of signal rows.
+  # This is essential when all P variables carry signal (e.g. P=5).
+  X_init <- X
+  if (init_projection || spectral_init == "pooled") {
+    global_centered <- scale(X, center = TRUE, scale = FALSE)
+    global_cov <- crossprod(global_centered) / (N - 1)
+    global_eig <- eigen(global_cov, symmetric = TRUE)
+    global_noise <- init_noise
+    signal_directions <- which(global_eig$values >
+      global_noise * (1 + sqrt(P / (N - 1)))^2)
+    if (init_projection) {
+      directions <- if (length(signal_directions)) signal_directions else seq_len(K)
+      X_init <- global_centered %*% global_eig$vectors[, directions, drop = FALSE]
+    }
+  }
+
+  birth_eig <- eigen(crossprod(scale(X, center = TRUE, scale = FALSE)) / (N - 1),
+                     symmetric = TRUE)
+  birth_directions <- which(birth_eig$values > init_noise * (1 + sqrt(P / (N - 1)))^2)
+  if (!length(birth_directions)) birth_directions <- seq_len(min(K, P))
+  birth_features <- scale(X, center = TRUE, scale = FALSE) %*%
+    birth_eig$vectors[, birth_directions, drop = FALSE]
+
   z <- if (is.null(z_init)) {
-    kmeans(X, centers = G_init, nstart = 10)$cluster
+    if (init_method == "hc") {
+      if (!requireNamespace("mclust", quietly = TRUE))
+        stop("mclust is required for init_method='hc'.")
+      as.integer(mclust::hclass(
+        if (ncol(X_init) >= N) mclust::hcEII(X_init) else mclust::hcVVV(X_init),
+        G = G_init
+      ))
+    } else if (init_method == "kmeans") {
+      kmeans(X_init, centers = G_init, nstart = 10)$cluster
+    } else if (init_method == "mclust") {
+      if (!requireNamespace("mclust", quietly = TRUE)) stop("mclust is required for init_method='mclust'.")
+      mclustBIC <- mclust::mclustBIC
+      mclust::Mclust(X_init, G = G_init, modelNames = "VVV",
+                     prior = mclust::priorControl(), verbose = FALSE)$classification
+    } else sample.int(G_init, N, replace = TRUE)
   } else {
     as.integer(factor(z_init, levels = sort(unique(z_init))))
   }
   z_initial <- z
   stopifnot(max(z) <= G_max)
+  if (min(tabulate(z, G_max)[tabulate(z, G_max) > 0]) < 3L)
+    warning("Initial partition contains clusters with fewer than three observations.")
+  initial_pyp_concentration <- pyp_concentration
+  initial_pyp_discount <- pyp_discount
 
   mu <- matrix(rnorm(P * G_max, 0, mu_sd), P, G_max)
   for (g in sort(unique(z))) {
@@ -148,7 +208,7 @@ group_sparse_imifa <- function(
   psi <- matrix(
     1 / rgamma(P * G_max, a_psi, rep(psi_rate, G_max)), P, G_max
   )
-  psi[, sort(unique(z))] <- 1
+  psi[, sort(unique(z))] <- init_noise
 
   threshold_z <- 0
   threshold <- threshold_mean
@@ -183,308 +243,180 @@ group_sparse_imifa <- function(
     eta[[g]] <- matrix(0, N, K)
   }
 
-  if (spectral_init) {
+  if (spectral_init != "none") {
+    if (spectral_init == "pooled") {
+      global_values <- pmax(global_eig$values[seq_len(K)] - global_noise, 0)
+      global_values[global_eig$values[seq_len(K)] <=
+        global_noise * (1 + sqrt(P / (N - 1)))^2] <- 0
+      global_basis <- global_eig$vectors[, seq_len(K), drop = FALSE]
+    }
     for (g in sort(unique(z))) {
       ind <- which(z == g)
       if (length(ind) < 2L) next
       centered <- sweep(X[ind, , drop = FALSE], 2, mu[, g], "-")
-      S <- crossprod(centered) / (length(ind) - 1)
-      eig <- eigen(S, symmetric = TRUE)
-      noise <- median(diag(S))
-      values <- pmax(eig$values[seq_len(K)] - noise, 0)
-      values[eig$values[seq_len(K)] <=
-        noise * (1 + sqrt(P / (length(ind) - 1)))^2] <- 0
-      Lambda[[g]] <- sweep(
-        eig$vectors[, seq_len(K), drop = FALSE], 2, sqrt(values), "*"
-      )
+      if (spectral_init == "local") {
+        S <- crossprod(centered) / (length(ind) - 1)
+        eig <- eigen(S, symmetric = TRUE)
+        noise <- init_noise
+        values <- pmax(eig$values[seq_len(K)] - noise, 0)
+        values[eig$values[seq_len(K)] <=
+          noise * (1 + sqrt(P / (length(ind) - 1)))^2] <- 0
+        Lambda[[g]] <- sweep(eig$vectors[, seq_len(K), drop = FALSE],
+                              2, sqrt(values), "*")
+      } else {
+        noise <- global_noise
+        projected <- centered %*% global_basis
+        values <- pmax(colSums(projected^2) / (length(ind) - 1) - noise, 0)
+        values[global_values == 0] <- 0
+        Lambda[[g]] <- sweep(global_basis, 2, sqrt(values), "*")
+      }
       alpha[, g] <- threshold + 1
       slab[[g]] <- Lambda[[g]]
       psi[, g] <- noise
     }
   }
 
+  # A backend may be replaced without changing initialization or postprocessing.
+  # It must implement: backend(X, state, control, ess_sampler)
+  #                  -> list(state = ..., draws = ..., diagnostics = ...).
+  if (is.null(mcmc_backend)) {
+    if (!exists("rs_imifa_mcmc_current", mode = "function"))
+      stop("Source R/rs_imifa_mcmc.R before calling group_sparse_imifa().")
+    mcmc_backend <- rs_imifa_mcmc_current
+  }
+  if (is.null(ess_sampler)) {
+    if (!exists("ESS.Gibbs", mode = "function"))
+      stop("Source R/rs_imifa_mcmc.R to load the default ESS sampler.")
+    ess_sampler <- ESS.Gibbs
+  }
+  stopifnot(is.function(mcmc_backend), is.function(ess_sampler))
+
   keep <- seq.int(burn + 1L, n_iter, by = thin)
   B <- length(keep)
-  z_store <- matrix(0L, B, N)
-  row_store <- array(NA, c(P, G_max, B))
-  norm_store <- array(NA_real_, c(P, G_max, B))
-  q_store <- matrix(NA_integer_, B, G_max)
-  eig_store <- array(NA_real_, c(K, G_max, B))
-  psi_store <- array(NA_real_, c(P, G_max, B))
-  mu_store <- array(NA_real_, c(P, G_max, B))
-  tau_store <- array(NA_real_, c(K, G_max, B))
-  sigma_store <- matrix(NA_real_, B, G_max)
-  mix_store <- stick_store <- matrix(0, B, G_max)
-  slice_store <- integer(B)
-  slice_min_store <- tail_mass_store <- numeric(B)
-  omega_store <- threshold_store <- numeric(B)
-  save <- 0L
-
-  for (iter in seq_len(n_iter)) {
-    # PYP stick posterior: v_g | z ~ Beta(1-d+n_g, a+gd+n_{>g}).
-    nn <- tabulate(z, G_max)
-    stick <- rbeta(
-      G_max,
-      1 - pyp_discount + nn,
-      pyp_concentration + seq_len(G_max) * pyp_discount + N - cumsum(nn)
-    )
-    mix <- stick * c(1, cumprod(1 - stick[-G_max]))
-    u_slice <- runif(N, 0, xi[z])
-    G_active <- min(G_max, sum(min(u_slice) < xi))
-
-    # Occupied components retain the original within-cluster Gibbs updates.
-    # Empty slice proposals are redrawn from the same hierarchical base prior.
-    for (g in seq_len(G_active)) {
-      ind <- which(z == g)
-      ng <- length(ind)
-      if (!ng) {
-        mu[, g] <- rnorm(P, 0, mu_sd)
-        psi[, g] <- 1 / rgamma(P, a_psi, psi_rate)
-        alpha[, g] <- rnorm(P)
-        sigma[g] <- rgamma(1, rho1, rho2)
-        delta[[g]] <- c(
-          rgamma(1, alpha1, beta1),
-          qgamma(
-            log(runif(K - 1L)) + log_tail_delta,
-            alpha2, rate = beta2, lower.tail = FALSE, log.p = TRUE
-          )
-        )
-        tau[[g]] <- cumprod(delta[[g]])
-        phi[[g]] <- matrix(rgamma(P * K, nu1, nu2), P, K)
-        precision <- phi[[g]] * matrix(
-          rep(omega * sigma[g] * tau[[g]], each = P), P, K
-        )
-        slab[[g]] <- matrix(rnorm(P * K), P, K) / sqrt(precision)
-        Lambda[[g]] <- slab[[g]] * pmax(alpha[, g] - threshold, 0)
-        next
-      }
-
-      C <- diag(K) + crossprod(Lambda[[g]] / psi[, g], Lambda[[g]])
-      V <- chol2inv(chol(C))
-      centered <- sweep(X[ind, , drop = FALSE], 2, mu[, g], "-")
-      M <- centered %*% (Lambda[[g]] / psi[, g]) %*% V
-      eta[[g]][ind, ] <- M + matrix(rnorm(ng * K), ng, K) %*% chol(V)
-      H <- eta[[g]][ind, , drop = FALSE]
-      HtH <- crossprod(H)
-
-      for (j in seq_len(P)) {
-        y <- X[ind, j] - mu[j, g]
-        prior <- omega * sigma[g] * phi[[g]][j, ] * tau[[g]]
-        Hty <- crossprod(H, y)
-
-        loglik_alpha <- function(value) {
-          activation <- pmax(value - threshold, 0)
-          R <- chol(diag(prior, K) + activation^2 * HtH / psi[j, g])
-          quad <- sum(y^2) / psi[j, g] - activation^2 / psi[j, g]^2 *
-            drop(crossprod(Hty, chol2inv(R) %*% Hty))
-          logdet <- ng * log(psi[j, g]) + 2 * sum(log(diag(R))) -
-            sum(log(prior))
-          -(logdet + quad) / 2
-        }
-        alpha[j, g] <- ESS.Gibbs(
-          alpha[j, g], loglik_alpha, max_steps = 200L
-        )
-        activation <- pmax(alpha[j, g] - threshold, 0)
-        R <- chol(diag(prior, K) + activation^2 * HtH / psi[j, g])
-        mean_b <- chol2inv(R) %*% (activation * Hty / psi[j, g])
-        slab[[g]][j, ] <- as.numeric(mean_b + backsolve(R, rnorm(K)))
-        Lambda[[g]][j, ] <- activation * slab[[g]][j, ]
-      }
-
-      active_rows <- alpha[, g] > threshold
-      m <- sum(active_rows)
-
-      phi[[g]] <- matrix(rgamma(P * K, nu1, nu2), P, K)
-      if (m > 0L) {
-        rate_phi <- nu2 + 0.5 * omega * sigma[g] *
-          slab[[g]][active_rows, , drop = FALSE]^2 *
-          matrix(rep(tau[[g]], each = m), m, K)
-        phi[[g]][active_rows, ] <- matrix(
-          rgamma(m * K, nu1 + 0.5, rate_phi), m, K
-        )
-      }
-
-      for (h in seq_len(K)) {
-        tau[[g]] <- cumprod(delta[[g]])
-        columns <- h:K
-        shape <- if (h == 1L) alpha1 else alpha2
-        rate <- if (h == 1L) beta1 else beta2
-
-        if (m > 0L) {
-          energy <- colSums(
-            phi[[g]][active_rows, columns, drop = FALSE] *
-              slab[[g]][active_rows, columns, drop = FALSE]^2
-          )
-          rate <- rate + 0.5 * omega * sigma[g] * sum(
-            tau[[g]][columns] / delta[[g]][h] * energy
-          )
-        }
-
-        shape <- shape + m * length(columns) / 2
-        if (h == 1L) {
-          delta[[g]][h] <- rgamma(1, shape, rate)
-        } else {
-          log_tail <- pgamma(
-            1, shape, rate = rate, lower.tail = FALSE, log.p = TRUE
-          )
-          delta[[g]][h] <- qgamma(
-            log(runif(1)) + log_tail,
-            shape, rate = rate, lower.tail = FALSE, log.p = TRUE
-          )
-        }
-      }
-
-      tau[[g]] <- cumprod(delta[[g]])
-      energy <- if (m > 0L) {
-        sum(
-          phi[[g]][active_rows, , drop = FALSE] *
-            slab[[g]][active_rows, , drop = FALSE]^2 *
-            matrix(rep(tau[[g]], each = m), m, K)
-        )
-      } else 0
-      sigma[g] <- rgamma(
-        1, rho1 + m * K / 2, rho2 + 0.5 * omega * energy
-      )
-
-      if (m < P) {
-        precision <- phi[[g]][!active_rows, , drop = FALSE] *
-          matrix(rep(omega * sigma[g] * tau[[g]], each = P - m), P - m, K)
-        slab[[g]][!active_rows, ] <-
-          matrix(rnorm((P - m) * K), P - m, K) / sqrt(precision)
-        Lambda[[g]][!active_rows, ] <- 0
-      }
-
-      fitted <- H %*% t(Lambda[[g]])
-      residual <- X[ind, , drop = FALSE] - fitted
-      precision_mu <- ng / psi[, g] + 1 / mu_sd^2
-      mean_mu <- colSums(residual) / psi[, g] / precision_mu
-      mu[, g] <- rnorm(P, mean_mu, sqrt(1 / precision_mu))
-
-      residual <- sweep(X[ind, , drop = FALSE], 2, mu[, g], "-") - fitted
-      psi[, g] <- 1 / rgamma(
-        P, a_psi + ng / 2, psi_rate + colSums(residual^2) / 2
-      )
-    }
-
-    occupied <- which(nn > 0)
-    psi_rate <- rgamma(
-      P, bpsi_shape + length(occupied) * a_psi,
-      bpsi_rate + rowSums(1 / psi[, occupied, drop = FALSE])
-    )
-
-    omega_shape <- omega1
-    omega_rate <- omega2
-    for (g in occupied) {
-      active_rows <- alpha[, g] > threshold
-      m <- sum(active_rows)
-      if (!m) next
-
-      energy <- sum(
-        phi[[g]][active_rows, , drop = FALSE] *
-          slab[[g]][active_rows, , drop = FALSE]^2 *
-          matrix(rep(tau[[g]], each = m), m, K)
-      )
-      omega_shape <- omega_shape + m * K / 2
-      omega_rate <- omega_rate + 0.5 * sigma[g] * energy
-    }
-    omega <- rgamma(1, omega_shape, omega_rate)
-
-    loglik_threshold <- function(value) {
-      current <- threshold_mean + threshold_sd * value
-      out <- 0
-
-      for (g in occupied) {
-        ind <- which(z == g)
-        if (!length(ind)) next
-        activation <- pmax(alpha[, g] - current, 0)
-        L <- slab[[g]] * activation
-        fitted <- eta[[g]][ind, , drop = FALSE] %*% t(L)
-        residual <- sweep(X[ind, , drop = FALSE], 2, mu[, g], "-") - fitted
-        out <- out - sum(sweep(residual^2, 2, psi[, g], "/")) / 2
-      }
-
-      out
-    }
-
-    threshold_z <- ESS.Gibbs(
-      threshold_z, loglik_threshold, max_steps = 300L
-    )
-    threshold <- threshold_mean + threshold_sd * threshold_z
-    for (g in seq_len(G_active)) {
-      Lambda[[g]] <- slab[[g]] * pmax(alpha[, g] - threshold, 0)
-    }
-
-    # p(z_i=g | u_i, -) is proportional to pi_g / xi_g times the MFA density.
-    logp <- matrix(-Inf, N, G_active)
-
-    for (g in seq_len(G_active)) {
-      eligible <- which(u_slice < xi[g])
-      centered <- sweep(X[eligible, , drop = FALSE], 2, mu[, g], "-")
-      Dinv <- 1 / psi[, g]
-      XD <- centered * rep(Dinv, each = length(eligible))
-      C <- diag(K) + crossprod(Lambda[[g]] * Dinv, Lambda[[g]])
-      R <- chol(C)
-      Bmat <- XD %*% Lambda[[g]]
-      quad <- rowSums(centered * XD) -
-        rowSums((Bmat %*% chol2inv(R)) * Bmat)
-      logdet <- sum(log(psi[, g])) + 2 * sum(log(diag(R)))
-      logp[eligible, g] <- log(mix[g]) - log(xi[g]) -
-        0.5 * (P * log(2 * pi) + logdet + quad)
-    }
-
-    z <- max.col(
-      logp - log(-log(matrix(runif(N * G_active), N, G_active))),
-      ties.method = "first"
-    )
-
-    if (iter %in% keep) {
-      save <- save + 1L
-      z_store[save, ] <- z
-      mix_store[save, ] <- mix
-      stick_store[save, ] <- stick
-      omega_store[save] <- omega
-      threshold_store[save] <- threshold
-      slice_store[save] <- G_active
-      slice_min_store[save] <- min(u_slice)
-      tail_mass_store[save] <- 1 - sum(mix)
-      occupied <- which(tabulate(z, G_max) > 0)
-
-      for (g in occupied) {
-        row_store[, g, save] <- alpha[, g] > threshold
-        norm_store[, g, save] <- sqrt(rowSums(Lambda[[g]]^2))
-        psi_store[, g, save] <- psi[, g]
-        mu_store[, g, save] <- mu[, g]
-        tau_store[, g, save] <- tau[[g]]
-        sigma_store[save, g] <- sigma[g]
-
-        values <- svd(Lambda[[g]] / sqrt(psi[, g]), nu = 0, nv = 0)$d^2
-        values <- c(values, rep(0, K - length(values)))
-        eig_store[, g, save] <- values
-        signal <- values[values > rank_abs]
-        q_store[save, g] <- if (!length(signal)) {
-          0L
-        } else {
-          which(cumsum(signal) / sum(signal) >= rank_prop)[1]
-        }
-      }
-    }
-
-    if (verbose && iter %% 100L == 0L) {
-      sizes <- tabulate(z, G_max)
-      cat(
-        "iteration", iter,
-        "occupied", sum(sizes > 0),
-        "slice proposals", G_active,
-        "cluster sizes", sizes[sizes > 0],
-        "omega", round(omega, 3), "\n"
-      )
-    }
-  }
+  chain <- mcmc_backend(
+    X = X,
+    state = list(
+      z = z,
+      mu = mu,
+      psi = psi,
+      psi_rate = psi_rate,
+      threshold_z = threshold_z,
+      threshold = threshold,
+      alpha = alpha,
+      omega = omega,
+      sigma = sigma,
+      slab = slab,
+      phi = phi,
+      delta = delta,
+      tau = tau,
+      Lambda = Lambda,
+      eta = eta,
+      pyp_concentration = pyp_concentration,
+      pyp_discount = pyp_discount
+    ),
+    control = list(
+      K = K,
+      G_max = G_max,
+      n_iter = n_iter,
+      keep = keep,
+      B = B,
+      learn_alpha = learn_alpha,
+      alpha_hyper = alpha_hyper,
+      learn_discount = learn_discount,
+      d_hyper = d_hyper,
+      kappa = kappa,
+      slice_rho = slice_rho,
+      diagnostic = diagnostic,
+      nu1 = nu1,
+      nu2 = nu2,
+      alpha1 = alpha1,
+      beta1 = beta1,
+      alpha2 = alpha2,
+      beta2 = beta2,
+      rho1 = rho1,
+      rho2 = rho2,
+      omega1 = omega1,
+      omega2 = omega2,
+      a_psi = a_psi,
+      bpsi_shape = bpsi_shape,
+      bpsi_rate = bpsi_rate,
+      mu_sd = mu_sd,
+      threshold_mean = threshold_mean,
+      threshold_sd = threshold_sd,
+      rank_prop = rank_prop,
+      rank_abs = rank_abs,
+      split_merge = split_merge,
+      split_attempts = split_attempts,
+      split_scale = split_scale,
+      split_gate_floor = split_gate_floor,
+      split_direction_probability = split_direction_probability,
+      split_loading_proposal = split_loading_proposal,
+      split_refine = split_refine,
+      label_moves = label_moves,
+      empty_label_moves = empty_label_moves,
+      verbose = verbose,
+      xi = xi,
+      log_tail_delta = log_tail_delta,
+      birth_features = birth_features
+    ),
+    ess_sampler = ess_sampler
+  )
+  stopifnot(is.list(chain), all(c("state", "draws", "diagnostics") %in% names(chain)))
+  z <- chain$state$z
+  mu <- chain$state$mu
+  psi <- chain$state$psi
+  psi_rate <- chain$state$psi_rate
+  threshold_z <- chain$state$threshold_z
+  threshold <- chain$state$threshold
+  alpha <- chain$state$alpha
+  omega <- chain$state$omega
+  sigma <- chain$state$sigma
+  slab <- chain$state$slab
+  phi <- chain$state$phi
+  delta <- chain$state$delta
+  tau <- chain$state$tau
+  Lambda <- chain$state$Lambda
+  eta <- chain$state$eta
+  pyp_concentration <- chain$state$pyp_concentration
+  pyp_discount <- chain$state$pyp_discount
+  z_store <- chain$draws$z_store
+  row_store <- chain$draws$row_store
+  norm_store <- chain$draws$norm_store
+  q_store <- chain$draws$q_store
+  eig_store <- chain$draws$eig_store
+  psi_store <- chain$draws$psi_store
+  mu_store <- chain$draws$mu_store
+  tau_store <- chain$draws$tau_store
+  sigma_store <- chain$draws$sigma_store
+  mix_store <- chain$draws$mix_store
+  stick_store <- chain$draws$stick_store
+  slice_store <- chain$draws$slice_store
+  slice_min_store <- chain$draws$slice_min_store
+  tail_mass_store <- chain$draws$tail_mass_store
+  omega_store <- chain$draws$omega_store
+  threshold_store <- chain$draws$threshold_store
+  alpha_pyp_store <- chain$draws$alpha_pyp_store
+  discount_store <- chain$draws$discount_store
+  move_accept <- chain$draws$move_accept
+  alpha_accept <- chain$draws$alpha_accept
+  discount_accept <- chain$draws$discount_accept
+  cap_hits <- chain$draws$cap_hits
+  covariance_draws <- chain$draws$covariance_draws
+  state_prefix_store <- chain$draws$state_prefix_store
+  stick <- chain$draws$stick
+  mix <- chain$draws$mix
+  component_id <- chain$diagnostics$component_id
+  birth_events <- chain$diagnostics$birth_events
+  iteration_diagnostics <- chain$diagnostics$iteration_diagnostics
+  split_diagnostics <- chain$diagnostics$split_diagnostics
+  best_split_proposal <- chain$diagnostics$best_split_proposal
 
   post <- relabel_mifa(
     z_store, row_store, norm_store, q_store, eig_store,
     psi_store, mu_store, tau_store, sigma_store, mix_store, z
   )
+  if (mean(cap_hits[keep]) > 0)
+    warning("Slice proposal set reached G_max; increase G_max to assess tail bias.")
   stick_final_raw <- stick
   order_final <- order(post$final_map)
 
@@ -511,12 +443,18 @@ group_sparse_imifa <- function(
       truth$z_true, levels = sort(unique(truth$z_true))
     ))
     G_true <- length(unique(z_true))
-    counts <- matrix(0, G_max, G_max)
-    counts[, seq_len(G_true)] <- table(
-      factor(z_hat_reference, levels = seq_len(G_max)),
+    labels <- sort(unique(z_hat_reference))
+    square <- max(length(labels), G_true)
+    counts <- matrix(0, square, square)
+    counts[seq_along(labels), seq_len(G_true)] <- table(
+      factor(z_hat_reference, levels = labels),
       factor(z_true, levels = seq_len(G_true))
     )
-    truth_map <- as.integer(clue::solve_LSAP(counts, maximum = TRUE))
+    assignment <- as.integer(clue::solve_LSAP(counts, maximum = TRUE))
+    truth_map <- integer(G_max)
+    truth_map[labels] <- assignment[seq_along(labels)]
+    truth_map[setdiff(seq_len(G_max), labels)] <-
+      setdiff(seq_len(G_max), truth_map[labels])
     truth_order <- order(truth_map)
 
     post$z_store <- matrix(truth_map[post$z_store], B, N)
@@ -777,19 +715,31 @@ group_sparse_imifa <- function(
   rownames(tau_final) <- rownames(delta_final) <- paste0("factor_", seq_len(K))
   colnames(tau_final) <- colnames(delta_final) <- reported_names
 
-  Sigma_final <- column_diagnostics <- vector("list", length(reported))
+  Sigma_final <- Sigma_posterior <- column_diagnostics <- vector("list", length(reported))
   covariance_summary <- vector("list", length(reported))
-  names(Sigma_final) <- names(column_diagnostics) <- reported_names
+  names(Sigma_final) <- names(Sigma_posterior) <-
+    names(column_diagnostics) <- reported_names
 
   for (r in seq_along(reported)) {
     g <- reported[r]
     Sigma_final[[r]] <- tcrossprod(Lambda[[g]]) + diag(psi[, g])
+    retained <- which(inferential & occupied_store[, g])
+    Sigma_posterior[[r]] <- matrix(0, P, P)
+    for (b in retained) {
+      raw_g <- which(truth_map[post$maps[b, ]] == g)
+      draw <- covariance_draws[[b]][[raw_g]]
+      Sigma_posterior[[r]] <- Sigma_posterior[[r]] + diag(draw$psi, P)
+      rows <- draw$rows
+      if (length(rows)) Sigma_posterior[[r]][rows, rows] <-
+        Sigma_posterior[[r]][rows, rows] + tcrossprod(draw$L)
+    }
+    Sigma_posterior[[r]] <- Sigma_posterior[[r]] / length(retained)
     active <- if (!is.null(gamma_true) && g <= ncol(gamma_true)) {
       gamma_true[, g]
     } else {
       row_pip[, g] >= pip_cut
     }
-    fitted_block <- Sigma_final[[r]][active, active, drop = FALSE]
+    fitted_block <- Sigma_posterior[[r]][active, active, drop = FALSE]
     fitted_offdiag <- if (sum(active) > 1L) {
       mean(abs(fitted_block[row(fitted_block) != col(fitted_block)]))
     } else NA_real_
@@ -862,14 +812,31 @@ group_sparse_imifa <- function(
 
   list(
     model = "Group-ReLU spectral IMIFA with PYP slice sampling",
+    iteration_diagnostics = iteration_diagnostics,
+    split_diagnostics = if(length(split_diagnostics)) do.call(rbind, split_diagnostics) else NULL,
+    best_split_proposal = best_split_proposal,
+    birth_events = transform(birth_events, lifetime =
+      ifelse(is.na(death), n_iter + 1L, death) - born,
+      right_censored = is.na(death)),
     call = match.call(),
     settings = list(
       K = K, G_init = G_init, G_max = G_max,
       n_iter = n_iter, burn = burn, thin = thin,
       retained_draws = B, pip_cut = pip_cut,
       rank_prop = rank_prop, rank_abs = rank_abs,
-      pyp_concentration = pyp_concentration,
-      pyp_discount = pyp_discount,
+      pyp_concentration_initial = initial_pyp_concentration,
+      pyp_discount_initial = initial_pyp_discount,
+      learn_alpha = learn_alpha, alpha_hyper = alpha_hyper,
+      learn_discount = learn_discount, d_hyper = d_hyper, kappa = kappa,
+      init_method = if (is.null(z_init)) init_method else "user",
+      init_projection = init_projection, init_noise = init_noise,
+      label_moves = label_moves, empty_label_moves = empty_label_moves,
+      split_merge = split_merge,
+      split_attempts = split_attempts, split_scale = split_scale,
+      split_gate_floor = split_gate_floor,
+      split_direction_probability = split_direction_probability,
+      split_loading_proposal = split_loading_proposal, split_refine = split_refine,
+      diagnostic = diagnostic,
       slice_rho = slice_rho,
       nu1 = nu1, nu2 = nu2,
       alpha1 = alpha1, beta1 = beta1,
@@ -888,6 +855,8 @@ group_sparse_imifa <- function(
       dahl_G = length(reported),
       feature_names = feature_names,
       initial_cluster_sizes = table(z_initial),
+      initial_partition = z_initial,
+      initial_projection_dimension = ncol(X_init),
       estimated_cluster_sizes = setNames(
         tabulate(z_hat, G_max)[reported], reported_names
       ),
@@ -909,6 +878,18 @@ group_sparse_imifa <- function(
     pyp = list(
       concentration = pyp_concentration,
       discount = pyp_discount,
+      alpha_store = alpha_pyp_store,
+      discount_store = discount_store,
+      alpha_summary = c(mean = mean(alpha_pyp_store),
+                        median = median(alpha_pyp_store), final = pyp_concentration),
+      discount_summary = c(mean = mean(discount_store),
+                           median = median(discount_store), final = pyp_discount,
+                           spike_probability = mean(discount_store == 0)),
+      move_acceptance = c(fixed_sticks = mean(move_accept %% 10L == 1L),
+                          adjacent_sticks = mean(move_accept %% 100L >= 10L),
+                          adjacent_empty = mean(move_accept >= 100L)),
+      alpha_acceptance = mean(alpha_accept),
+      discount_acceptance = mean(discount_accept),
       slice_rho = slice_rho,
       xi = xi,
       G_summary = G_summary,
@@ -918,7 +899,7 @@ group_sparse_imifa <- function(
         mean = mean(slice_store),
         median = median(slice_store),
         max = max(slice_store),
-        cap_hit_probability = mean(slice_store == G_max),
+        cap_hit_probability = mean(cap_hits[keep]),
         mean_tail_mass = mean(tail_mass_store)
       )
     ),
@@ -949,6 +930,7 @@ group_sparse_imifa <- function(
     z_store = post$z_store,
     G_store = G_store,
     slice_store = slice_store,
+    state_prefix_store = state_prefix_store,
     occupied_store = occupied_store,
     inferential_draws = inferential,
     size_store = size_store,
@@ -974,7 +956,8 @@ group_sparse_imifa <- function(
     truth_map = truth_map,
     reported_clusters = reported,
     q_hat = setNames(q_hat_all[reported], reported_names),
-    Sigma = Sigma_final,
+    Sigma = Sigma_posterior,
+    Sigma_final = Sigma_final,
     Lambda = Lambda,
     slab = slab,
     phi = phi,

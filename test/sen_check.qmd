@@ -1,0 +1,119 @@
+---
+title: "RS-IMIFA: manual parameter testing"
+lang: zh
+format:
+  html:
+    toc: true
+    code-fold: false
+execute:
+  echo: true
+  warning: true
+  message: false
+---
+
+```{r setup}
+#| label: setup
+source(here::here("R", "rs_imifa_mcmc.R"))
+source(here::here("R", "rs_imifa.R"))
+source(here::here("R", "simfun.R"))
+```
+
+
+```{r}
+sim <- simfun_study(
+  n = 50, p = 240, q = c(2, 3, 4),
+  active = 5, loadings = c(2, 4, 6), psi = 1, seed = 200
+)
+
+# sim <- simfun_study(
+#   n = 50, p = 30, q = c(2, 2, 2),
+#   active = list(1:6, 7:12, 13:18),
+#   loadings = c(6, 6, 6), psi = 1, seed = 200
+# )
+```
+
+```{r cutting}
+p <- 20L    
+j <- seq_len(p)
+sim$X <- sim$X[, j, drop = FALSE]
+sim$X_cluster <- lapply(sim$X_cluster, function(x) x[, j, drop = FALSE])
+sim$noise <- lapply(sim$noise, function(x) x[, j, drop = FALSE])
+sim$Lambda <- lapply(sim$Lambda, function(x) x[j, , drop = FALSE])
+sim$Sigma <- lapply(sim$Sigma, function(x) x[j, j, drop = FALSE])
+sim$gamma_true <- sim$gamma_true[j, , drop = FALSE]
+sim$active <- lapply(seq_len(sim$G), function(g) which(sim$gamma_true[, g] != 0))
+sim$p <- p
+
+cat("Data:", nrow(sim$X), "x", ncol(sim$X),
+    "| true G:", sim$G, "| q:", paste(sim$q, collapse = "/"), "\n")
+```
+
+```{r}
+#| label: fit
+elapsed <- system.time({
+  fit <- group_sparse_imifa(
+    X = sim$X,
+    K = 8L,
+    n_iter = 1200L, burn = 400L, thin = 4L,
+
+    G_init = 5L, G_max = 80L,
+    init_method = "hc", init_projection = TRUE,
+    spectral_init = "pooled",
+    z_init = NULL,
+
+    pyp_concentration = 0.5, pyp_discount = 0.1,
+    learn_alpha = TRUE, alpha_hyper = c(2, 4),
+    learn_discount = TRUE, d_hyper = c(1, 1),
+    kappa = 0, slice_rho = 0.75,
+
+    label_moves = TRUE, empty_label_moves = TRUE,
+    split_merge = TRUE, split_attempts = 1L,
+    split_scale = 1, split_refine = 6L,
+    split_loading_proposal = c("spectral", "covariance"),
+    split_direction_probability = 0.5,
+    split_gate_floor = 0.01,
+
+    nu1 = 3, nu2 = 2,
+    alpha1 = 2.1, beta1 = 1, alpha2 = 3.1, beta2 = 1,
+    rho1 = 3, rho2 = 2, omega1 = 3, omega2 = 2,
+    a_psi = 20, bpsi_shape = 38, bpsi_rate = 2,
+    mu_sd = 1, threshold_mean = 1.28, threshold_sd = 0.5,
+    rank_prop = 0.99, rank_abs = 1.5,
+
+    truth = sim, pip_cut = 0.5, seed = 700, verbose = FALSE
+  )
+})[["elapsed"]]
+cat("Elapsed:", round(elapsed, 1), "seconds\n")
+```
+
+
+```{r}
+#| label: summary
+G <- fit$G_store
+d <- fit$iteration_diagnostics
+sp <- fit$split_diagnostics
+log_r <- if (is.null(sp)) numeric() else sp$log_ratio[sp$splitting & is.finite(sp$log_ratio)]
+b <- fit$birth_events
+b <- b[b$source != "initial", , drop = FALSE]
+
+print(data.frame(
+  G_mode = fit$pyp$G_summary$mode,
+  P_Gtrue = mean(G == sim$G),
+  ARI = fit$clustering$ARI,
+  G_changes = sum(diff(G) != 0),
+  split_accepted = sum(d$split_accepted),
+  best_split_logMH = if (length(log_r)) max(log_r) else NA_real_,
+  persistent_births = if (nrow(b)) sum(b$lifetime >= 20 & b$max_size >= 5, na.rm = TRUE) else 0L,
+  slice_cap = fit$pyp$slice_summary$cap_hit_probability,
+  seconds = elapsed
+), row.names = FALSE, digits = 3)
+
+cat("Initial sizes:", paste(fit$data_info$initial_cluster_sizes, collapse = "/"),
+    "| Dahl sizes:", paste(fit$pyp$component_summary$dahl_size, collapse = "/"), "\n")
+cat("q:", paste(fit$q_hat, collapse = "/"),
+    "| row F1:", paste(round(fit$row_summary$F1, 3), collapse = "/"), "\n")
+print(fit$row_summary[, intersect(c("cluster", "F1", "active_PIP", "noise_PIP", "selected_n"),
+                                 names(fit$row_summary)), drop = FALSE], row.names = FALSE)
+```
+
+
