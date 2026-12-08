@@ -1,0 +1,336 @@
+---
+title: "OLIVE"
+lang: en
+format:
+  html:
+    toc: false
+    embed-resources: true
+    code-fold: true
+    code-summary: "Show R code"
+    df-print: default
+execute:
+  echo: false
+  warning: false
+  message: false
+  cache: false
+---
+
+## OLIVE data and the meaning of three versus nine groups
+
+The Italian olive-oil data originate from **Forina et al. (1983)**, *Classification of olive oils from their fatty acid composition*. In their IMIFA analysis, **Murphy, Viroli, and Gormley (2020, Section 3.1, p. 948)** describe **572 oils measured on eight fatty acids**, with **three geographical areas** subdivided into **nine regions**. They explicitly state that:
+
+> “the true number of clusters is hypothesised to correspond to either 3 areas or 9 regions.”
+
+These are two **external geographical resolutions**, not known numbers of Gaussian components. The three areas give a broad grouping; the nine regions provide a finer geographical classification.
+
+| Area (3 categories) | Regions (9 categories in total) |
+|:--|:--|
+| Southern Italy | North Apulia, Calabria, South Apulia, Sicily |
+| Sardinia | Inland Sardinia, Coastal Sardinia |
+| Northern Italy | Umbria, East Liguria, West Liguria |
+
+The published IMIFA analysis primarily assessed the **three-area** labels and also considered a **four-group** classification splitting Northern Italy. It did **not** report an ARI against all nine regions. Here, both the three-area and nine-region ARIs are computed directly for each of the four newly fitted models.
+
+**References:** Forina, M., Armanino, C., Lanteri, S., and Tiscornia, E. (1983), “Classification of olive oils from their fatty acid composition,” *Food Research and Data Analysis*, 189–214. Murphy, K., Viroli, C., and Gormley, I. C. (2020), “[Infinite Mixtures of Infinite Factor Analysers](https://doi.org/10.1214/19-BA1179),” *Bayesian Analysis*, 15(3), 937–963.
+
+## Models and settings
+
+| Comparison | RS model | Native model from `IMIFA` | Cluster count |
+|:--|:--|:--|:--|
+| Finite mixture | **RS-MIFA** | **MIFA** | 9 candidate components (occupied count can be smaller) |
+| Infinite mixture | **RS-IMIFA** | **IMIFA** | Inferred from the posterior; initialized with 7 |
+
+All models use the **same standardized measurements**, a common MCMC budget (6,000 iterations, 2,000 burn-in, thinning 4), and seed 700. The RS models use the previous uniqueness-prior settings **`a_psi=20`, `bpsi_shape=38`, `bpsi_rate=2`**, with `K=3`. Native MIFA/IMIFA retain their package-specific uniqueness and factor priors; matching data and MCMC budgets do not make the four posterior targets identical. Geographical labels are used only for plotting and evaluation, never for fitting.
+
+```{r}
+#| label: setup
+# QMD location: IMFA/test/
+# Modified RS finite/PYP source files: IMFA/R/
+library(IMIFA)
+library(mclust)
+library(clue)
+
+source(here::here('R', "rs_imifa_mcmc.R"))
+source(here::here('R', "rs_imifa.R"))
+
+
+if (!all(c("mixture", "G", "equal_weights", "mix_alpha") %in%
+         names(formals(group_sparse_imifa)))) {
+  stop("Use the finite/PYP RS source files in IMFA/R/ (group_sparse_imifa must support mixture='finite').")
+}
+
+n_iter <- 6000L
+burn <- 2000L
+thin <- 4L
+fit_seed <- 700L
+K <- 3L
+G_finite <- 9L
+G_init_infinite <- 7L
+G_max <- 80L
+
+a_psi <- 20
+bpsi_shape <- 38
+bpsi_rate <- 2
+
+data("olive", package = "IMIFA")
+area <- factor(olive$area)
+region <- factor(olive$region)
+X <- scale(as.matrix(olive[, -(1:2), drop = FALSE]), center = TRUE, scale = TRUE)
+stopifnot(nrow(X) == 572L, ncol(X) == 8L, !anyNA(X),
+          length(area) == nrow(X), length(region) == nrow(X))
+
+# The original four-group geographical comparison.
+group4 <- ifelse(as.character(area) == "Southern Italy", "Southern Italy",
+          ifelse(as.character(area) == "Sardinia", "Sardinia",
+          ifelse(as.character(region) == "West Liguria", "West Liguria",
+                 "East Liguria + Umbria")))
+group4 <- factor(group4)
+ari <- mclust::adjustedRandIndex
+
+# One PCA coordinate system is used in Figures 1 and 3.
+pca <- prcomp(X, center = FALSE, scale. = FALSE)
+pc <- pca$x[, 1:2, drop = FALSE]
+variance_pct <- 100 * pca$sdev^2 / sum(pca$sdev^2)
+xlab_pc <- sprintf("PC1 (%.1f%%)", variance_pct[1])
+ylab_pc <- sprintf("PC2 (%.1f%%)", variance_pct[2])
+
+area_colors <- c("Southern Italy" = "#C76C54",
+                 "Sardinia" = "#338D7A",
+                 "Northern Italy" = "#5A7CAE")
+area_shapes <- c("Southern Italy" = 16L,
+                 "Sardinia" = 17L,
+                 "Northern Italy" = 15L)
+region_colors <- setNames(
+  grDevices::hcl.colors(nlevels(region), palette = "Dark 3"), levels(region)
+)
+```
+
+## Figure 1. OLIVE data: initial PCA diagnostic
+
+```{r}
+#| label: figure-data-pca
+#| fig-width: 13
+#| fig-height: 6.7
+#| fig-cap: "PCA of the standardized OLIVE measurements, colored by the observed three-area and nine-region labels. No labels are used in model fitting."
+op <- par(no.readonly = TRUE)
+layout(matrix(c(1, 2, 3, 4), nrow = 2, byrow = TRUE), heights = c(4.5, 1.65))
+par(mar = c(4.0, 4.0, 2.7, 0.7))
+plot(pc[, 1], pc[, 2], pch = 16, cex = 0.68,
+     col = unname(area_colors[as.character(area)]),
+     xlab = xlab_pc, ylab = ylab_pc, main = "Observed areas (3)")
+plot(pc[, 1], pc[, 2], pch = 16, cex = 0.68,
+     col = unname(region_colors[as.character(region)]),
+     xlab = xlab_pc, ylab = ylab_pc, main = "Observed regions (9)")
+par(mar = c(0, 0, 0, 0))
+plot.new()
+legend("center", legend = names(area_colors), col = area_colors,
+       pch = 16, ncol = 3, bty = "n", cex = 0.82)
+plot.new()
+legend("center", legend = names(region_colors), col = region_colors,
+       pch = 16, ncol = 3, bty = "n", cex = 0.69)
+layout(1)
+par(op)
+```
+
+## Fit the four models
+
+```{r}
+#| label: fit-rs-mifa
+rs_mifa_seconds <- system.time({
+  rs_mifa <- group_sparse_imifa(
+    X = X, mixture = "finite", G = G_finite,
+    K = K, n_iter = n_iter, burn = burn, thin = thin,
+    equal_weights = FALSE, mix_alpha = 1,
+    init_method = "hc", init_projection = TRUE,
+    spectral_init = "pooled",
+    a_psi = a_psi, bpsi_shape = bpsi_shape, bpsi_rate = bpsi_rate,
+    seed = fit_seed, verbose = FALSE,
+    truth = NULL, mcmc_backend = rs_imifa_mcmc_current
+  )
+})[["elapsed"]]
+stopifnot(identical(rs_mifa$settings$mixture, "finite"),
+          rs_mifa$settings$G == G_finite)
+```
+
+```{r}
+#| label: fit-native-mifa
+set.seed(fit_seed)
+mifa_seconds <- system.time({
+  mifa_raw <- IMIFA::mcmc_IMIFA(
+    X, method = "MIFA", range.G = G_finite, range.Q = K,
+    n.iters = n_iter, burnin = burn, thinning = thin,
+    centering = FALSE, scaling = "none", z.init = "hc",
+    alpha = 1, score.switch = FALSE, verbose = FALSE
+  )
+})[["elapsed"]]
+mifa_result <- tryCatch(
+  IMIFA::get_IMIFA_results(mifa_raw, G = G_finite,
+                           nonempty = TRUE, error.metrics = FALSE),
+  error = function(e) e
+)
+```
+
+```{r}
+#| label: fit-rs-imifa
+rs_imifa_seconds <- system.time({
+  rs_imifa <- group_sparse_imifa(
+    X = X, mixture = "PYP", K = K,
+    G_init = G_init_infinite, G_max = G_max,
+    n_iter = n_iter, burn = burn, thin = thin,
+    init_method = "hc", init_projection = TRUE,
+    spectral_init = "pooled",
+    pyp_concentration = 0.5, pyp_discount = 0.1,
+    learn_alpha = TRUE, learn_discount = TRUE,
+    a_psi = a_psi, bpsi_shape = bpsi_shape, bpsi_rate = bpsi_rate,
+    seed = fit_seed, verbose = FALSE,
+    truth = NULL, mcmc_backend = rs_imifa_mcmc_current
+  )
+})[["elapsed"]]
+```
+
+```{r}
+#| label: fit-native-imifa
+set.seed(fit_seed)
+imifa_seconds <- system.time({
+  imifa_raw <- IMIFA::mcmc_IMIFA(
+    X, method = "IMIFA", range.G = G_init_infinite, range.Q = K,
+    n.iters = n_iter, burnin = burn, thinning = thin,
+    centering = FALSE, scaling = "none", z.init = "hc",
+    alpha = 0.5, discount = 0.1,
+    learn.alpha = TRUE, learn.d = TRUE, kappa = 0,
+    trunc.G = G_max, score.switch = FALSE, verbose = FALSE
+  )
+})[["elapsed"]]
+imifa_result <- tryCatch(
+  IMIFA::get_IMIFA_results(imifa_raw, error.metrics = FALSE),
+  error = function(e) e
+)
+```
+
+## Clustering results
+
+```{r}
+#| label: comparison-summary
+extract_native <- function(result) {
+  if (inherits(result, "error") || is.null(result$Clust$MAP) ||
+      length(result$Clust$MAP) != nrow(X)) return(NULL)
+  as.integer(factor(result$Clust$MAP))
+}
+
+parts <- list(
+  "RS-MIFA" = as.integer(factor(rs_mifa$z_hat)),
+  "MIFA" = extract_native(mifa_result),
+  "RS-IMIFA" = as.integer(factor(rs_imifa$z_hat)),
+  "IMIFA" = extract_native(imifa_result)
+)
+area_purity <- function(z) {
+  if (is.null(z)) return(NA_real_)
+  sum(apply(table(z, area), 1, max)) / length(z)
+}
+results <- data.frame(
+  Model = names(parts),
+  Components = c("fixed 9", "fixed 9", "inferred", "inferred"),
+  Occupied_G = vapply(parts, function(z) if (is.null(z)) NA_integer_
+                       else length(unique(z)), integer(1)),
+  ARI_Area3 = vapply(parts, function(z) if (is.null(z)) NA_real_
+                     else ari(z, area), numeric(1)),
+  ARI_Region9 = vapply(parts, function(z) if (is.null(z)) NA_real_
+                       else ari(z, region), numeric(1)),
+  ARI_Group4 = vapply(parts, function(z) if (is.null(z)) NA_real_
+                      else ari(z, group4), numeric(1)),
+  Area_purity = vapply(parts, area_purity, numeric(1)),
+  Seconds = c(rs_mifa_seconds, mifa_seconds, rs_imifa_seconds, imifa_seconds),
+  check.names = FALSE
+)
+```
+
+### Finite mixtures: RS-MIFA versus MIFA
+
+```{r}
+#| label: table-finite
+knitr::kable(results[1:2, ], digits = 4,
+             caption = "Nine candidate components; evaluation against the three areas, nine regions and four-group geography.")
+```
+
+### Infinite mixtures: RS-IMIFA versus IMIFA
+
+```{r}
+#| label: table-infinite
+knitr::kable(results[3:4, ], digits = 4,
+             caption = "Cluster count inferred from the posterior; initial G = 7, not fixed G.")
+```
+
+*Area purity* is the proportion of samples assigned to their fitted component's majority area; it is an evaluation metric only. For native MIFA, the partition is conditional on the package's nonempty-component summary. If no valid summary is available, the corresponding result is shown as unavailable.
+
+## Figure 2. Cluster-specific loading-row sparsity
+
+```{r}
+#| label: figure-pip
+#| fig-width: 13.4
+#| fig-height: 5.8
+#| fig-cap: "Loading-row posterior inclusion probabilities for the two RS models. Black denotes high PIP; white denotes low PIP. A column is a fatty acid and a row is an estimated component."
+op <- par(no.readonly = TRUE)
+par(mfrow = c(1, 2), mar = c(7.5, 6.4, 2.8, 0.8))
+for (item in list(list(fit = rs_mifa, name = "RS-MIFA"),
+                  list(fit = rs_imifa, name = "RS-IMIFA"))) {
+  pp <- item$fit$row_pip
+  stopifnot(is.matrix(pp), nrow(pp) == ncol(X), ncol(pp) >= 1L)
+  image(seq_len(nrow(pp)), seq_len(ncol(pp)), pp,
+        zlim = c(0, 1), col = gray.colors(41, start = 1, end = 0),
+        xlab = "", ylab = "", axes = FALSE,
+        main = paste0(item$name, ": loading-row PIP"))
+  axis(1, at = seq_len(nrow(pp)), labels = rownames(pp),
+       las = 2, cex.axis = 0.82)
+  axis(2, at = seq_len(ncol(pp)), labels = colnames(pp),
+       las = 2, cex.axis = 0.75)
+  box()
+}
+par(op)
+```
+
+```{r}
+#| label: support-table
+selected_rows <- function(fit, model_name) {
+  pp <- fit$row_pip
+  cluster_id <- as.integer(sub("^cluster_", "", colnames(pp)))
+  n <- as.integer(table(factor(fit$z_hat, levels = cluster_id)))
+  data.frame(Model = model_name, Cluster = colnames(pp), n = n,
+             Selected_rows = colSums(pp >= 0.5, na.rm = TRUE),
+             Total_rows = nrow(pp), row.names = NULL)
+}
+support_table <- rbind(selected_rows(rs_mifa, "RS-MIFA"),
+                       selected_rows(rs_imifa, "RS-IMIFA"))
+knitr::kable(support_table,
+             caption = "Selected loading rows (PIP >= 0.5) and cluster sizes. PIP represents within-component factor structure, not direct classification importance.")
+```
+
+## Figure 3. Final clustering: four models in the same PCA space
+
+```{r}
+#| label: figure-final-partitions
+#| fig-width: 12.8
+#| fig-height: 9.0
+#| fig-cap: "Four fitted partitions projected into the same PCA coordinates as Figure 1. Color denotes a fitted component (model-specific); point shape denotes observed area: circle Southern Italy, triangle Sardinia, square Northern Italy."
+op <- par(no.readonly = TRUE)
+par(mfrow = c(2, 2), mar = c(4.0, 4.1, 3.1, 0.7), oma = c(2.1, 0, 0, 0))
+shape_by_obs <- unname(area_shapes[as.character(area)])
+for (name in names(parts)) {
+  zz <- parts[[name]]
+  if (is.null(zz)) {
+    plot.new()
+    title(main = paste0(name, " (unavailable)"))
+    next
+  }
+  labels <- as.integer(factor(zz))
+  colors <- grDevices::hcl.colors(length(unique(labels)), palette = "Dark 3")
+  plot(pc[, 1], pc[, 2],
+       xlim = range(pc[, 1]), ylim = range(pc[, 2]),
+       col = colors[labels], pch = shape_by_obs, cex = 0.76,
+       xlab = xlab_pc, ylab = ylab_pc,
+       main = sprintf("%s | G=%d | Region ARI=%.3f",
+                      name, length(unique(labels)), ari(zz, region)))
+}
+mtext("Circle: Southern Italy     Triangle: Sardinia     Square: Northern Italy",
+      outer = TRUE, side = 1, line = 0.35, cex = 0.88)
+par(op)
+```

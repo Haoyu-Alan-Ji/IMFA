@@ -1,4 +1,4 @@
-# Group-ReLU spectral IMIFA with a Pitman-Yor process over clusters.
+# Group-ReLU spectral RS-MIFA (finite) / RS-IMIFA (Pitman-Yor).
 # Posterior postprocessing and model initialization. See rs_imifa_mcmc.R for the MCMC kernel.
 # Relabeling uses clue; model-based initialization uses mclust.
 
@@ -88,12 +88,15 @@ relabel_mifa <- function(
 }
 
 
-# G_max is the computational slice ceiling, not a target cluster count.
+# For mixture="PYP", G_max is only the computational slice ceiling.
+# For mixture="finite", G is the fixed number of candidate components.
 group_sparse_imifa <- function(
   X, K = round(3 * log(ncol(X))),
   n_iter = 6000, burn = 2000, thin = 2,
   G_init = min(ceiling(log(nrow(X))), nrow(X) - 1L),
   G_max = max(G_init, min(nrow(X) - 1L, 80L)),
+  mixture = c("PYP", "finite"), G = NULL,
+  equal_weights = FALSE, mix_alpha = 1,
   pyp_concentration = 0.5, pyp_discount = 0.1, slice_rho = 0.75,
   learn_alpha = TRUE, alpha_hyper = c(2, 4),
   learn_discount = TRUE, d_hyper = c(1, 1), kappa = 0,
@@ -106,7 +109,7 @@ group_sparse_imifa <- function(
   nu1 = 3, nu2 = 2,
   alpha1 = 2.1, beta1 = 1, alpha2 = 3.1, beta2 = 1,
   rho1 = 3, rho2 = 2, omega1 = 3, omega2 = 2,
-  a_psi = 20, bpsi_shape = 38, bpsi_rate = 2,
+  a_psi = 3, bpsi_shape = 4, bpsi_rate = 2,
   mu_sd = 1, init_noise = bpsi_shape / (bpsi_rate * (a_psi - 1)),
   rank_prop = 0.99, rank_abs = 1.5,
   threshold_mean = 1.28, threshold_sd = 0.5,
@@ -122,6 +125,16 @@ group_sparse_imifa <- function(
   N <- nrow(X)
   P <- ncol(X)
   K <- min(as.integer(K), P - 1L, N - 1L)
+  mixture <- match.arg(mixture)
+  if (mixture == "finite") {
+    if (is.null(G) || length(G) != 1L || !is.finite(G) || G != as.integer(G))
+      stop("For mixture='finite', supply an integer G, e.g. G=9L.")
+    G <- as.integer(G)
+    stopifnot(G >= 1L, G < N, mix_alpha > 0)
+    G_init <- G_max <- G
+    # Indexed PYP moves have no finite-mixture MH correction; disable them.
+    split_merge <- label_moves <- empty_label_moves <- FALSE
+  }
   G_init <- as.integer(G_init)
   G_max <- as.integer(G_max)
   stopifnot(
@@ -317,6 +330,9 @@ group_sparse_imifa <- function(
     control = list(
       K = K,
       G_max = G_max,
+      mixture = mixture,
+      equal_weights = equal_weights,
+      mix_alpha = mix_alpha,
       n_iter = n_iter,
       keep = keep,
       B = B,
@@ -811,7 +827,10 @@ group_sparse_imifa <- function(
   }
 
   list(
-    model = "Group-ReLU spectral IMIFA with PYP slice sampling",
+    model = if (mixture == "finite") {
+      if (equal_weights) "Group-ReLU spectral MIFA with fixed equal weights"
+      else "Group-ReLU spectral MIFA with finite Dirichlet mixture"
+    } else "Group-ReLU spectral IMIFA with PYP slice sampling",
     iteration_diagnostics = iteration_diagnostics,
     split_diagnostics = if(length(split_diagnostics)) do.call(rbind, split_diagnostics) else NULL,
     best_split_proposal = best_split_proposal,
@@ -820,6 +839,9 @@ group_sparse_imifa <- function(
       right_censored = is.na(death)),
     call = match.call(),
     settings = list(
+      mixture = mixture, G = if (mixture == "finite") G else NULL,
+      equal_weights = if (mixture == "finite") equal_weights else NULL,
+      mix_alpha = if (mixture == "finite") mix_alpha else NULL,
       K = K, G_init = G_init, G_max = G_max,
       n_iter = n_iter, burn = burn, thin = thin,
       retained_draws = B, pip_cut = pip_cut,
@@ -875,7 +897,12 @@ group_sparse_imifa <- function(
         tabulate(z_true, G_true)
       } else NULL
     ),
-    pyp = list(
+    finite_mixture = if (mixture == "finite") list(
+      G = G, equal_weights = equal_weights, mix_alpha = mix_alpha,
+      weight_mean = colMeans(post$mix_store),
+      occupied_G = G_summary
+    ) else NULL,
+    pyp = if (mixture == "PYP") list(
       concentration = pyp_concentration,
       discount = pyp_discount,
       alpha_store = alpha_pyp_store,
@@ -902,7 +929,7 @@ group_sparse_imifa <- function(
         cap_hit_probability = mean(cap_hits[keep]),
         mean_tail_mass = mean(tail_mass_store)
       )
-    ),
+    ) else NULL,
     factor_summary = q_summary,
     row_summary = row_summary,
     selected_rows = selected_rows,
@@ -975,4 +1002,9 @@ group_sparse_imifa <- function(
     stick_raw = stick_final_raw,
     eta = eta
   )
+}
+
+# Compatibility entrypoint for a finite RS-MIFA with a specified G.
+group_sparse_mifa <- function(X, G, ...) {
+  group_sparse_imifa(X = X, mixture = "finite", G = G, ...)
 }

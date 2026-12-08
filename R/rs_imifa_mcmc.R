@@ -1,4 +1,4 @@
-# RS-IMIFA sampling backend. Source before group_sparse_imifa.R.
+# RS-MIFA / RS-IMIFA sampling backend. Source before rs_imifa.R.
 # Contract:
 #   backend(X, state, control, ess_sampler) -> list(state, draws, diagnostics)
 # A replacement backend must preserve the same named output fields.
@@ -29,6 +29,7 @@ rs_imifa_mcmc_current <- function(X, state, control, ess_sampler = ESS.Gibbs) {
   P <- ncol(X)
   K <- control$K
   G_max <- control$G_max
+  finite <- identical(control$mixture, "finite")
   n_iter <- control$n_iter
   keep <- control$keep
   B <- control$B
@@ -106,8 +107,12 @@ rs_imifa_mcmc_current <- function(X, state, control, ess_sampler = ESS.Gibbs) {
   cap_hits <- logical(n_iter)
   covariance_draws <- vector("list", B)
   save <- 0L
-  if (learn_discount && kappa == 1) pyp_discount <- 0
-  if (learn_discount && kappa == 0 && pyp_discount == 0) pyp_discount <- 0.1
+  if (!finite && learn_discount && kappa == 1) pyp_discount <- 0
+  if (!finite && learn_discount && kappa == 0 && pyp_discount == 0) pyp_discount <- 0.1
+  if (finite) {
+    mix <- rep(1 / G_max, G_max)
+    stick <- rep(NA_real_, G_max)
+  }
 
   component_id <- integer(G_max)
   initial_labels <- sort(unique(z))
@@ -126,73 +131,89 @@ rs_imifa_mcmc_current <- function(X, state, control, ess_sampler = ESS.Gibbs) {
   best_split_proposal <- NULL
 
   for (iter in seq_len(n_iter)) {
-    # The independent slice first determines the finite prefix needed now.
-    # Draw only those PYP sticks; G_max bounds an infinite tail, not a
-    # full set of components sampled at every sweep.
     nn <- tabulate(z, G_max)
-    # Integrate the sticks at their CURRENT indices, including empty gaps.
-    # The EPPF alone is not the conditional density of indexed allocations.
-    occupied_prefix <- seq_len(max(z))
-    n_prefix <- nn[occupied_prefix]
-    n_after <- N - cumsum(nn)[occupied_prefix]
-    a <- pyp_concentration
-    d <- pyp_discount
-    current_partition <- sum(
-      lbeta(1 - d + n_prefix, a + occupied_prefix * d + n_after) -
-        lbeta(1 - d, a + occupied_prefix * d)
-    )
-    if (learn_alpha) {
-      candidate_alpha <- a * exp(rnorm(1, 0, 0.35))
-      proposed_partition <- sum(
-        lbeta(1 - d + n_prefix, candidate_alpha + occupied_prefix * d + n_after) -
-          lbeta(1 - d, candidate_alpha + occupied_prefix * d)
-      )
-      log_ratio <- proposed_partition - current_partition +
-        dgamma(candidate_alpha, alpha_hyper[1], alpha_hyper[2], log = TRUE) -
-        dgamma(a, alpha_hyper[1], alpha_hyper[2], log = TRUE) +
-        log(candidate_alpha / a)
-      if (log(runif(1)) < log_ratio) {
-        pyp_concentration <- a <- candidate_alpha
-        current_partition <- proposed_partition
-        alpha_accept[iter] <- 1L
+    if (finite) {
+      # Standard finite-mixture conditional: pi | z ~ Dirichlet(alpha + n_g).
+      if (control$equal_weights) {
+        mix <- rep(1 / G_max, G_max)
+      } else {
+        weights <- rgamma(G_max, shape = control$mix_alpha + nn, rate = 1)
+        mix <- weights / sum(weights)
       }
-    }
-    if (learn_discount && kappa < 1) {
-      candidate_d <- if (runif(1) < kappa) 0 else
-        rbeta(1, d_hyper[1], d_hyper[2])
-      proposed_partition <- sum(
-        lbeta(1 - candidate_d + n_prefix,
-              a + occupied_prefix * candidate_d + n_after) -
-          lbeta(1 - candidate_d, a + occupied_prefix * candidate_d)
+      log_mix <- log(mix)
+      G_active <- G_max
+      u_slice <- rep(NA_real_, N)
+      iteration_diagnostics$G_before[iter] <- sum(nn > 0)
+      iteration_diagnostics$slice_prefix[iter] <- G_max
+      iteration_diagnostics$empty_candidates[iter] <- sum(nn == 0)
+    } else {
+      # The independent slice first determines the finite prefix needed now.
+      # Draw only those PYP sticks; G_max bounds an infinite tail, not a
+      # full set of components sampled at every sweep.
+      # Integrate the sticks at their CURRENT indices, including empty gaps.
+      # The EPPF alone is not the conditional density of indexed allocations.
+      occupied_prefix <- seq_len(max(z))
+      n_prefix <- nn[occupied_prefix]
+      n_after <- N - cumsum(nn)[occupied_prefix]
+      a <- pyp_concentration
+      d <- pyp_discount
+      current_partition <- sum(
+        lbeta(1 - d + n_prefix, a + occupied_prefix * d + n_after) -
+          lbeta(1 - d, a + occupied_prefix * d)
       )
-      # The proposal is the discount prior, so its density cancels the prior.
-      if (log(runif(1)) < proposed_partition - current_partition) {
-        pyp_discount <- candidate_d
-        discount_accept[iter] <- 1L
+      if (learn_alpha) {
+        candidate_alpha <- a * exp(rnorm(1, 0, 0.35))
+        proposed_partition <- sum(
+          lbeta(1 - d + n_prefix, candidate_alpha + occupied_prefix * d + n_after) -
+            lbeta(1 - d, candidate_alpha + occupied_prefix * d)
+        )
+        log_ratio <- proposed_partition - current_partition +
+          dgamma(candidate_alpha, alpha_hyper[1], alpha_hyper[2], log = TRUE) -
+          dgamma(a, alpha_hyper[1], alpha_hyper[2], log = TRUE) +
+          log(candidate_alpha / a)
+        if (log(runif(1)) < log_ratio) {
+          pyp_concentration <- a <- candidate_alpha
+          current_partition <- proposed_partition
+          alpha_accept[iter] <- 1L
+        }
       }
+      if (learn_discount && kappa < 1) {
+        candidate_d <- if (runif(1) < kappa) 0 else
+          rbeta(1, d_hyper[1], d_hyper[2])
+        proposed_partition <- sum(
+          lbeta(1 - candidate_d + n_prefix,
+                a + occupied_prefix * candidate_d + n_after) -
+            lbeta(1 - candidate_d, a + occupied_prefix * candidate_d)
+        )
+        # The proposal is the discount prior, so its density cancels the prior.
+        if (log(runif(1)) < proposed_partition - current_partition) {
+          pyp_discount <- candidate_d
+          discount_accept[iter] <- 1L
+        }
+      }
+      u_slice <- runif(N, 0, xi[z])
+      G_active <- min(G_max, sum(min(u_slice) < xi))
+      cap_hits[iter] <- log(min(u_slice)) < log1p(-slice_rho) + G_max * log(slice_rho)
+      # Beta via augmented Gamma draws: retain both logs even when exp(log_v)=1.
+      va <- 1 - pyp_discount + nn[seq_len(G_active)]
+      vb <- pyp_concentration + seq_len(G_active) * pyp_discount +
+        N - cumsum(nn)[seq_len(G_active)]
+      lg1 <- log(rgamma(G_active, va + (va < 1))) -
+        rexp(G_active) / va * (va < 1)
+      lg2 <- log(rgamma(G_active, vb + (vb < 1))) -
+        rexp(G_active) / vb * (vb < 1)
+      normalizer <- pmax(lg1, lg2) + log1p(exp(-abs(lg1 - lg2)))
+      log_v <- rep(-Inf, G_max)
+      log_1mv <- numeric(G_max)
+      log_v[seq_len(G_active)] <- lg1 - normalizer
+      log_1mv[seq_len(G_active)] <- lg2 - normalizer
+      log_mix <- log_v + c(0, cumsum(log_1mv[-G_max]))
+      stick <- exp(log_v)
+      mix <- exp(log_mix)
+      iteration_diagnostics$G_before[iter] <- sum(nn > 0)
+      iteration_diagnostics$slice_prefix[iter] <- G_active
+      iteration_diagnostics$empty_candidates[iter] <- sum(nn[seq_len(G_active)] == 0)
     }
-    u_slice <- runif(N, 0, xi[z])
-    G_active <- min(G_max, sum(min(u_slice) < xi))
-    cap_hits[iter] <- log(min(u_slice)) < log1p(-slice_rho) + G_max * log(slice_rho)
-    # Beta via augmented Gamma draws: retain both logs even when exp(log_v)=1.
-    va <- 1 - pyp_discount + nn[seq_len(G_active)]
-    vb <- pyp_concentration + seq_len(G_active) * pyp_discount +
-      N - cumsum(nn)[seq_len(G_active)]
-    lg1 <- log(rgamma(G_active, va + (va < 1))) -
-      rexp(G_active) / va * (va < 1)
-    lg2 <- log(rgamma(G_active, vb + (vb < 1))) -
-      rexp(G_active) / vb * (vb < 1)
-    normalizer <- pmax(lg1, lg2) + log1p(exp(-abs(lg1 - lg2)))
-    log_v <- rep(-Inf, G_max)
-    log_1mv <- numeric(G_max)
-    log_v[seq_len(G_active)] <- lg1 - normalizer
-    log_1mv[seq_len(G_active)] <- lg2 - normalizer
-    log_mix <- log_v + c(0, cumsum(log_1mv[-G_max]))
-    stick <- exp(log_v)
-    mix <- exp(log_mix)
-    iteration_diagnostics$G_before[iter] <- sum(nn > 0)
-    iteration_diagnostics$slice_prefix[iter] <- G_active
-    iteration_diagnostics$empty_candidates[iter] <- sum(nn[seq_len(G_active)] == 0)
 
     # Occupied components retain the original within-cluster Gibbs updates.
     # Empty slice proposals are redrawn from the same hierarchical base prior.
@@ -396,7 +417,7 @@ rs_imifa_mcmc_current <- function(X, state, control, ess_sampler = ESS.Gibbs) {
     empty_best <- occupied_best <- rep(-Inf, N)
 
     for (g in seq_len(G_active)) {
-      eligible <- which(u_slice < xi[g])
+      eligible <- if (finite) seq_len(N) else which(u_slice < xi[g])
       centered <- sweep(X[eligible, , drop = FALSE], 2, mu[, g], "-")
       Dinv <- 1 / psi[, g]
       XD <- centered * rep(Dinv, each = length(eligible))
@@ -407,7 +428,8 @@ rs_imifa_mcmc_current <- function(X, state, control, ess_sampler = ESS.Gibbs) {
         rowSums((Bmat %*% chol2inv(R)) * Bmat)
       logdet <- sum(log(psi[, g])) + 2 * sum(log(diag(R)))
       logf <- -0.5 * (P * log(2 * pi) + logdet + quad)
-      logp[eligible, g] <- log_mix[g] - log(xi[g]) + logf
+      logp[eligible, g] <- log_mix[g] -
+        (if (finite) 0 else log(xi[g])) + logf
       if (nn[g] == 0) empty_best[eligible] <- pmax(empty_best[eligible], logf)
       else occupied_best[eligible] <- pmax(occupied_best[eligible], logf)
     }
@@ -422,7 +444,8 @@ rs_imifa_mcmc_current <- function(X, state, control, ess_sampler = ESS.Gibbs) {
     for (g in which(counts > 0 & component_id == 0)) {
       id <- nrow(birth_events) + 1L
       component_id[g] <- id
-      birth_events[id, ] <- list(id, "slice", iter, NA_integer_, counts[g], counts[g])
+      birth_events[id, ] <- list(id, if (finite) "finite" else "slice",
+                                  iter, NA_integer_, counts[g], counts[g])
       iteration_diagnostics$slice_births[iter] <-
         iteration_diagnostics$slice_births[iter] + 1L
     }
@@ -437,7 +460,7 @@ rs_imifa_mcmc_current <- function(X, state, control, ess_sampler = ESS.Gibbs) {
     # Move 1 exchanges allocations and component states at fixed sticks.
     # Move 2 exchanges neighbouring OCCUPIED sticks as well; its ratio includes their
     # index-specific beta priors and the changed allocation weights.
-    if ((label_moves || empty_label_moves) && G_max > 1L) for (move in 1:3) {
+    if (!finite && (label_moves || empty_label_moves) && G_max > 1L) for (move in 1:3) {
       if ((move <= 2L && !label_moves) || (move == 3L && !empty_label_moves)) next
       counts <- tabulate(z, G_max)
       if (move == 3L) {
@@ -531,7 +554,7 @@ rs_imifa_mcmc_current <- function(X, state, control, ess_sampler = ESS.Gibbs) {
 
     # Ordered-anchor split/merge on the marginal target (v, eta, phi_b removed).
     # All data-dependent proposal densities are evaluated, never forced accepted.
-    if (split_merge) for (attempt in seq_len(split_attempts)) {
+    if (!finite && split_merge) for (attempt in seq_len(split_attempts)) {
       anchors <- sample.int(N, 2L)
       a <- z[anchors[1]]
       b <- z[anchors[2]]
@@ -794,12 +817,19 @@ rs_imifa_mcmc_current <- function(X, state, control, ess_sampler = ESS.Gibbs) {
       stick_store[save, ] <- stick
       omega_store[save] <- omega
       threshold_store[save] <- threshold
-      alpha_pyp_store[save] <- pyp_concentration
-      discount_store[save] <- pyp_discount
-      slice_store[save] <- G_active
-      state_prefix_store[save] <- max(which(is.finite(log_v)))
-      slice_min_store[save] <- min(u_slice)
-      tail_mass_store[save] <- 1 - sum(mix)
+      if (finite) {
+        alpha_pyp_store[save] <- discount_store[save] <- NA_real_
+        slice_store[save] <- state_prefix_store[save] <- G_max
+        slice_min_store[save] <- NA_real_
+        tail_mass_store[save] <- 0
+      } else {
+        alpha_pyp_store[save] <- pyp_concentration
+        discount_store[save] <- pyp_discount
+        slice_store[save] <- G_active
+        state_prefix_store[save] <- max(which(is.finite(log_v)))
+        slice_min_store[save] <- min(u_slice)
+        tail_mass_store[save] <- 1 - sum(mix)
+      }
       occupied <- which(tabulate(z, G_max) > 0)
       covariance_draws[[save]] <- vector("list", G_max)
 
