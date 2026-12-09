@@ -1,0 +1,111 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+iteration 100 occupied 20 slice proposals 42 cluster sizes 66 31 30 8 29 7 28 35 96 7 5 61 12 18 32 54 15 8 6 24 omega 3.057 
+iteration 200 occupied 20 slice proposals 42 cluster sizes 3 65 16 34 34 32 12 33 79 37 9 61 29 7 6 55 29 19 8 4 omega 0.64 
+iteration 300 occupied 20 slice proposals 36 cluster sizes 37 65 21 6 8 33 8 29 44 88 62 5 7 28 12 55 13 42 6 3 omega 0.471 
+iteration 400 occupied 20 slice proposals 36 cluster sizes 12 28 61 26 6 8 21 41 23 127 33 65 3 56 16 4 6 29 4 3 omega 1.271 
+iteration 500 occupied 20 slice proposals 32 cluster sizes 3 65 10 16 6 11 42 7 33 171 27 62 56 15 5 29 2 5 3 4 omega 0.83 
+iteration 600 occupied 18 slice proposals 36 cluster sizes 54 3 3 13 2 47 34 4 209 29 64 62 4 28 5 3 4 4 omega 1.355 
+iteration 700 occupied 16 slice proposals 32 cluster sizes 75 2 6 45 48 3 3 204 64 34 29 48 3 3 4 1 omega 1.348 
+iteration 800 occupied 16 slice proposals 31 cluster sizes 83 47 45 3 197 3 3 64 29 3 34 49 4 6 1 1 omega 1.391 
+iteration 900 occupied 15 slice proposals 30 cluster sizes 85 46 49 194 64 34 4 29 3 48 4 3 3 5 1 omega 0.917 
+iteration 1000 occupied 15 slice proposals 29 cluster sizes 86 62 196 44 52 29 36 48 3 3 3 3 4 2 1 omega 0.948 
+iteration 1100 occupied 15 slice proposals 37 cluster sizes 63 88 194 29 47 48 50 35 3 3 3 3 3 2 1 omega 0.934 
+iteration 1200 occupied 15 slice proposals 33 cluster sizes 86 64 197 49 46 29 49 34 5 3 2 3 2 2 1 omega 1.018 
+iteration 1300 occupied 14 slice proposals 28 cluster sizes 46 86 200 46 49 29 65 33 2 7 2 3 1 3 omega 1.153 
+iteration 1400 occupied 14 slice proposals 33 cluster sizes 90 198 28 49 48 61 46 37 1 3 2 5 1 3 omega 0.858 
+iteration 1500 occupied 14 slice proposals 38 cluster sizes 91 196 47 64 29 47 49 1 34 3 5 2 1 3 omega 0.871 
+iteration 1600 occupied 13 slice proposals 26 cluster sizes 89 202 65 27 47 49 48 33 3 2 4 2 1 omega 1.204 
+iteration 1700 occupied 13 slice proposals 28 cluster sizes 96 195 64 48 27 47 48 34 5 2 2 3 1 omega 0.988 
+iteration 1800 occupied 13 slice proposals 27 cluster sizes 64 194 34 96 50 46 48 28 2 4 2 1 3 omega 1.287 
+iteration 1900 occupied 13 slice proposals 29 cluster sizes 64 197 92 49 48 34 28 48 3 3 3 1 2 omega 0.728 
+iteration 2000 occupied 13 slice proposals 26 cluster sizes 194 48 64 45 96 27 49 34 3 6 3 1 2 omega 1.552 
+iteration 2100 occupied 12 slice proposals 36 cluster sizes 195 65 49 46 33 97 48 26 5 3 3 2 omega 1.301 
+iteration 2200 occupied 12 slice proposals 34 cluster sizes 35 195 63 45 48 99 50 26 5 3 2 1 omega 1.392 
+iteration 2300 occupied 11 slice proposals 30 cluster sizes 199 33 47 65 49 94 28 48 4 3 2 omega 0.753 
+iteration 2400 occupied 11 slice proposals 33 cluster sizes 199 49 29 46 64 93 34 49 4 3 2 omega 1.367 
+iteration 2500 occupied 11 slice proposals 24 cluster sizes 197 34 64 27 49 97 45 49 5 3 2 omega 0.737 
+iteration 2600 occupied 11 slice proposals 27 cluster sizes 34 25 195 64 48 101 49 50 2 1 3 omega 1.414 
+iteration 2700 occupied 11 slice proposals 30 cluster sizes 64 50 198 49 48 99 34 3 24 1 2 omega 1.009 
+iteration 2800 occupied 11 slice proposals 29 cluster sizes 46 64 201 53 34 99 48 1 21 3 2 omega 1.077 
+iteration 2900 occupied 11 slice proposals 29 cluster sizes 64 51 48 34 204 93 48 3 24 1 2 omega 0.874 
+iteration 3000 occupied 10 slice proposals 30 cluster sizes 51 48 33 65 206 87 51 28 2 1 omega 1.425 
+iteration 3100 occupied 10 slice proposals 28 cluster sizes 48 34 50 52 201 102 64 18 1 2 omega 1.576 
+iteration 3200 occupied 10 slice proposals 29 cluster sizes 50 65 49 51 203 98 33 20 1 2 omega 1.807 
+iteration 3300 occupied 10 slice proposals 25 cluster sizes 50 64 51 49 197 107 34 17 2 1 omega 0.939 
+iteration 3400 occupied 10 slice proposals 35 cluster sizes 50 51 64 49 194 109 34 18 2 1 omega 0.768 
+iteration 3500 occupied 10 slice proposals 36 cluster sizes 51 34 51 64 195 108 48 18 1 2 omega 1.357 
+iteration 3600 occupied 10 slice proposals 33 cluster sizes 65 51 49 50 200 104 33 17 1 2 omega 0.653 
+iteration 3700 occupied 10 slice proposals 31 cluster sizes 65 51 50 49 202 102 33 17 2 1 omega 1.742 
+iteration 3800 occupied 10 slice proposals 30 cluster sizes 50 48 65 52 199 110 33 12 1 2 omega 2.308 
+iteration 3900 occupied 10 slice proposals 28 cluster sizes 51 64 50 49 196 119 34 6 1 2 omega 1.105 
+iteration 4000 occupied 10 slice proposals 35 cluster sizes 51 51 65 48 194 114 33 13 2 1 omega 1.019 
+iteration 4100 occupied 10 slice proposals 21 cluster sizes 51 48 51 65 202 116 33 3 2 1 omega 1.453 
+iteration 4200 occupied 9 slice proposals 34 cluster sizes 51 33 48 65 198 123 2 51 1 omega 2.391 
+iteration 4300 occupied 9 slice proposals 29 cluster sizes 55 48 34 64 198 123 47 2 1 omega 1.175 
+iteration 4400 occupied 9 slice proposals 36 cluster sizes 50 64 48 197 34 124 52 2 1 omega 1.836 
+iteration 4500 occupied 9 slice proposals 21 cluster sizes 51 64 49 205 34 116 50 2 1 omega 0.975 
+iteration 4600 occupied 9 slice proposals 28 cluster sizes 65 48 51 199 33 122 51 2 1 omega 1.91 
+iteration 4700 occupied 9 slice proposals 24 cluster sizes 49 33 198 51 50 123 65 1 2 omega 1.256 
+iteration 4800 occupied 9 slice proposals 29 cluster sizes 33 65 48 203 51 118 51 2 1 omega 1.142 
+iteration 4900 occupied 9 slice proposals 36 cluster sizes 65 50 33 201 51 120 49 2 1 omega 1.593 
+iteration 5000 occupied 9 slice proposals 32 cluster sizes 50 64 34 198 48 123 52 2 1 omega 1.927 
+iteration 5100 occupied 9 slice proposals 33 cluster sizes 65 50 52 200 48 121 33 1 2 omega 1.615 
+iteration 5200 occupied 9 slice proposals 42 cluster sizes 48 51 64 199 34 122 51 2 1 omega 1.066 
+iteration 5300 occupied 9 slice proposals 32 cluster sizes 64 48 50 52 201 120 34 2 1 omega 2.217 
+iteration 5400 occupied 9 slice proposals 30 cluster sizes 64 52 48 50 198 123 34 2 1 omega 1.132 
+iteration 5500 occupied 9 slice proposals 35 cluster sizes 53 64 49 48 202 119 34 2 1 omega 1.515 
+iteration 5600 occupied 9 slice proposals 35 cluster sizes 52 49 64 49 197 124 34 2 1 omega 1.448 
+iteration 5700 occupied 9 slice proposals 33 cluster sizes 51 50 65 49 199 122 33 2 1 omega 1.345 
+iteration 5800 occupied 9 slice proposals 35 cluster sizes 48 50 34 64 197 124 52 2 1 omega 1.63 
+iteration 5900 occupied 9 slice proposals 24 cluster sizes 48 65 51 196 33 125 51 2 1 omega 1.667 
+iteration 6000 occupied 9 slice proposals 30 cluster sizes 48 51 64 204 34 117 51 2 1 omega 2.112 
+iteration 6100 occupied 9 slice proposals 32 cluster sizes 65 51 51 197 33 124 48 2 1 omega 2.438 
+iteration 6200 occupied 9 slice proposals 27 cluster sizes 50 52 191 34 48 130 64 1 2 omega 1.937 
+iteration 6300 occupied 9 slice proposals 35 cluster sizes 48 50 193 52 34 128 64 1 2 omega 2.785 
+iteration 6400 occupied 9 slice proposals 26 cluster sizes 34 51 200 48 64 121 51 2 1 omega 1.245 
+iteration 6500 occupied 9 slice proposals 25 cluster sizes 34 64 199 48 52 122 50 2 1 omega 0.775 
+iteration 6600 occupied 9 slice proposals 22 cluster sizes 65 51 199 51 33 121 48 1 3 omega 3.236 
+iteration 6700 occupied 9 slice proposals 30 cluster sizes 57 65 201 48 33 120 45 1 2 omega 0.818 
+iteration 6800 occupied 9 slice proposals 29 cluster sizes 50 49 51 201 33 120 65 2 1 omega 0.977 
+iteration 6900 occupied 9 slice proposals 32 cluster sizes 49 64 50 199 34 122 51 2 1 omega 1.596 
+iteration 7000 occupied 9 slice proposals 30 cluster sizes 51 64 50 199 34 122 49 2 1 omega 0.992 
+iteration 7100 occupied 9 slice proposals 33 cluster sizes 65 48 201 33 50 120 52 1 2 omega 2.892 
+iteration 7200 occupied 9 slice proposals 34 cluster sizes 193 51 49 63 35 128 50 2 1 omega 2.505 
+iteration 7300 occupied 9 slice proposals 24 cluster sizes 64 50 198 51 34 123 49 1 2 omega 2.402 
+iteration 7400 occupied 9 slice proposals 25 cluster sizes 65 53 194 49 48 127 33 1 2 omega 1.978 
+iteration 7500 occupied 9 slice proposals 29 cluster sizes 52 48 64 50 198 123 34 2 1 omega 1.464 
+iteration 7600 occupied 9 slice proposals 31 cluster sizes 64 48 34 50 197 124 52 1 2 omega 1.468 
+iteration 7700 occupied 9 slice proposals 33 cluster sizes 34 48 64 50 196 125 52 2 1 omega 2.014 
+iteration 7800 occupied 9 slice proposals 38 cluster sizes 65 33 49 198 53 123 48 2 1 omega 1.593 
+iteration 7900 occupied 9 slice proposals 27 cluster sizes 46 197 64 48 56 124 34 1 2 omega 2.09 
+iteration 8000 occupied 9 slice proposals 38 cluster sizes 55 64 198 47 48 123 34 2 1 omega 2.712 
+iteration 8100 occupied 9 slice proposals 34 cluster sizes 52 203 48 50 64 118 34 2 1 omega 2.575 
+iteration 8200 occupied 9 slice proposals 24 cluster sizes 202 50 51 49 65 119 33 2 1 omega 2.951 
+iteration 8300 occupied 9 slice proposals 28 cluster sizes 200 52 64 50 48 121 34 2 1 omega 2.221 
+iteration 8400 occupied 9 slice proposals 27 cluster sizes 198 50 52 48 65 123 33 2 1 omega 2.162 
+iteration 8500 occupied 9 slice proposals 32 cluster sizes 201 51 65 48 51 120 33 1 2 omega 1.911 
+iteration 8600 occupied 9 slice proposals 27 cluster sizes 197 34 64 48 52 124 50 2 1 omega 2.149 
+iteration 8700 occupied 9 slice proposals 38 cluster sizes 199 52 64 50 34 122 48 1 2 omega 2.882 
+iteration 8800 occupied 9 slice proposals 36 cluster sizes 198 35 52 63 50 123 48 1 2 omega 2.565 
+iteration 8900 occupied 9 slice proposals 28 cluster sizes 197 33 48 50 52 124 65 2 1 omega 1.927 
+iteration 9000 occupied 9 slice proposals 31 cluster sizes 197 50 34 53 47 124 64 1 2 omega 2.361 
+iteration 9100 occupied 9 slice proposals 31 cluster sizes 200 50 48 33 52 121 65 1 2 omega 1.549 
+iteration 9200 occupied 9 slice proposals 29 cluster sizes 196 48 51 33 65 125 51 2 1 omega 2.083 
+iteration 9300 occupied 9 slice proposals 33 cluster sizes 199 34 52 64 50 122 48 1 2 omega 2.155 
+iteration 9400 occupied 9 slice proposals 27 cluster sizes 200 48 64 34 51 121 51 2 1 omega 2.418 
+iteration 9500 occupied 9 slice proposals 37 cluster sizes 199 63 48 35 50 122 52 1 2 omega 1.116 
+iteration 9600 occupied 9 slice proposals 37 cluster sizes 199 52 34 64 48 122 50 1 2 omega 1.359 
+iteration 9700 occupied 9 slice proposals 32 cluster sizes 197 34 64 50 48 124 1 52 2 omega 3.255 
+iteration 9800 occupied 9 slice proposals 25 cluster sizes 197 48 33 53 65 124 49 2 1 omega 2.243 
+iteration 9900 occupied 9 slice proposals 34 cluster sizes 196 63 35 50 52 125 48 2 1 omega 3.817 
+iteration 10000 occupied 9 slice proposals 29 cluster sizes 34 198 50 52 48 123 64 2 1 omega 2.453 
+Warning messages:
+1: In (function (X, K = round(3 * log(ncol(X))), n_iter = 6000, burn = 2000,  :
+  Working K exceeds the conservative factor-identifiability bound; check effective rank.
+2: In (function (X, K = round(3 * log(ncol(X))), n_iter = 6000, burn = 2000,  :
+  Slice proposal set reached G_max; increase G_max to assess tail bias.
+Done. RS-IMIFA 542.8 seconds, modal G 9 

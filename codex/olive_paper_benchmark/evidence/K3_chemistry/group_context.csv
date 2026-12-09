@@ -1,0 +1,13 @@
+"cluster","n","paper","area","region","Jaccard","selected"
+1,48,"4=48","Northern Italy=48","West Liguria=48",0.995088271433208,5
+2,82,"1=82","Southern Italy=82","Calabria=51 | Sicily=25 | South Apulia=5 | North Apulia=1",0.934260291836279,7
+3,46,"3=46","Northern Italy=46","Umbria=43 | West Liguria=3",0.944796490954913,6
+4,29,"1=29","Southern Italy=29","North Apulia=23 | Sicily=6",0.961981544621934,7
+5,152,"1=152","Southern Italy=152","South Apulia=145 | Sicily=5 | Calabria=1 | North Apulia=1",0.8484293745527,8
+6,64,"2=64","Sardinia=64","Inland Sardinia=64",0.994364530207702,7
+7,54,"1=54","Southern Italy=54","South Apulia=54",0.721783099448425,8
+8,48,"3=48","Northern Italy=48","East Liguria=48",0.85646792845668,6
+9,34,"2=34","Sardinia=34","Coastal Sardinia=33 | Inland Sardinia=1",0.991268579956514,7
+10,2,"1=2","Southern Italy=2","South Apulia=2",0.940441415124959,8
+11,4,"1=4","Southern Italy=4","Calabria=4",0.982035053554041,7
+12,9,"3=9","Northern Italy=9","Umbria=7 | East Liguria=2",0.414644537333154,6

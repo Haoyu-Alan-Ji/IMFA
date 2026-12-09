@@ -1,0 +1,4 @@
+"method","p","data_seed","fit_seed","hash","matched_groups","extra","missing","penalized_macro_F1","penalized_micro_F1","TP_total","FP_with_extras","FN_with_missing","union12_recalled","union_nuisance_FP","union_F1"
+"rs",12,3101,700,"aff334f9622796edfd3e871e85ee2de4fff5141c3056eb94cfef36e7a1276794",3,0,0,1,1,18,0,0,12,0,1
+"rs",12,3101,1700,"aff334f9622796edfd3e871e85ee2de4fff5141c3056eb94cfef36e7a1276794",3,0,0,1,1,18,0,0,12,0,1
+"rs",12,3102,700,"7b4fa5ba1d11fac8b8bb5d0e9aa47404fbf3854e567cfe4f6734e5cc8cb87f44",3,0,0,1,1,18,0,0,12,0,1

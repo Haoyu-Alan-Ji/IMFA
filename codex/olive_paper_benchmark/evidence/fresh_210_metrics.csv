@@ -1,0 +1,16 @@
+"metric","value"
+"draws",20000
+"modal_G",4
+"Pr_Gmode",0.7421
+"G_CI_low",4
+"G_CI_high",5
+"ARI_paper",1
+"ARI_area",0.937079505936344
+"ARI_region",0.520790074207564
+"ARI_four",0.994264962873086
+"agree_paper",572
+"agree_second_template",572
+"alpha",0.499271435118242
+"discount",0.00950689139865119
+"d_zero",0.89915
+"runtime_seconds",376.06

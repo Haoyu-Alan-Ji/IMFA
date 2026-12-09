@@ -1,0 +1,257 @@
+"scenario","reference","reference_class","n","largest_cluster","n_in_largest","coverage","number_of_nonempty_fragments"
+"raw","Area","Northern Italy",151,4,52,0.344370860927152,4
+"raw","Area","Sardinia",98,2,64,0.653061224489796,2
+"raw","Area","Southern Italy",323,5,198,0.613003095975232,3
+"raw","Region","Calabria",56,6,55,0.982142857142857,2
+"raw","Region","Coastal Sardinia",33,3,33,1,1
+"raw","Region","East Liguria",50,7,50,1,1
+"raw","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"raw","Region","North Apulia",25,6,25,1,1
+"raw","Region","Sicily",36,6,35,0.972222222222222,2
+"raw","Region","South Apulia",206,5,196,0.951456310679612,3
+"raw","Region","Umbria",50,4,49,0.98,2
+"raw","Region","West Liguria",51,1,48,0.941176470588235,2
+"raw","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"raw","Group4","Sardinia",98,2,64,0.653061224489796,2
+"raw","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"raw","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro8","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro8","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro8","Area","Southern Italy",323,5,198,0.613003095975232,2
+"micro8","Region","Calabria",56,6,55,0.982142857142857,2
+"micro8","Region","Coastal Sardinia",33,3,33,1,1
+"micro8","Region","East Liguria",50,7,50,1,1
+"micro8","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro8","Region","North Apulia",25,6,25,1,1
+"micro8","Region","Sicily",36,6,35,0.972222222222222,2
+"micro8","Region","South Apulia",206,5,196,0.951456310679612,2
+"micro8","Region","Umbria",50,4,49,0.98,2
+"micro8","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro8","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro8","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro8","Group4","Southern Italy",323,5,198,0.613003095975232,2
+"micro8","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro9","Area","Northern Italy",151,4,52,0.344370860927152,3
+"micro9","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro9","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro9","Region","Calabria",56,6,55,0.982142857142857,2
+"micro9","Region","Coastal Sardinia",33,3,33,1,1
+"micro9","Region","East Liguria",50,7,50,1,1
+"micro9","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro9","Region","North Apulia",25,6,25,1,1
+"micro9","Region","Sicily",36,6,35,0.972222222222222,2
+"micro9","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro9","Region","Umbria",50,4,49,0.98,2
+"micro9","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro9","Group4","East Liguria and Umbria",100,7,51,0.51,2
+"micro9","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro9","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro9","Group4","West Liguria",51,1,48,0.941176470588235,2
+"both","Area","Northern Italy",151,4,52,0.344370860927152,3
+"both","Area","Sardinia",98,2,64,0.653061224489796,2
+"both","Area","Southern Italy",323,5,198,0.613003095975232,2
+"both","Region","Calabria",56,6,55,0.982142857142857,2
+"both","Region","Coastal Sardinia",33,3,33,1,1
+"both","Region","East Liguria",50,7,50,1,1
+"both","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"both","Region","North Apulia",25,6,25,1,1
+"both","Region","Sicily",36,6,35,0.972222222222222,2
+"both","Region","South Apulia",206,5,196,0.951456310679612,2
+"both","Region","Umbria",50,4,49,0.98,2
+"both","Region","West Liguria",51,1,48,0.941176470588235,2
+"both","Group4","East Liguria and Umbria",100,7,51,0.51,2
+"both","Group4","Sardinia",98,2,64,0.653061224489796,2
+"both","Group4","Southern Italy",323,5,198,0.613003095975232,2
+"both","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_1","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro8_to_1","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_1","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_1","Region","Calabria",56,6,55,0.982142857142857,2
+"micro8_to_1","Region","Coastal Sardinia",33,3,33,1,1
+"micro8_to_1","Region","East Liguria",50,7,50,1,1
+"micro8_to_1","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro8_to_1","Region","North Apulia",25,6,25,1,1
+"micro8_to_1","Region","Sicily",36,6,35,0.972222222222222,2
+"micro8_to_1","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro8_to_1","Region","Umbria",50,4,49,0.98,2
+"micro8_to_1","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_1","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro8_to_1","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_1","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_1","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_2","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro8_to_2","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_2","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_2","Region","Calabria",56,6,55,0.982142857142857,2
+"micro8_to_2","Region","Coastal Sardinia",33,3,33,1,1
+"micro8_to_2","Region","East Liguria",50,7,50,1,1
+"micro8_to_2","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro8_to_2","Region","North Apulia",25,6,25,1,1
+"micro8_to_2","Region","Sicily",36,6,35,0.972222222222222,2
+"micro8_to_2","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro8_to_2","Region","Umbria",50,4,49,0.98,2
+"micro8_to_2","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_2","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro8_to_2","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_2","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_2","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_3","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro8_to_3","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_3","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_3","Region","Calabria",56,6,55,0.982142857142857,2
+"micro8_to_3","Region","Coastal Sardinia",33,3,33,1,1
+"micro8_to_3","Region","East Liguria",50,7,50,1,1
+"micro8_to_3","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro8_to_3","Region","North Apulia",25,6,25,1,1
+"micro8_to_3","Region","Sicily",36,6,35,0.972222222222222,2
+"micro8_to_3","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro8_to_3","Region","Umbria",50,4,49,0.98,2
+"micro8_to_3","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_3","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro8_to_3","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_3","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_3","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_4","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro8_to_4","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_4","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_4","Region","Calabria",56,6,55,0.982142857142857,2
+"micro8_to_4","Region","Coastal Sardinia",33,3,33,1,1
+"micro8_to_4","Region","East Liguria",50,7,50,1,1
+"micro8_to_4","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro8_to_4","Region","North Apulia",25,6,25,1,1
+"micro8_to_4","Region","Sicily",36,6,35,0.972222222222222,2
+"micro8_to_4","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro8_to_4","Region","Umbria",50,4,49,0.98,2
+"micro8_to_4","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_4","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro8_to_4","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_4","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_4","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_5","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro8_to_5","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_5","Area","Southern Italy",323,5,200,0.619195046439629,2
+"micro8_to_5","Region","Calabria",56,6,55,0.982142857142857,2
+"micro8_to_5","Region","Coastal Sardinia",33,3,33,1,1
+"micro8_to_5","Region","East Liguria",50,7,50,1,1
+"micro8_to_5","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro8_to_5","Region","North Apulia",25,6,25,1,1
+"micro8_to_5","Region","Sicily",36,6,35,0.972222222222222,2
+"micro8_to_5","Region","South Apulia",206,5,198,0.961165048543689,2
+"micro8_to_5","Region","Umbria",50,4,49,0.98,2
+"micro8_to_5","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_5","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro8_to_5","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_5","Group4","Southern Italy",323,5,200,0.619195046439629,2
+"micro8_to_5","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_7","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro8_to_7","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_7","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_7","Region","Calabria",56,6,55,0.982142857142857,2
+"micro8_to_7","Region","Coastal Sardinia",33,3,33,1,1
+"micro8_to_7","Region","East Liguria",50,7,50,1,1
+"micro8_to_7","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro8_to_7","Region","North Apulia",25,6,25,1,1
+"micro8_to_7","Region","Sicily",36,6,35,0.972222222222222,2
+"micro8_to_7","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro8_to_7","Region","Umbria",50,4,49,0.98,2
+"micro8_to_7","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro8_to_7","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro8_to_7","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro8_to_7","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro8_to_7","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_1","Area","Northern Italy",151,4,52,0.344370860927152,3
+"micro9_to_1","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_1","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_1","Region","Calabria",56,6,55,0.982142857142857,2
+"micro9_to_1","Region","Coastal Sardinia",33,3,33,1,1
+"micro9_to_1","Region","East Liguria",50,7,50,1,1
+"micro9_to_1","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro9_to_1","Region","North Apulia",25,6,25,1,1
+"micro9_to_1","Region","Sicily",36,6,35,0.972222222222222,2
+"micro9_to_1","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro9_to_1","Region","Umbria",50,4,49,0.98,2
+"micro9_to_1","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_1","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro9_to_1","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_1","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_1","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_2","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro9_to_2","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_2","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_2","Region","Calabria",56,6,55,0.982142857142857,2
+"micro9_to_2","Region","Coastal Sardinia",33,3,33,1,1
+"micro9_to_2","Region","East Liguria",50,7,50,1,1
+"micro9_to_2","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro9_to_2","Region","North Apulia",25,6,25,1,1
+"micro9_to_2","Region","Sicily",36,6,35,0.972222222222222,2
+"micro9_to_2","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro9_to_2","Region","Umbria",50,4,49,0.98,2
+"micro9_to_2","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_2","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro9_to_2","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_2","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_2","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_3","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro9_to_3","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_3","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_3","Region","Calabria",56,6,55,0.982142857142857,2
+"micro9_to_3","Region","Coastal Sardinia",33,3,33,1,1
+"micro9_to_3","Region","East Liguria",50,7,50,1,1
+"micro9_to_3","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro9_to_3","Region","North Apulia",25,6,25,1,1
+"micro9_to_3","Region","Sicily",36,6,35,0.972222222222222,2
+"micro9_to_3","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro9_to_3","Region","Umbria",50,4,49,0.98,2
+"micro9_to_3","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_3","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro9_to_3","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_3","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_3","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_4","Area","Northern Italy",151,4,53,0.350993377483444,3
+"micro9_to_4","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_4","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_4","Region","Calabria",56,6,55,0.982142857142857,2
+"micro9_to_4","Region","Coastal Sardinia",33,3,33,1,1
+"micro9_to_4","Region","East Liguria",50,7,50,1,1
+"micro9_to_4","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro9_to_4","Region","North Apulia",25,6,25,1,1
+"micro9_to_4","Region","Sicily",36,6,35,0.972222222222222,2
+"micro9_to_4","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro9_to_4","Region","Umbria",50,4,50,1,1
+"micro9_to_4","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_4","Group4","East Liguria and Umbria",100,4,50,0.5,2
+"micro9_to_4","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_4","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_4","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_5","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro9_to_5","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_5","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_5","Region","Calabria",56,6,55,0.982142857142857,2
+"micro9_to_5","Region","Coastal Sardinia",33,3,33,1,1
+"micro9_to_5","Region","East Liguria",50,7,50,1,1
+"micro9_to_5","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro9_to_5","Region","North Apulia",25,6,25,1,1
+"micro9_to_5","Region","Sicily",36,6,35,0.972222222222222,2
+"micro9_to_5","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro9_to_5","Region","Umbria",50,4,49,0.98,2
+"micro9_to_5","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_5","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro9_to_5","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_5","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_5","Group4","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_6","Area","Northern Italy",151,4,52,0.344370860927152,4
+"micro9_to_6","Area","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_6","Area","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_6","Region","Calabria",56,6,55,0.982142857142857,2
+"micro9_to_6","Region","Coastal Sardinia",33,3,33,1,1
+"micro9_to_6","Region","East Liguria",50,7,50,1,1
+"micro9_to_6","Region","Inland Sardinia",65,2,64,0.984615384615385,2
+"micro9_to_6","Region","North Apulia",25,6,25,1,1
+"micro9_to_6","Region","Sicily",36,6,35,0.972222222222222,2
+"micro9_to_6","Region","South Apulia",206,5,196,0.951456310679612,3
+"micro9_to_6","Region","Umbria",50,4,49,0.98,2
+"micro9_to_6","Region","West Liguria",51,1,48,0.941176470588235,2
+"micro9_to_6","Group4","East Liguria and Umbria",100,7,50,0.5,3
+"micro9_to_6","Group4","Sardinia",98,2,64,0.653061224489796,2
+"micro9_to_6","Group4","Southern Italy",323,5,198,0.613003095975232,3
+"micro9_to_6","Group4","West Liguria",51,1,48,0.941176470588235,2

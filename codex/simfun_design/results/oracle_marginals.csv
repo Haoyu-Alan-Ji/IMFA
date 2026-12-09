@@ -1,0 +1,4 @@
+"family","data_seed","N","diagonal_only_ARI","diagonal_only_accuracy","trace_only_ARI","true_active_rows_per_cluster","union_active_rows","all_union_TPR","all_union_FPR","all_union_F1"
+"A",83101,6000,0,0.333333333333333,0,6,6,1,NA,1
+"B",83101,6000,0.816263673039015,0.935666666666667,0,6,12,1,1,0.666666666666667
+"C",83101,6000,0.886883384569986,0.961166666666667,0,6,18,1,1,0.5

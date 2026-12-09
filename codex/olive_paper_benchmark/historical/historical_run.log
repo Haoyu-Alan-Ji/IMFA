@@ -1,0 +1,53 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+R version 4.5.1 (2025-06-13 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26200)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] C
+system code page: 65001
+
+time zone: America/Chicago
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] IMIFA_2.1.0
+
+loaded via a namespace (and not attached):
+ [1] vctrs_0.7.1           slam_0.1-55           cli_3.6.5            
+ [4] rlang_1.3.0           zigg_0.0.2            mclust_6.1.2         
+ [7] generics_0.1.4        S7_0.2.0              RcppParallel_5.1.11-1
+[10] glue_1.8.0            gridExtra_2.3         viridis_0.6.5        
+[13] scales_1.4.0          grid_4.5.1            tibble_3.3.0         
+[16] lifecycle_1.0.5       compiler_4.5.1        mvnfast_0.2.8        
+[19] dplyr_1.2.0           RColorBrewer_1.1-3    Rcpp_1.1.0           
+[22] pkgconfig_2.0.3       Rfast_2.1.5.2         farver_2.1.2         
+[25] viridisLite_0.4.2     R6_2.6.1              tidyselect_1.2.1     
+[28] pillar_1.11.1         magrittr_2.0.4        tools_4.5.1          
+[31] gtable_0.3.6          matrixStats_1.5.0     ggplot2_4.0.0        
+Starting original Olive call, 50000 iterations
+Warning: Starting value for number of factors is greater than the suggested Ledermann upper bound (4)
+
+
+Warning: 
+Q has exceeded initial number of loadings columns since burnin: consider increasing range.Q from 6
+
+Total :
+   user  system elapsed 
+ 351.70   16.42  376.06 
+
+Initialisation :
+   user  system elapsed 
+   0.26    0.03    0.35 
+
+Completed original native chain in 376.06 seconds

@@ -1,6 +1,10 @@
 # 研究决策
 
-## 2026-12-08 · 用户最终确认的论文范围
+## 当前方法名称与直接基线
+
+当前论文研究 **Row-Sparse IMIFA** 在 mixture clustering 中学习簇特异性 loading 行支持。直接基线是 `IMIFA::mcmc_IMIFA(X, method="IMIFA", ...)`。稀疏边界以原生 IMIFA 的同数据、多链结果定义；协方差约束的比较仅在已确认的实用范围内开展。有限 MIFA 与有限 RS-MIFA 继续作为辅助证据。此前 p150/240 错误大簇中选对五个共享信号行的结果来自有限 RS-MIFA。论文分别评价行选择和分区恢复，采样器重构留给独立项目。[原生 IMIFA 稀疏边界](NATIVE_IMIFA_CEILING.md)
+
+## 2026-12-08 · 此前记录的有限 MIFA 研究口径
 
 在已有实现和软件包的 MIFA 方法基础上构造 Row-Sparse MIFA（RS-MIFA），使模型在 mixture clustering 的框架内为每个推断簇学习各自的 feature support。论文用已有模拟检验这一能力，以已有真实数据展示拟合出的簇特异性模式。此决定取代历史研究记忆中关于 V6 优先级和继续开发采样器的安排。
 
@@ -16,8 +20,16 @@
 |---|---|
 | 在 mixture 内估计行支持 | 固定 `zMAP/q` 后处理属于早期历史。当前 gate 作用在 loading 行，均值及残差方差仍可携带分簇信息。联合均值门控留在历史理论记录。 |
 | 将行选择、列维度、协方差、分区和混合分别解释 | 连续 MGP shrinkage、谱维度和精确行零代表不同统计对象。q=0 在模型中合法，已知真 q>0 的模拟中须解释为何未恢复。 |
-| 原始 MIFA 优先作为论文对照 | 说明已有结果的模型、数据、初始化和预算。历史原生 IMIFA 比较可作背景，其初始分区不作为论文的入选条件。 |
+| 原生 IMIFA 为直接对照 | 报告混合类型、初始化、预算与输出摘要。有限 MIFA 原有证据按原模型名称引用。 |
 | 保留 cluster-specific 行活动 | 簇各有 gate 状态。实现中的共同超参数与跨簇共用 nuisance atom 是两类参数安排。共享 nuisance 的存档数值用于机制对照。 |
 | 区分 Olive 的地理标签与拟合结果 | Area、Region 和四组地理层级各有含义。真实标签引导的事后合并属于诊断。PIP 展示各簇拟合的行活动，真实支持未知。 |
 
 历史 warmup、annealing 和采样器取舍保留在 [原始研究记忆](PROJECT_MEMORY.md) 与 [在研记录](ONGOING.md)。
+
+## Olive 原论文对照与 RS 预算 · 2026-12-09
+
+Olive 的原生 IMIFA 参照采用 Murphy、Viroli 与 Gormley 的论文设置和作者 572 个 MAP 标签。主指标为 3 个 Area 的 ARI，9 个 Region 描述更细的地理结构。原生历史版使用 50,000 次迭代。用户指定 RS-IMIFA 使用 10,000 次，保留原有行门、独特方差层级与 learned PYP。沿用 RS 工作列数 3 为主配置，参照论文 Olive 的工作上限 6 做一次单参数对照。历史固定 G=3 的分析归入有限 MIFA。本轮只比较由模型自行推断占据数的 IMIFA 与 RS-IMIFA。[原生复现与 RS 结果](OLIVE_PAPER_BENCHMARK.md)
+
+## Olive 的科学分辨率 · 2026-12-09
+
+按用户确定的口径，PIP 阈值只定义报告的行支持；父簇用拟合化学分布选择，Area、Region 及地理 Group4 在选择完成后才用于评价。整体 3、4、9 簇解释须同时得到预测相容性与现实结构支持。本轮保留原始 learned-PYP 分区，所有合并在仓库内标为反事实。[后处理证据](olive_paper_benchmark/POSTPROCESSING.md)

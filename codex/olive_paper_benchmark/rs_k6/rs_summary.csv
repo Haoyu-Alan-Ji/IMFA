@@ -1,0 +1,2 @@
+"model","draws","G_mode","G_mode_mass","modalG_draws_half1","modalG_draws_half2","q_effective","G_sizes","area_ARI","region_ARI","seconds","alpha_mean","discount_mean","discount_zero","slice_ceiling","cap_hit_probability","max_slice","mean_tail_mass"
+"RS-IMIFA",4000,9,0.7335,934,2000,"1/2/2/3/4/4/3/0/1","48/64/34/52/198/123/50/2/1",0.526992513159047,0.843293132266551,542.8,0.993650492531279,0.0809309971344192,0.5365,50,0.0015,50,0.000194993638362827

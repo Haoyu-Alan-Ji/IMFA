@@ -1,8 +1,8 @@
 # IMFA / RS-IMIFA 项目概览
 
-项目与 UMN 的 Thierry Chekouo Tekougang 合作，以 Murphy、Viroli 与 Gormley（2020）及其软件实现为背景。当前论文聚焦 **Row-Sparse MIFA（RS-MIFA）**，即在已有 MIFA 的 mixture clustering 内加入簇特异性特征选择，使每个推断簇都可估计自己的 loading 行支持 $S_g$。论文用已有模拟检验支持恢复，用原始 MIFA 等已有对照说明新增能力，酌用 Olive 展示真实数据的拟合支持。分区恢复与特征恢复分别评价。该范围于 2026-12-08 由用户最终确认。 [论文范围决定](DECISIONS.md)
+项目与 UMN 的 Thierry Chekouo Tekougang 合作，以 Murphy、Viroli 与 Gormley（2020）及其软件实现为背景。当前论文聚焦 **Row-Sparse IMIFA（RS-IMIFA）**，即在已有 IMIFA 的 mixture clustering 内加入簇特异性特征选择，使每个推断簇都可估计自己的 loading 行支持 $S_g$。论文用已有模拟检验支持恢复，用原生 IMIFA 作为直接对照说明新增能力，酌用 Olive 展示真实数据的拟合支持。分区恢复与特征恢复分别评价。本轮以原生 IMIFA 标定可用噪声维数，有限模型的证据按原名称归档。 [论文范围决定](DECISIONS.md)
 
-RS-MIFA 的 Group-ReLU gate 控制整行 loading。MGP slab 提供收缩，谱统计量汇总有效因子维度。仓库同时保存有限混合 RS-MIFA 和 PYP 混合 RS-IMIFA 版本。原论文的 IMFA 指无限混合、有限因子，IMIFA 指两层均无限。V6、V7 和相关采样器探索留作历史诊断与必要的局限说明。采样器重构在本论文完成后另立项目。 [研究状态](STATE.md) · [原始研究记忆](PROJECT_MEMORY.md)
+RS-IMIFA 的 Group-ReLU gate 控制整行 loading。MGP slab 提供收缩，谱统计量汇总有效因子维度。仓库同时保存有限混合 RS-MIFA 和 PYP 混合 RS-IMIFA 版本。原论文的 IMFA 指无限混合、有限因子，IMIFA 指两层均无限。V6、V7 和相关采样器探索留作历史诊断与必要的局限说明。采样器重构在本论文完成后另立项目。 [研究状态](STATE.md) · [原始研究记忆](PROJECT_MEMORY.md)
 
 ## 研究演进
 
@@ -17,6 +17,8 @@ RS-MIFA 的 Group-ReLU gate 控制整行 loading。MGP slab 提供收缩，谱�
 | 12 月，论文范围确认 | 收束到已有 MIFA 上的簇特异性 feature-selection contribution，使用已有证据组织论文。高维混合和采样器重构作为已知局限与独立后续研究。 |
 
 ## 文档入口
+
+- [原生 IMIFA 的稀疏边界](NATIVE_IMIFA_CEILING.md)记录双链与独立数据检查、协方差诊断以及本轮可支持的模拟范围。
 
 - [模型与模拟证据](../file/RS_MIFA_methods.qmd)集中说明有限混合、行门、MGP slab、支持汇总和论文可引用的既有模拟。
 - [Olive 四模型报告](../test/olive_four_models.html)保留有限混合与 PYP 两组实证对照。旧采样器原型和历史实验可按提交 `7021604` 的原路径追溯。
