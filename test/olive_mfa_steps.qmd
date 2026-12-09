@@ -1,0 +1,196 @@
+---
+title: "Olive 上的逐步探索：从 MFA 到簇特异性行选择"
+lang: zh
+format:
+  html:
+    toc: true
+    embed-resources: true
+execute:
+  echo: true
+  cache: false
+---
+
+# 数据与问题
+
+早期笔记 `e88b4e0:test/test1.qmd` 在 Olive 上用固定组分数 $G=3,4,5,6$ 和固定因子数 $q=0,1,2,3$ 探索 MFA。下面从原网格取三个点，先只改变 $q$，再只改变 $G$。这是对当时问题的重构，表里的数值由本次代码生成。原笔记还探索过无限混合 IMFA 和 IMIFA。这里沿有限混合一路走到现在的 RS-MIFA。
+
+数据是 572 份橄榄油的八种脂肪酸测量。三个大区和九个产区仅用于拟合后计算 adjusted Rand index（ARI）。Olive 没有已知的真实变量支持，因此最后一步报告每个拟合簇选择了哪些脂肪酸。
+
+```{r}
+#| label: setup
+#| message: false
+library(IMIFA)
+data("olive", package = "IMIFA")
+fatty_acids <- as.matrix(olive[, -(1:2)])
+area <- olive$area
+region <- olive$region
+stopifnot(identical(dim(fatty_acids), c(572L, 8L)), !anyNA(fatty_acids))
+seed <- 700L
+
+reset_native_seed <- function() {
+  set.seed(seed)
+  invisible(Rfast::matrnorm(0L, 1L, seed = seed))
+}
+
+partition_summary <- function(label, z) {
+  stopifnot(length(z) == nrow(fatty_acids), !anyNA(z))
+  data.frame(Model = label, Occupied_G = length(unique(z)),
+             Area_ARI = mclust::adjustedRandIndex(area, z),
+             Region_ARI = mclust::adjustedRandIndex(region, z))
+}
+```
+
+# MFA：先改因子数，再改组分数
+
+保留早期配置的 10,000 次迭代、包内单位缩放、`centering = FALSE` 和各簇的各向同性残差方差。为便于重跑，这里显式设置预热 2,000 次、每 4 次保留一次，并在每次拟合前固定 R 和 Rfast 的随机数流。三个拟合共用以下函数。
+
+```{r}
+#| label: fixed-mfa
+fit_mfa <- function(G, q) {
+  reset_native_seed()
+  chain <- IMIFA::mcmc_IMIFA(
+    fatty_acids, method = "MFA", range.G = G, range.Q = q,
+    n.iters = 10000L, burnin = 2000L, thinning = 4L,
+    centering = FALSE, scaling = "unit", uni.type = "isotropic",
+    score.switch = FALSE, verbose = FALSE
+  )
+  fit <- IMIFA::get_IMIFA_results(chain, G = G, Q = q, error.metrics = FALSE)
+  partition_summary(sprintf("MFA (G=%d, q=%d)", G, q), fit$Clust$MAP)
+}
+```
+
+## 第一步：三个组分，每簇一个因子
+
+一个因子给每个组分一条共享变化方向。先看这一设定在两个地理尺度上得到怎样的分区。
+
+```{r}
+#| label: mfa-g3-q1
+mfa_31 <- fit_mfa(3L, 1L)
+knitr::kable(mfa_31, digits = 4)
+```
+
+## 第二步：保持三个组分，每簇两个因子
+
+增加一条簇内共享变化方向，观察分区是否随因子维数改变。
+
+```{r}
+#| label: mfa-g3-q2
+mfa_32 <- fit_mfa(3L, 2L)
+knitr::kable(mfa_32, digits = 4)
+```
+
+## 第三步：保持两个因子，增加到六个组分
+
+这次只放宽组分数。对照上一步，可以分别看较粗的 Area 和较细的 Region 与分区的对应程度。
+
+```{r}
+#| label: mfa-g6-q2
+mfa_62 <- fit_mfa(6L, 2L)
+knitr::kable(mfa_62, digits = 4)
+```
+
+# 第四步：原生有限 MIFA 与拟合后的载荷筛选
+
+现在让原生 MIFA 通过 MGP 与自适应更新学习各簇因子数。为与项目当前的 Olive 实验对照，本节和下一节共用标准化测量、九个候选组分、6,000 次迭代、2,000 次预热及间隔 4。原生 MIFA 从三个因子开始；后面 RS-MIFA 的工作维度固定为三，再通过后验谱汇总有效维数。两者各自保留原先验。这两步与上面的 MFA 使用了不同的配置。
+
+```{r}
+#| label: finite-native-mifa
+X <- scale(fatty_acids)
+G <- 9L
+K <- 3L
+reset_native_seed()
+native_chain <- IMIFA::mcmc_IMIFA(
+  X, method = "MIFA", range.G = G, range.Q = K,
+  n.iters = 6000L, burnin = 2000L, thinning = 4L,
+  centering = FALSE, scaling = "none", z.init = "hc",
+  alpha = 1, score.switch = FALSE, verbose = FALSE
+)
+native <- IMIFA::get_IMIFA_results(native_chain, G = G, nonempty = TRUE,
+                                   error.metrics = FALSE)
+knitr::kable(partition_summary("MIFA", native$Clust$MAP), digits = 4)
+```
+
+早期的 `bde63ee:test/fs1.qmd` 曾在原生 IMIFA 拟合后检查载荷。本节把同一读数用于刚拟合的有限 MIFA：在每次保留的载荷抽样中，检查某脂肪酸在该簇最大的绝对载荷是否超过 0.1，再选出超过比例至少为 0.9 的脂肪酸。这个比例依赖载荷的表示与阈值，计算时分区已固定。更晚的 `4b6213b:test/fs2.qmd` 还尝试过在固定分区和因子数后另拟合 spike-and-slab。下一步让行选择直接进入模型。
+
+```{r}
+#| label: posthoc-loading-screen
+loading_draws <- native$Loadings$lmats
+stopifnot(length(loading_draws) == length(native$GQ.results$Q.Mode))
+variable_names <- colnames(X)
+selected_names <- function(take) {
+  if (any(take)) paste(variable_names[take], collapse = ", ") else "(none)"
+}
+loading_screen <- vapply(loading_draws, function(L) {
+  stopifnot(dim(L)[1] == ncol(X))
+  if (dim(L)[2] == 0L) return(numeric(ncol(X)))
+  rowMeans(apply(abs(L), c(1L, 3L), max) > 0.1)
+}, numeric(ncol(X)))
+stopifnot(all(is.finite(loading_screen)))
+knitr::kable(data.frame(
+  Cluster = names(loading_draws), Factors = as.integer(native$GQ.results$Q.Mode),
+  Screened_acids = apply(loading_screen >= 0.9, 2L, selected_names),
+  row.names = NULL
+))
+```
+
+# 第五步：运行当前的有限 RS-MIFA，把稀疏性嵌入拟合
+
+每个簇 $g$ 给每种脂肪酸 $j$ 学习一扇行门。若 $\alpha_{jg}\le t$，该变量在这个簇的整行载荷为零；打开的行由 MGP slab 收缩。行门改变簇协方差，下一次更新样本分配时就会用到它。PIP 是在对齐的后验抽样中行门打开的比例。
+
+直接运行仓库公开入口 `group_sparse_mifa()`。它将 `mixture = "finite"` 传给共享后端，使用九个候选组分和有限 Dirichlet 混合权重。调用后检查实际设置，包括 PYP 的 split–merge 和标签移动均已关闭。
+
+```{r}
+#| label: current-finite-rs-mifa
+source("../R/rs_imifa_mcmc.R", encoding = "UTF-8")
+source("../R/rs_imifa.R", encoding = "UTF-8")
+rs <- group_sparse_mifa(
+  X, G = G, K = K, n_iter = 6000L, burn = 2000L, thin = 4L,
+  equal_weights = FALSE, mix_alpha = 1,
+  init_method = "hc", init_projection = TRUE, spectral_init = "pooled",
+  a_psi = 20, bpsi_shape = 38, bpsi_rate = 2, pip_cut = 0.5,
+  seed = seed, truth = NULL, verbose = FALSE,
+  mcmc_backend = rs_imifa_mcmc_current
+)
+s <- rs$settings
+stopifnot(identical(s$mixture, "finite"), s$G == G, s$G_max == G,
+          is.null(rs$pyp), !s$split_merge, !s$label_moves, !s$empty_label_moves)
+rs_summary <- partition_summary("RS-MIFA", rs$z_hat)
+knitr::kable(rs_summary, digits = 4)
+```
+
+按 PIP ≥ 0.5 列出每个簇实际选中的脂肪酸；表中的有效因子数来自谱汇总。比较两张筛选表时，原生 MIFA 与 RS-MIFA 各自独立形成分区，相同的簇编号不代表相同的一组样本。
+
+```{r}
+#| label: rs-feature-support
+pip <- rs$row_pip
+stopifnot(identical(rownames(pip), variable_names), all(is.finite(pip)),
+          all(pip >= 0 & pip <= 1), identical(rs$selected, pip >= 0.5))
+cluster_sizes <- as.integer(table(factor(rs$z_hat, levels = rs$reported_clusters)))
+support <- data.frame(
+  Cluster = colnames(pip), N = cluster_sizes, Effective_q = as.integer(rs$q_hat),
+  Selected_n = colSums(rs$selected),
+  Selected_acids = apply(rs$selected, 2L, selected_names), row.names = NULL
+)
+knitr::kable(support)
+knitr::kable(t(pip), digits = 3, caption = "Loading-row PIP by cluster and fatty acid")
+```
+
+用项目原有 [Olive 四模型报告](olive_four_models.html) 中有限 RS-MIFA 的结果复核当前入口。下列检查对应原 HTML 的 ARI 显示精度、逐簇样本数与选中行数。地理标签始终仅用于评价。
+
+```{r}
+#| label: compare-original-olive
+stopifnot(rs_summary$Occupied_G == 8L,
+          round(rs_summary$Area_ARI, 4) == 0.4920,
+          round(rs_summary$Region_ARI, 4) == 0.6787,
+          identical(cluster_sizes, c(91L, 28L, 4L, 85L, 30L, 180L, 98L, 56L)),
+          all(support$Selected_n == c(7, 5, 0, 7, 4, 7, 5, 6)))
+```
+
+
+## 这次实际看到了什么
+
+2026-12-08，用 R 4.5.1、IMIFA 2.2.0、Rfast 2.1.5.2 和 Quarto 1.8.25 运行以上代码。三个 MFA 的 Area / Region ARI 依次为 **0.9582 / 0.4779**、**0.9212 / 0.4664** 和 **0.4626 / 0.4807**。把 $G$ 从 3 提到 6 后，Region ARI 略升，Area ARI 下降。
+
+原生 MIFA 的 Area / Region ARI 为 **0.3870 / 0.6158**。原生包提示部分抽样的因子数超过初始值 3；汇总只使用九个组分均非空的抽样，并提示至少一个簇的估计因子数大于其观测数。
+
+当前有限 RS-MIFA 占据 8 个簇，Area / Region ARI 为 **0.4920 / 0.6787**。第 1 簇（91 份油）和第 4 簇（85 份油）都选中七种脂肪酸，其中六种相同。第 1 簇另选 linolenic（PIP 0.904），第 4 簇另选 eicosenoic（PIP 1.000）。这是在同一数据集上直接读出的簇特异性支持差异。

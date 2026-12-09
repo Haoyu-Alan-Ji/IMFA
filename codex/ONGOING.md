@@ -1,23 +1,22 @@
-# 在研问题与讨论停点
+# 当前论文工作与后续研究
 
-## 高维不稳定性、参数耦合与跨模态探索
+## 当前论文 · 用已有证据支持簇特异性选择
 
-问题是保持 cluster-local Group-ReLU 的情况下，为什么加入纯噪声维数后联合后验探索急剧恶化。记忆中的 A 是目标后验偏好错误分区，B 是跨分区模态探索不足，C 是 gate、因子、均值、残差和分区的参数耦合。三者的相对贡献仍未分离。`V6-A` 中的 A 是算法版本名，指 augmented likelihood tempering；`V6-C` 是历史 global bridge 的版本名。
+按 [最终范围决定](DECISIONS.md)，当前工作是整理已有 RS-MIFA 模型与结果，写清整行 Group-ReLU gate 如何让每个推断簇拥有自己的 $S_g$。先核对候选证据的代码版本、混合类型、DGP、seed、支持定义、簇匹配规则和输出位置，再用少量可追溯的案例组织论文。
 
-- 在真条件分布下，若新增变量对各簇有同一密度且与信号块独立，其似然比抵消。逐簇估计 nuisance 均值和方差以后，这个抵消未必保持。R0 类的受控对照已在存档 CSV 中核实。空 atom 在若干维上的小代价累积，可压低新簇通路和联合提议的接受率。该解释还需与错误 gate、PYP 目标形状、初始化和链的探索范围联系，现有对照未识别各项的相对贡献。
-- 本地主工作树的 `file/RS_IMIFA_ASTRA_OLIVE_extended.qmd` 补充了历史证据。V2（Gaussian mean collapse / pair-block）报告 p20 延长链 PSM RMS 约 `.363`；V3（PGAS + threshold interweaving）报告 p60 约 `.747`；V5（原始基线四链）报告 p60/data200、201 分别 `.4055`、`.5388`。V6-A 在两个 p60 数据 seed 上分别为 `.4085`、`.5404`；记忆记录对应链的 G 为 `3/3/3/3` 和 `1/1/1/2`。V6-C p60/data201 的 `.0083` 主要来自单簇，ESS/R-hat 也未达标。V7 记录是 208 次中一次接受，历史记忆补充为反向 merge、典型 split log-MH `-213.08`。这些多链数值来自现存叙述，尚缺原始轨迹。V4 的版本映射、V7 Count-DP 和 log-MH 分解仍待原始记录。
-- 当前能检查的是从提交版 second-round 基础独立编写的 Phase 1。A 保留 augmented likelihood-power target，hot allocation 依赖积分掉 `eta` 后的归一化项；本地 backend 又加上积分 `eta` 的换温更新。Cstar 用回文温度路径、固定索引前缀内的随机扫描和路径空间 MH 修正，联动 z、eta、mu、psi 和 slab，保留 gate/超参数。相应公式和限制在主工作树 `RS_IMIFA_Phase1_V6/README.md` 与 `R/phase1_bridge.R`，README 中 A 的 swap 说明需与当前代码区分。Phase 1 两条已保存 A pilot 的结果见 [研究状态](STATE.md)。历史 V6-C 的原始 bridge 目标与完整推导仍未恢复。
-- 可保留的开放问题包括条件化与边缘化怎样改变耦合、阈值坐标的可逆重参数化、对 gate/score/loading 做低复杂度的联动、以及保持 target 不变时 B 有限探索是否确实改变分区。11 月 15 日的记忆建议先 C、有限探索 B、暂缓 A；后来本地备忘录建议回到基础模型与实证收束，取舍待确认。参见 [研究决策](DECISIONS.md)。
+| 论文要回答的问题 | 已有证据与待核实之处 |
+|---|---|
+| 能否从已知真支持中识别活跃行？ | 固定 G 的 Group-ReLU spectral MIFA 已有结果使用真标签初始化，随后更新分区。三个簇的逐簇 F1 均为 `1.000`，ARI 为 `.5295`，三簇共用前 5 个真活跃变量。可用于说明行选择和分区准确度各回答一个问题。 [固定 G 模拟与结果](../file/RS_MIFA_methods.qmd) |
+| 能否恢复随簇变化的真支持？ | 优先在已有产物中核实部分重叠或大小不等的支持设计（`geometry_partial`、`geometry_unequal`），当前可定位它们的 DGP 与配置，完整拟合输出尚未核实。已有 `strong3_G2` 报告使用三组不重叠真支持，逐簇 F1 为 `1/1/1`，但这是 PYP 分支、强信号单 seed 的历史结果。引用时标明版本，并优先寻找有限混合 RS-MIFA 的异质支持结果。 [异质支持设置与历史结果](../file/RS_MIFA_methods.qmd) |
+| 相较原始 MIFA，增加了什么？ | 配对展示已有 RS-MIFA 与原始 MIFA 的共同数据和配置，单列原始 MIFA 缺少的簇内行选择输出。常规载荷收缩、有效 q、PIP 和阈值化的 $\widehat S_g$ 分别解释。Olive 已有同数据、同迭代预算的有限混合对照，先验和占据数仍有差异。 [四模型配置和对照](../test/olive_four_models.qmd) |
+| 真实数据能否展示不同的估计支持？ | Olive 用已有 RS-MIFA PIP 热图或簇特异性行表展示变量模式，ARI 与地理标签比较单列。真实支持未知。RS-IMIFA 结果如被引用，明确标为 PYP 分支。 [Olive 图表](../test/olive_four_models.html) · [结果与配置](STATE.md#olive-四模型实证) |
 
-## 联合行门、均值和有效维度
+模拟结果按推断簇与真簇的匹配报告逐簇 TPR、FPR、F1 或 PIP，ARI 和 occupied $G$ 单列。$G$ 与真值不等时仍能描述估计支持；只有在匹配有明确含义时才把它与真支持比较，记录无法匹配、合并或拆分的情况。案例取舍以它能支持的主张和证据完整性为准，保留影响所选结论的限制。论文先使用现有数据和输出。
 
-FS4–FS8 希望用 $\beta_j=H_\lambda(V_j)G_t(U_j)$ 的潜变量阈值表达，以及 $x_i=\mu_0+D_g(a_g+B_g\eta_i)+\epsilon_{ig}$ 的 group activation，将均值偏移和共同因子贡献一起交给门。后者给出 $m_g=\mu_0+D_ga_g$ 和 $\Sigma_g=D_gB_gB_g^\top D_g+\Psi_g$。关闭一行可取消上述两类活动，若残差方差仍簇特定，该行仍可能影响 allocation。选择的对象需继续明确为 loading-row activity、均值/因子共同活动，或更广的判别相关性。提交版与本地 Olive 主体代码实现 loading 门，独立采样的均值没有乘门。全局阈值表达保留了一个可学参数，早期 cluster/global 模式比较和从近世代数群结构寻找理论基础仍是历史想法。
+## 已知局限与后续研究
 
-早期免门控实值 slab、有效 loading 和谱有效维度回答不同问题。按全部变量行计数的列冗余判据可能受大量精确零主导；对未门控 slab 计数则可能给未进入似然的系数过高权重。提交版已用固定工作 `K` 加谱 q 统计替代 AGS，精确因子数选择、过度压缩及 q=0 在真 q>0 场景中的区分仍是开放问题。3 月 CUSP 提案和 FS8 的 fixed-z/fixed-psi、固定 q、warmup/annealing 历史诊断保留在 [研究记忆 §2、§5.2](PROJECT_MEMORY.md)。没有证据显示 CUSP 或仅冻结 allocation 的旧 warmup 已接入当前 backend。
+高维 nuisance 场景中，行门、载荷、均值、残差和分区的联合后验探索可能困难。历史 V6-A、V6-C 与 V7 等实验记录见迁移时的 `7021604:file/RS_IMIFA_ASTRA_OLIVE_extended.qmd` 和[迁移报告](RECONCILIATION_REPORT.md)。这些诊断用于解释既有局限。平均场景表现、单 seed 有利案例和单簇 PSM 需按证据范围解读。
 
-原生 IMIFA 在历史模拟的弱表现支持把它留作比较。FS8 报告固定 q 的 ARI `.323–.354`、高 q `.144`、AGS `.231`、oracle `.612`；历史 warmup ARI `.2011→.2839`，退火 `.2974` 且损害 active PIP。这两组数值缺可定位原始输出。后续解释应区分行支持、有效 q、协方差、分区和后验混合，避免仅取其中一个指标。提交版的 PIP 输出及 relabel 定义已经确定，异于早期 `fs_RS` 特征表和讨论中的 PIP relabel cost。
+本论文完成后，独立研究 MCMC/Gibbs inference 的参数分块、边缘化更新及跨模态探索。早期共同均值门、CUSP、warmup 和阈值的讨论保存在[原始研究记忆](PROJECT_MEMORY.md)。
 
-## Olive 与旧检查点
-
-- 四模型 QMD、HTML、参数和结果已定位，见 [研究状态中的实证结果](STATE.md#olive-四模型实证)。待核对原始 chains、包版本、渲染所用源码指纹及后验不确定性。RS 的高 Region ARI、低 Area ARI 和较多簇之间的关系可继续在 Chat 解释；真实标签指导的事后合并只用于诊断。
-- 第二轮 notebook 保留了 local vs pooled 单 seed 对照和较早 p150/p240 stress 条目。[10 月报告](../file/RS_IMIFA_report.qmd#L20)明确记载 66 个 initialization-screening fits 已完成，并按仅依赖 X 的规则选出 local spectral 做独立验证；该验证的最终表缺失。报告还记载 small-model 条件分布检查，以及历史 joint parent–child split 通过有限状态检查、在实际 RS 链中包括额外三个数据 seed 都未获接受。当前 Git 中的单侧 split 与该已报告的历史原型是两个版本。上述 66 个原始输出、验证对象、分区轨迹及更晚正式长链的逐条结果未定位。先确认这些产物的目录或清单，再决定哪些科学问题仍需要实验。
+本轮历史分区调查已结束。现有初值、容量和两套已有残差先验未能稳定恢复高维分区；行选择与分区恢复继续分别报告。模型偏好与有限链混合的相对作用留给独立的推断研究。[Failure Resolution Map](FAILURE_RESOLUTION_MAP.md)

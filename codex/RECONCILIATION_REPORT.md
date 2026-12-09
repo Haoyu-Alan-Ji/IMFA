@@ -1,6 +1,8 @@
 # IMFA / RS-IMIFA 迁移核验报告
 
-首次核验日期为 2026-12-07（America/Chicago）。知识库交付到主工作树 `E:/positron/IMFA/codex/`。基础模型可追溯到 `48a0325` 的 second-round PYP 实现，首次核验时尚未提交的 Olive 四模型 HTML 和两条 Phase 1 A pilot 短链已由 `4dac05f` 收录。高维联合后验的可靠分区探索仍未得到验证，后续研究方向有一处需要用户确认的记录冲突。
+本报告记录清理前的目录。以下历史路径可用 `git show 7021604:<路径>` 查阅。当前论文入口见[方法与模拟证据](../file/RS_MIFA_methods.qmd)。
+
+首次核验日期为 2026-12-07（America/Chicago）。知识库交付到主工作树 `E:/positron/IMFA/codex/`。基础模型可追溯到 `48a0325` 的 second-round PYP 实现，首次核验时尚未提交的 Olive 四模型 HTML 和两条 Phase 1 A pilot 短链已由 `4dac05f` 收录。2026-12-08 用户已最终确认论文主线为 Row-Sparse MIFA 的簇特异性特征选择，采样器重构另立项目。 [最终范围决定](DECISIONS.md)
 
 ## 仓库、版本与现有产物
 
@@ -19,10 +21,10 @@
 | FS8 的优化版、q 对照、warmup 和退火（§2.4、§5.2） | 固定 G/未知 q 和 AGS 问题能在历史方法与 `0aef594` 代码体系定位；尚不能把该历史文件等同于记忆中的 494 行版。没有找到三份命名的 sigmoid/warmup 交付和对应原始结果。当前函数头没有 warmup 或 sigmoid；只在历史版本语境下引用其 ARI/PIP。当前 `simfun()` 与 FS8 一套参数相符，`simfun_study()` 默认 q/strengths 不同；两个函数的默认标量 n 都表示每簇。`simfun1`、`dominant_true_for_est_cluster`、`eval_support` 的原名未定位。 |
 | PIP、q 和 relabel（§3.3） | `48a0325` 的 Hungarian 代价用样本重叠，Dahl 代表分区基于 modal-G PSM。PIP 来自对齐后 modal-G 且簇占据抽样的离散门事件。早期特征级输出约定不对应当前 `row_summary` 等对象。实际全局 threshold、`omega` 和变量级 `psi_rate` 均保留。 |
 | 不稳定性、nuisance 与审计（§2.5、§4、§5.1） | 11-11 ZIP 含真实 nuisance 对照、局部测试日志及 7 个 smoke 的 RDS/CSV。R0 的 oracle 误差与 p240 训练/测试数值匹配。ZIP 确认 mean-collapsed kernel、NIG 独立/共享及组合变体的源与测试，它们以实验包形式存在，和 V2–V7 的精确映射未知。Phase 1 原型与两条 A 短链确实存在于主工作树；对应历史 V6 A/C 的原始代码和完整链仍缺。V2/V3/V5/V6/V7 的若干数字得到本地衍生备忘录佐证，证据仍停留在报告级。 |
-| 7 月丢失检查点、后续大批测试（§4、§5.1） | [10 月报告](../file/RS_IMIFA_report.qmd#L20)记载完成 66 次初值筛选、小规模 PYP/slice 检查，以及 joint parent–child split 在有限状态通过检查、实际 RS 链零接受（包括额外三个数据 seed）。整合 notebook 载有较早 p150/p240 stress 和 p60 local/pooled 单 seed 对照。上述早期原始结果、local vs pooled 独立验证的最终表及正式 p150/p240 长链未定位。11-11 包里 132 项正式计划的执行数为 0，此数限定在该交付包。 |
+| 7 月丢失检查点、后续大批测试（§4、§5.1） | 10 月报告（`7021604:file/RS_IMIFA_report.qmd`）记载完成 66 次初值筛选、小规模 PYP/slice 检查，以及 joint parent–child split 在有限状态通过检查、实际 RS 链零接受（包括额外三个数据 seed）。整合 notebook 载有较早 p150/p240 stress 和 p60 local/pooled 单 seed 对照。上述早期原始结果、local vs pooled 独立验证的最终表及正式 p150/p240 长链未定位。11-11 包里 132 项正式计划的执行数为 0，此数限定在该交付包。 |
 | Olive 四模型（§2.6、§5.3） | 实际文件是主工作树 `test/olive_four_models.qmd` 和 `.html`，完整结果、PCA 和 PIP 图均可读。`K=3` 是 RS 工作上限及原生模型的起始因子维数，有限为 9 个候选组件，PYP 初始为 7。配套独立 QMD 的 G_init=9、prior `(3,4,2)` 与已渲染 QMD 的 G_init=7、RS prior `(20,38,2)` 不同。旧单模型脚本又用 G_init=10。RS-IMIFA 的 Area/Region ARI 与记忆一致；旧 G 占据百分比没有匹配到原始链。 |
 
-当前公式、参数、代码定位和输出表详见 [研究状态](STATE.md)。阶段完整推导继续沿用 [方法整合 notebook](../file/RS_IMIFA_methods_integrated.qmd)，报告级历史数据沿用 [历史实验表](../file/RS_IMIFA_tests_integrated.qmd)和 [第二轮报告](../file/RS_IMIFA_report.qmd)。前一版 `group_sparse_imifa.R` 单文件引用、FS8 warmup 说明及原 `olive_four_models_visual_diagnostic.qmd` 文件名均已过时。整合实验 QMD 的 setup 仍硬编码两份缺失的 `second_round` 源文件，直接渲染会在 setup 停下。两个手工 QMD 已引用当前拆分源码。迁移只记录此差异。
+当前公式、参数、代码定位和输出表详见 [研究状态](STATE.md)。阶段完整推导继续沿用 方法整合 notebook（`7021604:file/RS_IMIFA_methods_integrated.qmd`），报告级历史数据沿用 历史实验表（`7021604:file/RS_IMIFA_tests_integrated.qmd`）和 第二轮报告（`7021604:file/RS_IMIFA_report.qmd`）。前一版 `group_sparse_imifa.R` 单文件引用、FS8 warmup 说明及原 `olive_four_models_visual_diagnostic.qmd` 文件名均已过时。整合实验 QMD 的 setup 仍硬编码两份缺失的 `second_round` 源文件，直接渲染会在 setup 停下。两个手工 QMD 已引用当前拆分源码。迁移只记录此差异。
 
 ## 已确认的最新进度
 
@@ -30,13 +32,13 @@
 2. **Phase 1 的真实输出。** 同为 data seed 200 和 fit seed 700 的 `p20/p60` A pilot 各完成 600 sweeps，后验各保留 70 draws，交换接受 `24/210` 和 `10/210`，往返为 0。其 RDS 与已完成的 checkpoint 都可读。交付 QA 中“交付环境未运行 R”的记录适用于原交付；当前目录已有后续运行产物。当前 backend、runner 与交付清单不同，确切的 pilot 源码快照仍待追溯。未定位 Phase 1 Cstar 或正式四链输出。
 3. **高维机制和实现边界。** 三 seed 的受控 oracle/nuisance 数据支持维数增加后的参数估计过拟合，无法给完整 RS-IMIFA 的高维失败作单一归因。提交版 Group-ReLU、MGP、PYP/slice、谱 q、重标记逻辑与现有方法开头的描述在静态检查中对上。均值门、CUSP、完整原 V6 bridge、可信跨模态混合与 p150/p240 稳健恢复仍是开放问题。
 
-## 需要用户确认与续接位置
+## 当前论文续接位置与历史证据缺口
 
-1. **研究主线。** 11 月 15 日的研究记忆记录选择 V6、先 C 后有限 B。`4dac05f` 收录的扩展备忘录提出停止复杂采样器开发，回到原始 Group-ReLU + MGP + PYP 与 Olive 实证。请确认备忘录是否代表后续用户决策，以及是结束采样器探索还是收束当期报告。确认前保留两种讨论停点，以 cluster-local 约束和既有证据为共同基础。
-2. **原始证据位置。** 请确认完整 Astra audit HTML、原始 V6 source/kernel checkpoint ZIP、7 月工作目录或结果清单是否还有可读本地位置。这决定哪些分区诊断可从旧产物补齐。Phase 1 若继续，先厘清历史 V6 与本地 A/Cstar 的关系、pilot 的确切代码和未完成的独立链，避免根据相同名称续错版本。
-3. **Olive 实证口径。** `4dac05f` 已收录 `test/olive_four_models.{qmd,html}`，以 `G_init=7` HTML 为当前可查的四模型数值来源。更完整的原始 chains、包版本和渲染源码指纹仍有待追溯。若研究阶段转向实证收束，可从其分区、PIP 和三层标签解释继续。
+1. **研究主线已经确认。** 用已有模拟与可比的 MIFA 对照支持簇特异性 loading 行选择，分别评价特征恢复和分区恢复。11 月记忆中的 V6 优先安排属于历史记录。 [论文证据候选](ONGOING.md)
+2. **Olive 应用证据。** `4dac05f` 收录的 `test/olive_four_models.{qmd,html}` 提供有限混合 RS-MIFA 与原始 MIFA 对照，以及单列的 PYP 对照。现有表图可展示拟合特征模式和地理分区关系。其完整原始 chains、包版本和源码指纹仍未定位。
+3. **采样器历史材料。** 完整 Astra audit HTML、原始 V6 source/kernel checkpoint ZIP 及部分早期原始结果尚未定位。现有报告与 Phase 1 输出可供局限说明与后续独立研究查阅。当前论文的推进无需补齐这些历史档案。
 
-更完整的开放问题与假设保存在 [在研问题](ONGOING.md)，已确认约束和待澄清决策见 [研究决策](DECISIONS.md)。迁移核验已完成。后续常规工作记录由 Codex 直接更新到 `codex/`。
+迁移核验已完成。后续常规工作记录由 Codex 直接更新到 `codex/`。
 
 ## 知识库变更
 

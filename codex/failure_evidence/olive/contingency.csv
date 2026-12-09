@@ -1,0 +1,205 @@
+"model","level","geography","component","n"
+"RS_MIFA","Area3","Southern Italy","1",0
+"RS_MIFA","Area3","Sardinia","1",0
+"RS_MIFA","Area3","Northern Italy","1",91
+"RS_MIFA","Area3","Southern Italy","2",28
+"RS_MIFA","Area3","Sardinia","2",0
+"RS_MIFA","Area3","Northern Italy","2",0
+"RS_MIFA","Area3","Southern Italy","3",0
+"RS_MIFA","Area3","Sardinia","3",0
+"RS_MIFA","Area3","Northern Italy","3",4
+"RS_MIFA","Area3","Southern Italy","4",85
+"RS_MIFA","Area3","Sardinia","4",0
+"RS_MIFA","Area3","Northern Italy","4",0
+"RS_MIFA","Area3","Southern Italy","5",30
+"RS_MIFA","Area3","Sardinia","5",0
+"RS_MIFA","Area3","Northern Italy","5",0
+"RS_MIFA","Area3","Southern Italy","6",180
+"RS_MIFA","Area3","Sardinia","6",0
+"RS_MIFA","Area3","Northern Italy","6",0
+"RS_MIFA","Area3","Southern Italy","7",0
+"RS_MIFA","Area3","Sardinia","7",98
+"RS_MIFA","Area3","Northern Italy","7",0
+"RS_MIFA","Area3","Southern Italy","8",0
+"RS_MIFA","Area3","Sardinia","8",0
+"RS_MIFA","Area3","Northern Italy","8",56
+"RS_MIFA","Region9","North Apulia","1",0
+"RS_MIFA","Region9","Calabria","1",0
+"RS_MIFA","Region9","South Apulia","1",0
+"RS_MIFA","Region9","Sicily","1",0
+"RS_MIFA","Region9","Inland Sardinia","1",0
+"RS_MIFA","Region9","Coastal Sardinia","1",0
+"RS_MIFA","Region9","Umbria","1",40
+"RS_MIFA","Region9","East Liguria","1",0
+"RS_MIFA","Region9","West Liguria","1",51
+"RS_MIFA","Region9","North Apulia","2",22
+"RS_MIFA","Region9","Calabria","2",0
+"RS_MIFA","Region9","South Apulia","2",0
+"RS_MIFA","Region9","Sicily","2",6
+"RS_MIFA","Region9","Inland Sardinia","2",0
+"RS_MIFA","Region9","Coastal Sardinia","2",0
+"RS_MIFA","Region9","Umbria","2",0
+"RS_MIFA","Region9","East Liguria","2",0
+"RS_MIFA","Region9","West Liguria","2",0
+"RS_MIFA","Region9","North Apulia","3",0
+"RS_MIFA","Region9","Calabria","3",0
+"RS_MIFA","Region9","South Apulia","3",0
+"RS_MIFA","Region9","Sicily","3",0
+"RS_MIFA","Region9","Inland Sardinia","3",0
+"RS_MIFA","Region9","Coastal Sardinia","3",0
+"RS_MIFA","Region9","Umbria","3",0
+"RS_MIFA","Region9","East Liguria","3",4
+"RS_MIFA","Region9","West Liguria","3",0
+"RS_MIFA","Region9","North Apulia","4",2
+"RS_MIFA","Region9","Calabria","4",52
+"RS_MIFA","Region9","South Apulia","4",6
+"RS_MIFA","Region9","Sicily","4",25
+"RS_MIFA","Region9","Inland Sardinia","4",0
+"RS_MIFA","Region9","Coastal Sardinia","4",0
+"RS_MIFA","Region9","Umbria","4",0
+"RS_MIFA","Region9","East Liguria","4",0
+"RS_MIFA","Region9","West Liguria","4",0
+"RS_MIFA","Region9","North Apulia","5",0
+"RS_MIFA","Region9","Calabria","5",0
+"RS_MIFA","Region9","South Apulia","5",30
+"RS_MIFA","Region9","Sicily","5",0
+"RS_MIFA","Region9","Inland Sardinia","5",0
+"RS_MIFA","Region9","Coastal Sardinia","5",0
+"RS_MIFA","Region9","Umbria","5",0
+"RS_MIFA","Region9","East Liguria","5",0
+"RS_MIFA","Region9","West Liguria","5",0
+"RS_MIFA","Region9","North Apulia","6",1
+"RS_MIFA","Region9","Calabria","6",4
+"RS_MIFA","Region9","South Apulia","6",170
+"RS_MIFA","Region9","Sicily","6",5
+"RS_MIFA","Region9","Inland Sardinia","6",0
+"RS_MIFA","Region9","Coastal Sardinia","6",0
+"RS_MIFA","Region9","Umbria","6",0
+"RS_MIFA","Region9","East Liguria","6",0
+"RS_MIFA","Region9","West Liguria","6",0
+"RS_MIFA","Region9","North Apulia","7",0
+"RS_MIFA","Region9","Calabria","7",0
+"RS_MIFA","Region9","South Apulia","7",0
+"RS_MIFA","Region9","Sicily","7",0
+"RS_MIFA","Region9","Inland Sardinia","7",65
+"RS_MIFA","Region9","Coastal Sardinia","7",33
+"RS_MIFA","Region9","Umbria","7",0
+"RS_MIFA","Region9","East Liguria","7",0
+"RS_MIFA","Region9","West Liguria","7",0
+"RS_MIFA","Region9","North Apulia","8",0
+"RS_MIFA","Region9","Calabria","8",0
+"RS_MIFA","Region9","South Apulia","8",0
+"RS_MIFA","Region9","Sicily","8",0
+"RS_MIFA","Region9","Inland Sardinia","8",0
+"RS_MIFA","Region9","Coastal Sardinia","8",0
+"RS_MIFA","Region9","Umbria","8",10
+"RS_MIFA","Region9","East Liguria","8",46
+"RS_MIFA","Region9","West Liguria","8",0
+"native_MIFA","Area3","Southern Italy","1",27
+"native_MIFA","Area3","Sardinia","1",0
+"native_MIFA","Area3","Northern Italy","1",0
+"native_MIFA","Area3","Southern Italy","2",94
+"native_MIFA","Area3","Sardinia","2",0
+"native_MIFA","Area3","Northern Italy","2",0
+"native_MIFA","Area3","Southern Italy","3",70
+"native_MIFA","Area3","Sardinia","3",0
+"native_MIFA","Area3","Northern Italy","3",3
+"native_MIFA","Area3","Southern Italy","4",132
+"native_MIFA","Area3","Sardinia","4",0
+"native_MIFA","Area3","Northern Italy","4",0
+"native_MIFA","Area3","Southern Italy","5",0
+"native_MIFA","Area3","Sardinia","5",97
+"native_MIFA","Area3","Northern Italy","5",0
+"native_MIFA","Area3","Southern Italy","6",0
+"native_MIFA","Area3","Sardinia","6",1
+"native_MIFA","Area3","Northern Italy","6",0
+"native_MIFA","Area3","Southern Italy","7",0
+"native_MIFA","Area3","Sardinia","7",0
+"native_MIFA","Area3","Northern Italy","7",48
+"native_MIFA","Area3","Southern Italy","8",0
+"native_MIFA","Area3","Sardinia","8",0
+"native_MIFA","Area3","Northern Italy","8",42
+"native_MIFA","Area3","Southern Italy","9",0
+"native_MIFA","Area3","Sardinia","9",0
+"native_MIFA","Area3","Northern Italy","9",58
+"native_MIFA","Region9","North Apulia","1",21
+"native_MIFA","Region9","Calabria","1",0
+"native_MIFA","Region9","South Apulia","1",0
+"native_MIFA","Region9","Sicily","1",6
+"native_MIFA","Region9","Inland Sardinia","1",0
+"native_MIFA","Region9","Coastal Sardinia","1",0
+"native_MIFA","Region9","Umbria","1",0
+"native_MIFA","Region9","East Liguria","1",0
+"native_MIFA","Region9","West Liguria","1",0
+"native_MIFA","Region9","North Apulia","2",3
+"native_MIFA","Region9","Calabria","2",55
+"native_MIFA","Region9","South Apulia","2",7
+"native_MIFA","Region9","Sicily","2",29
+"native_MIFA","Region9","Inland Sardinia","2",0
+"native_MIFA","Region9","Coastal Sardinia","2",0
+"native_MIFA","Region9","Umbria","2",0
+"native_MIFA","Region9","East Liguria","2",0
+"native_MIFA","Region9","West Liguria","2",0
+"native_MIFA","Region9","North Apulia","3",0
+"native_MIFA","Region9","Calabria","3",0
+"native_MIFA","Region9","South Apulia","3",70
+"native_MIFA","Region9","Sicily","3",0
+"native_MIFA","Region9","Inland Sardinia","3",0
+"native_MIFA","Region9","Coastal Sardinia","3",0
+"native_MIFA","Region9","Umbria","3",1
+"native_MIFA","Region9","East Liguria","3",2
+"native_MIFA","Region9","West Liguria","3",0
+"native_MIFA","Region9","North Apulia","4",1
+"native_MIFA","Region9","Calabria","4",1
+"native_MIFA","Region9","South Apulia","4",129
+"native_MIFA","Region9","Sicily","4",1
+"native_MIFA","Region9","Inland Sardinia","4",0
+"native_MIFA","Region9","Coastal Sardinia","4",0
+"native_MIFA","Region9","Umbria","4",0
+"native_MIFA","Region9","East Liguria","4",0
+"native_MIFA","Region9","West Liguria","4",0
+"native_MIFA","Region9","North Apulia","5",0
+"native_MIFA","Region9","Calabria","5",0
+"native_MIFA","Region9","South Apulia","5",0
+"native_MIFA","Region9","Sicily","5",0
+"native_MIFA","Region9","Inland Sardinia","5",64
+"native_MIFA","Region9","Coastal Sardinia","5",33
+"native_MIFA","Region9","Umbria","5",0
+"native_MIFA","Region9","East Liguria","5",0
+"native_MIFA","Region9","West Liguria","5",0
+"native_MIFA","Region9","North Apulia","6",0
+"native_MIFA","Region9","Calabria","6",0
+"native_MIFA","Region9","South Apulia","6",0
+"native_MIFA","Region9","Sicily","6",0
+"native_MIFA","Region9","Inland Sardinia","6",1
+"native_MIFA","Region9","Coastal Sardinia","6",0
+"native_MIFA","Region9","Umbria","6",0
+"native_MIFA","Region9","East Liguria","6",0
+"native_MIFA","Region9","West Liguria","6",0
+"native_MIFA","Region9","North Apulia","7",0
+"native_MIFA","Region9","Calabria","7",0
+"native_MIFA","Region9","South Apulia","7",0
+"native_MIFA","Region9","Sicily","7",0
+"native_MIFA","Region9","Inland Sardinia","7",0
+"native_MIFA","Region9","Coastal Sardinia","7",0
+"native_MIFA","Region9","Umbria","7",0
+"native_MIFA","Region9","East Liguria","7",0
+"native_MIFA","Region9","West Liguria","7",48
+"native_MIFA","Region9","North Apulia","8",0
+"native_MIFA","Region9","Calabria","8",0
+"native_MIFA","Region9","South Apulia","8",0
+"native_MIFA","Region9","Sicily","8",0
+"native_MIFA","Region9","Inland Sardinia","8",0
+"native_MIFA","Region9","Coastal Sardinia","8",0
+"native_MIFA","Region9","Umbria","8",39
+"native_MIFA","Region9","East Liguria","8",0
+"native_MIFA","Region9","West Liguria","8",3
+"native_MIFA","Region9","North Apulia","9",0
+"native_MIFA","Region9","Calabria","9",0
+"native_MIFA","Region9","South Apulia","9",0
+"native_MIFA","Region9","Sicily","9",0
+"native_MIFA","Region9","Inland Sardinia","9",0
+"native_MIFA","Region9","Coastal Sardinia","9",0
+"native_MIFA","Region9","Umbria","9",10
+"native_MIFA","Region9","East Liguria","9",48
+"native_MIFA","Region9","West Liguria","9",0

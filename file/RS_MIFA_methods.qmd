@@ -1,0 +1,83 @@
+---
+title: "Row-sparse MIFA: feature selection within inferred clusters"
+format: html
+---
+
+## Finite mixture and row support
+
+Row-sparse MIFA extends the mixture of factor analysers with a feature-selection state for each variable in each cluster. Let $G$ denote the number of candidate components, $K$ the working factor dimension, and $\pi_g$ the mixture weights. The finite fit uses equal weights or a symmetric Dirichlet prior. Given $z_i=g$,
+
+$$
+x_i\mid z_i=g,\eta_i\sim\mathcal N_p(\mu_g+\Lambda_g\eta_i,\Psi_g),
+\qquad \eta_i\sim\mathcal N_K(0,I_K),\qquad
+\Psi_g=\operatorname{Diag}(\psi_{1g},\ldots,\psi_{pg}).
+$$
+
+One Gaussian activation $\alpha_{jg}\sim\mathcal N(0,1)$ gates all $K$ loadings of row $j$ in component $g$. With global threshold $t=m_\alpha+s_\alpha\xi$, $\xi\sim\mathcal N(0,1)$, define
+
+$$
+a_{jg}=(\alpha_{jg}-t)_+,\qquad
+\Lambda_g=D_g B_g,\qquad D_g=\operatorname{Diag}(a_{1g},\ldots,a_{pg}).
+$$
+
+When $\alpha_{jg}\le t$, the entire effective loading row is zero. Thus $\gamma_{jg}=\mathbf1\{\alpha_{jg}>t\}$ defines $S_g=\{j:\gamma_{jg}=1\}$ separately for each inferred cluster. The component mean and uniqueness remain in the likelihood for a variable whose row is closed. The selected support describes participation in the within-cluster common factor covariance.
+
+Marginalizing the factor scores gives $\Sigma_g=\Lambda_g\Lambda_g^\top+\Psi_g$ and $P(z_i=g\mid-)\propto\pi_g\,\mathcal N_p(x_i;\mu_g,\Sigma_g)$. The gate therefore affects the likelihood used to update allocations. A finite model with $G$ candidate components can have fewer than $G$ occupied components.
+
+## Slab shrinkage, inference and reporting
+
+With gamma distributions parameterized by shape and rate, the hierarchical multiplicative gamma process (MGP) slab uses
+
+$$
+b_{jkg}\mid\phi_{jkg},\tau_{kg},\sigma_g,\omega
+\sim \mathcal N\!\left(0,(\omega\phi_{jkg}\tau_{kg}\sigma_g)^{-1}\right),
+\qquad \tau_{kg}=\prod_{h=1}^k\delta_{hg}.
+$$
+
+Here $\phi_{jkg}$, $\sigma_g$ and $\omega$ are local, cluster and global gamma precisions. The first increment has an ordinary gamma prior, while later increments have gamma priors truncated above a lower bound of one. This makes $\tau_{kg}$ increase with $k$. The uniqueness hierarchy is $\psi_{jg}\mid r_j\sim\operatorname{IG}(a_\psi,r_j)$, $r_j\sim\operatorname{Ga}(c_\psi,d_\psi)$. The mean prior is $\mu_{jg}\sim\mathcal N(0,s_\mu^2)$.
+
+For an occupied cluster, write $E_g$ for its factor scores, $y_{jg}$ for its data column centered by $\mu_{jg}$ and $P_{jg}=\omega\sigma_g\operatorname{Diag}(\phi_{j1g}\tau_{1g},\ldots,\phi_{jKg}\tau_{Kg})$. At a candidate activation $a$, integrating out the slab row gives
+
+$$
+y_{jg}\mid a,E_g,-\sim\mathcal N\!\left(0,\psi_{jg}I+a^2E_gP_{jg}^{-1}E_g^\top\right).
+$$
+
+The maintained sampler uses this likelihood for the elliptical slice update of the activation. Conditional on the updated gate, $Q_{jg}=P_{jg}+(a_{jg}^2/\psi_{jg})E_g^\top E_g$ and
+
+$$
+b_{jg}\mid-\sim\mathcal N_K\!\left(
+Q_{jg}^{-1}\frac{a_{jg}}{\psi_{jg}}E_g^\top y_{jg},\,Q_{jg}^{-1}\right).
+$$
+
+The effective factor dimension is summarized draw by draw from the squared singular values of $\Psi_g^{-1/2}\Lambda_g$. Keep values exceeding $\texttt{rank_abs}$ and take the smallest leading subset accounting for at least $\texttt{rank_prop}$ of their sum. If none pass, $q_g^{\mathrm{eff}}=0$. The working $K$ stays fixed. The row indicators quantify variable selection, while the spectrum describes the dimension of shared covariance.
+
+In the maintained finite model, posterior summaries use a Dahl reference partition computed at the modal occupied count and align labels by observation overlap. For each reported cluster, the row PIP averages $\gamma_{jg}$ over the aligned, occupied, modal-count draws. The default rule selects rows with PIP at least 0.5. Simulation truth supplies an evaluation match for interpretable cluster-specific F1, TPR and FPR. ARI separately measures the partition. Unmatched components require explicit reporting when the fitted and true cluster counts differ. [Model entry point](../R/rs_imifa.R) · [MCMC updates](../R/rs_imifa_mcmc.R)
+
+## Fixed-$G$ simulation with shared true support
+
+The historical Stage 4 fit used three equally weighted clusters with 50 observations each, $p=60$, $q=(2,3,4)$, row strengths $(2,4,6)$ and unit uniquenesses. All three clusters had the same five active variables, rows 1–5. The run used $K=8$, 6,000 iterations, 2,000 burn-in, thinning by two, a PIP cutoff of 0.5, spectral cutoffs 1.5 and 0.99, data seed 200 and fit seed 700. The recorded call initialized allocations at the true labels and then updated them. The results describe selection under this informed initialization.
+
+| True cluster | Selected true rows / 5 | False positives / 55 | F1 | Mean active PIP | Mean noise PIP | Modal effective q |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 5 | 0 | 1.000 | 1.000 | 0.0875 | 2 |
+| 2 | 5 | 0 | 1.000 | 1.000 | 0.0485 | 3 |
+| 3 | 5 | 0 | 1.000 | 1.000 | 0.0198 | 4 |
+
+The reported matched classification accuracy was 123/150 (0.8200) and ARI was 0.5295. Each true loading support was recovered at the stated cutoff despite imperfect partition recovery. This design tests recovery of a support shared across clusters.
+
+## Heterogeneous support in a historical PYP comparison
+
+The second-round RS-IMIFA simulation used the PYP mixture branch with three disjoint true supports, rows 1–6, 7–12 and 13–18. Each cluster contained 50 observations at $p=30$, with two factors, active row strength 6 and unit uniquenesses. The reported comparisons used data seed 200, fit seed 700 and 1,200 iterations with 400 burn-in and thinning by four.
+
+| Initial components | Modal occupied count | ARI | Reported F1 by component |
+|---:|---:|---:|---|
+| 2 | 3 | 0.941 | 1 / 1 / 1 |
+| 1 | 4 | 0.541 | 0 / 0.667 / 1 / NA |
+
+Starting from two components, the fit recovered three distinct supports. Starting from one, one reported support had F1 zero and an extra component had no matched F1. Both rows are single-seed historical results from the PYP implementation. Evidence for recovery of genuinely distinct supports by the finite RS-MIFA branch remains open.
+
+Two further archived PYP case specifications use $p=60$, 50 observations per cluster, $q=(2,3,4)$, strengths $(2,4,6)$, unit uniquenesses and five initial components. The partially overlapping design uses supports $\{1,\ldots,5\}$, $\{1,2,6,7,8\}$ and $\{1,2,9,10,11\}$ with seed 201. The unequal-size design uses rows 1–5, 1–10 and 1–15 with equal-energy scaling and seed 202. The archived records establish the configurations. Corresponding completed fit outputs have yet to be verified. [Data generator](../R/simfun.R)
+
+## Provenance
+
+The numerical tables above transcribe earlier reports. The fixed-$G$ design and fit call are in Stage 4 of <code>7021604:file/RS_IMIFA_methods_integrated.qmd</code> (Git blob <code>2e67e96e7905285c3be23421f5e0df41d4938e37</code>, original lines 2491–2574). The PYP designs and comparison table are in <code>7021604:file/RS_IMIFA_tests_integrated.qmd</code> (blob <code>2f2ba89c7b0758888091e973251d4e641121f1f3</code>, lines 171–205, 345–349 and 2654–2667). The original documents can be read with <code>git show</code> and these revision-qualified paths. The maintained Olive analysis provides a separate application with observed geographic labels and unknown feature support. [Olive four-model report](../test/olive_four_models.html)
