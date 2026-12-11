@@ -1,0 +1,793 @@
+"scope","region","n","acid1","acid2","cov_raw","cov_std"
+"major569","North Apulia",25,"palmitic","palmitic",7987.16666666667,0.281007208694883
+"major569","North Apulia",25,"palmitic","palmitoleic",277.875,0.0313977949489648
+"major569","North Apulia",25,"palmitoleic","palmitoleic",231.166666666667,0.0838880004775898
+"major569","North Apulia",25,"palmitic","stearic",-856.291666666667,-0.138224997363506
+"major569","North Apulia",25,"palmitoleic","stearic",-193.066666666667,-0.100091484441536
+"major569","North Apulia",25,"stearic","stearic",600.806666666667,0.444979265116886
+"major569","North Apulia",25,"palmitic","oleic",-11821.9166666667,-0.172793446915529
+"major569","North Apulia",25,"palmitoleic","oleic",-907.166666666667,-0.0425844867599213
+"major569","North Apulia",25,"stearic","oleic",916.9,0.0614895770498826
+"major569","North Apulia",25,"oleic","oleic",24568.5,0.149187582563025
+"major569","North Apulia",25,"palmitic","linoleic",4464.41666666667,0.109063590089025
+"major569","North Apulia",25,"palmitoleic","linoleic",624.308333333333,0.0489822983907548
+"major569","North Apulia",25,"stearic","linoleic",-894.86,-0.100302168618434
+"major569","North Apulia",25,"oleic","linoleic",-11007.225,-0.111713992448405
+"major569","North Apulia",25,"linoleic","linoleic",6740.97333333333,0.114347857620707
+"major569","North Apulia",25,"palmitic","linolenic",-113.291666666667,-0.0518160103032664
+"major569","North Apulia",25,"palmitoleic","linolenic",-6.39166666666667,-0.00938869176959824
+"major569","North Apulia",25,"stearic","linolenic",105.468333333333,0.221323865269708
+"major569","North Apulia",25,"oleic","linolenic",-358.525,-0.0681239951394047
+"major569","North Apulia",25,"linoleic","linolenic",144.468333333333,0.0458805929051846
+"major569","North Apulia",25,"linolenic","linolenic",92.09,0.547544937436039
+"major569","North Apulia",25,"palmitic","arachidic",-74.25,-0.0199912244049821
+"major569","North Apulia",25,"palmitoleic","arachidic",-29.8083333333333,-0.0257754104245232
+"major569","North Apulia",25,"stearic","arachidic",73.7016666666667,0.0910459022023345
+"major569","North Apulia",25,"oleic","arachidic",-306.858333333333,-0.0343238123031479
+"major569","North Apulia",25,"linoleic","arachidic",103.326666666667,0.0193172682153959
+"major569","North Apulia",25,"linolenic","arachidic",72.44,0.253549447327782
+"major569","North Apulia",25,"arachidic","arachidic",102.456666666667,0.211106390723287
+"major569","North Apulia",25,"palmitic","eicosenoic",-70.9166666666667,-0.0298680171364607
+"major569","North Apulia",25,"palmitoleic","eicosenoic",-17.6,-0.0238065084362182
+"major569","North Apulia",25,"stearic","eicosenoic",88.8016666666667,0.171600817820239
+"major569","North Apulia",25,"oleic","eicosenoic",-169.483333333333,-0.0296551233644262
+"major569","North Apulia",25,"linoleic","eicosenoic",-39.2816666666667,-0.0114878389446683
+"major569","North Apulia",25,"linolenic","eicosenoic",40.215,0.22018485381152
+"major569","North Apulia",25,"arachidic","eicosenoic",38.19,0.123090903150385
+"major569","North Apulia",25,"eicosenoic","eicosenoic",50.9233333333333,0.256748707106651
+"major569","Calabria",56,"palmitic","palmitic",4179.01785714286,0.147027624704854
+"major569","Calabria",56,"palmitic","palmitoleic",218.315584415584,0.0246680268237298
+"major569","Calabria",56,"palmitoleic","palmitoleic",435.215584415584,0.157935249401481
+"major569","Calabria",56,"palmitic","stearic",23.6594155844156,0.00381916907998006
+"major569","Calabria",56,"palmitoleic","stearic",-227.406493506494,-0.117894268853812
+"major569","Calabria",56,"stearic","stearic",1201.2724025974,0.889706024533109
+"major569","Calabria",56,"palmitic","oleic",-6029.24220779221,-0.0881256037196177
+"major569","Calabria",56,"palmitoleic","oleic",-121.41038961039,-0.00569928252310915
+"major569","Calabria",56,"stearic","oleic",-869.475974025974,-0.058309204818292
+"major569","Calabria",56,"oleic","oleic",16937.5675324675,0.102850184368879
+"major569","Calabria",56,"palmitic","linoleic",1520.23636363636,0.0371386561742818
+"major569","Calabria",56,"palmitoleic","linoleic",-296.963636363636,-0.023299322900117
+"major569","Calabria",56,"stearic","linoleic",-24.6,-0.00275734008449756
+"major569","Calabria",56,"oleic","linoleic",-9071.10909090909,-0.0920640590594338
+"major569","Calabria",56,"linoleic","linoleic",7428.72727272727,0.126014301864154
+"major569","Calabria",56,"palmitic","linolenic",-46.6441558441558,-0.021333555511361
+"major569","Calabria",56,"palmitoleic","linolenic",-30.1168831168831,-0.0442385605181903
+"major569","Calabria",56,"stearic","linolenic",20.3350649350649,0.0426728576217735
+"major569","Calabria",56,"oleic","linolenic",-127.412987012987,-0.0242099761745199
+"major569","Calabria",56,"linoleic","linolenic",121.309090909091,0.0385256262551057
+"major569","Calabria",56,"linolenic","linolenic",42.1766233766234,0.250772033966952
+"major569","Calabria",56,"palmitic","arachidic",77.5795454545455,0.0208876781470482
+"major569","Calabria",56,"palmitoleic","arachidic",3.75454545454545,0.00324657366670742
+"major569","Calabria",56,"stearic","arachidic",-56.875,-0.0702594109733987
+"major569","Calabria",56,"oleic","arachidic",-284.531818181818,-0.0318264673325242
+"major569","Calabria",56,"linoleic","arachidic",154.054545454545,0.028801015946316
+"major569","Calabria",56,"linolenic","arachidic",14.3454545454545,0.0502109617844535
+"major569","Calabria",56,"arachidic","arachidic",45.7295454545455,0.0942232419265925
+"major569","Calabria",56,"palmitic","eicosenoic",-23.7123376623377,-0.00998694017829721
+"major569","Calabria",56,"palmitoleic","eicosenoic",-8.0987012987013,-0.0109546477721559
+"major569","Calabria",56,"stearic","eicosenoic",-24.424025974026,-0.04719711902861
+"major569","Calabria",56,"oleic","eicosenoic",-172.658441558442,-0.0302106837505664
+"major569","Calabria",56,"linoleic","eicosenoic",146.309090909091,0.0427877790106787
+"major569","Calabria",56,"linolenic","eicosenoic",15.5038961038961,0.084886810820474
+"major569","Calabria",56,"arachidic","eicosenoic",15.7045454545455,0.0506176141284699
+"major569","Calabria",56,"eicosenoic","eicosenoic",42.3311688311688,0.213428150835556
+"major569","South Apulia",204,"palmitic","palmitic",10519.1460446247,0.370088166582286
+"major569","South Apulia",204,"palmitic","palmitoleic",2137.91306867575,0.241568173275729
+"major569","South Apulia",204,"palmitoleic","palmitoleic",836.546701439196,0.303574174866002
+"major569","South Apulia",204,"palmitic","stearic",379.909881193857,0.0613261162879361
+"major569","South Apulia",204,"palmitoleic","stearic",60.0934028783927,0.0311542018261822
+"major569","South Apulia",204,"stearic","stearic",724.625229402106,0.536683795227257
+"major569","South Apulia",204,"palmitic","oleic",-15501.8361344538,-0.226580492378588
+"major569","South Apulia",204,"palmitoleic","oleic",-3763.97749444605,-0.176689748054617
+"major569","South Apulia",204,"stearic","oleic",-1373.67666376896,-0.0921221475171196
+"major569","South Apulia",204,"oleic","oleic",35807.944629576,0.217436990285817
+"major569","South Apulia",204,"palmitic","linoleic",2260.74413213561,0.0552289111283836
+"major569","South Apulia",204,"palmitoleic","linoleic",763.479184777359,0.0599014353119769
+"major569","South Apulia",204,"stearic","linoleic",-15.5785762580894,-0.0017461558038956
+"major569","South Apulia",204,"oleic","linoleic",-14627.443156573,-0.148456134432872
+"major569","South Apulia",204,"linoleic","linoleic",12245.2224475997,0.207717028941224
+"major569","South Apulia",204,"palmitic","linolenic",-14.1909591422776,-0.00649049402100321
+"major569","South Apulia",204,"palmitoleic","linolenic",-13.1982034192988,-0.0193867844301831
+"major569","South Apulia",204,"stearic","linolenic",21.1553172993335,0.0443941460693948
+"major569","South Apulia",204,"oleic","linolenic",-94.3235294117647,-0.0179225874323368
+"major569","South Apulia",204,"linoleic","linolenic",37.7206606780643,0.0119794160890036
+"major569","South Apulia",204,"linolenic","linolenic",40.7594900028977,0.24234610059248
+"major569","South Apulia",204,"palmitic","arachidic",174.830339032165,0.0470716840456714
+"major569","South Apulia",204,"palmitoleic","arachidic",1.52351975272868,0.00131739492031702
+"major569","South Apulia",204,"stearic","arachidic",48.7145271901864,0.060178531626024
+"major569","South Apulia",204,"oleic","arachidic",-339.018279725683,-0.0379210812828084
+"major569","South Apulia",204,"linoleic","arachidic",-81.7479957500241,-0.0152830630360758
+"major569","South Apulia",204,"linolenic","arachidic",27.1319907273254,0.0949655059886231
+"major569","South Apulia",204,"arachidic","arachidic",100.258161885444,0.206576491162316
+"major569","South Apulia",204,"palmitic","eicosenoic",115.591857432628,0.0486838953508775
+"major569","South Apulia",204,"palmitoleic","eicosenoic",15.5173379696706,0.0209894112092394
+"major569","South Apulia",204,"stearic","eicosenoic",38.7563508161885,0.0748929805647721
+"major569","South Apulia",204,"oleic","eicosenoic",-148.090239544093,-0.0259118949124645
+"major569","South Apulia",204,"linoleic","eicosenoic",-141.759972954699,-0.0414573992474214
+"major569","South Apulia",204,"linolenic","eicosenoic",13.0184004636337,0.0712782445093875
+"major569","South Apulia",204,"arachidic","eicosenoic",34.6205689172221,0.111586203079366
+"major569","South Apulia",204,"eicosenoic","eicosenoic",44.5282285327924,0.224505435076467
+"major569","Sicily",36,"palmitic","palmitic",32629.0944444444,1.14796787581016
+"major569","Sicily",36,"palmitic","palmitoleic",7527.23095238095,0.85052075205167
+"major569","Sicily",36,"palmitoleic","palmitoleic",2327.50714285714,0.844628350302496
+"major569","Sicily",36,"palmitic","stearic",-3031.87301587302,-0.489413427619715
+"major569","Sicily",36,"palmitoleic","stearic",-1080.75238095238,-0.560294078677044
+"major569","Sicily",36,"stearic","stearic",2143.07301587302,1.58723780644079
+"major569","Sicily",36,"palmitic","oleic",-55155.9952380952,-0.806180148614958
+"major569","Sicily",36,"palmitoleic","oleic",-13757.4142857143,-0.645804622267961
+"major569","Sicily",36,"stearic","oleic",5875.60952380952,0.394032876572483
+"major569","Sicily",36,"oleic","oleic",113666.485714286,0.690218296686769
+"major569","Sicily",36,"palmitic","linoleic",15383.3603174603,0.375808225155643
+"major569","Sicily",36,"palmitoleic","linoleic",4162.66190476191,0.326596229190504
+"major569","Sicily",36,"stearic","linoleic",-3805.71746031746,-0.426571435105917
+"major569","Sicily",36,"oleic","linoleic",-43410.2476190476,-0.440577173147426
+"major569","Sicily",36,"linoleic","linoleic",24987.0063492063,0.423857283377487
+"major569","Sicily",36,"palmitic","linolenic",-422.375396825397,-0.193181092287615
+"major569","Sicily",36,"palmitoleic","linolenic",-142.759523809524,-0.209698852603219
+"major569","Sicily",36,"stearic","linolenic",173.996825396825,0.365129975267305
+"major569","Sicily",36,"oleic","linolenic",652.680952380952,0.124017109065148
+"major569","Sicily",36,"linoleic","linolenic",-277.836507936508,-0.0882359713074354
+"major569","Sicily",36,"linolenic","linolenic",23.0563492063492,0.137087493579042
+"major569","Sicily",36,"palmitic","arachidic",1346.65079365079,0.362575060081081
+"major569","Sicily",36,"palmitoleic","arachidic",340.076190476191,0.294065531511282
+"major569","Sicily",36,"stearic","arachidic",-242.193650793651,-0.299189155978179
+"major569","Sicily",36,"oleic","arachidic",-2645.53333333333,-0.2959176261849
+"major569","Sicily",36,"linoleic","arachidic",960.787301587302,0.179622420827554
+"major569","Sicily",36,"linolenic","arachidic",-15.1269841269841,-0.0529464172436907
+"major569","Sicily",36,"arachidic","arachidic",125.911111111111,0.259432998197209
+"major569","Sicily",36,"palmitic","eicosenoic",-618.936507936508,-0.260677878619442
+"major569","Sicily",36,"palmitoleic","eicosenoic",-117.247619047619,-0.158594115453616
+"major569","Sicily",36,"stearic","eicosenoic",12.3650793650794,0.0238943458057444
+"major569","Sicily",36,"oleic","eicosenoic",690.847619047619,0.120880153617134
+"major569","Sicily",36,"linoleic","eicosenoic",-57.9015873015873,-0.0169331946937406
+"major569","Sicily",36,"linolenic","eicosenoic",11.184126984127,0.0612352446850548
+"major569","Sicily",36,"arachidic","eicosenoic",5.46031746031746,0.0175992513139118
+"major569","Sicily",36,"eicosenoic","eicosenoic",65.4539682539683,0.330010245287808
+"major569","Inland Sardinia",65,"palmitic","palmitic",1320.64086538462,0.0464632351818699
+"major569","Inland Sardinia",65,"palmitic","palmitoleic",-135.234855769231,-0.015280526392785
+"major569","Inland Sardinia",65,"palmitoleic","palmitoleic",214.625961538462,0.0778855490874187
+"major569","Inland Sardinia",65,"palmitic","stearic",-87.1538461538462,-0.0140686177663391
+"major569","Inland Sardinia",65,"palmitoleic","stearic",25.1514423076923,0.0130392534345092
+"major569","Inland Sardinia",65,"stearic","stearic",115.211538461538,0.0853298549465739
+"major569","Inland Sardinia",65,"palmitic","oleic",-575.551682692308,-0.00841247336913247
+"major569","Inland Sardinia",65,"palmitoleic","oleic",-41.4278846153846,-0.00194472004838735
+"major569","Inland Sardinia",65,"stearic","oleic",-120.469951923077,-0.00807901231428694
+"major569","Inland Sardinia",65,"oleic","oleic",2058.59615384615,0.0125004368873089
+"major569","Inland Sardinia",65,"palmitic","linoleic",-495.993990384615,-0.0121168988678463
+"major569","Inland Sardinia",65,"palmitoleic","linoleic",56.7223557692308,0.00445035122449913
+"major569","Inland Sardinia",65,"stearic","linoleic",32.0600961538462,0.0035935198470669
+"major569","Inland Sardinia",65,"oleic","linoleic",-587.729567307692,-0.00596495633040261
+"major569","Inland Sardinia",65,"linoleic","linoleic",1104.75961538462,0.0187401564964565
+"major569","Inland Sardinia",65,"palmitic","linolenic",32.8144230769231,0.0150082749621148
+"major569","Inland Sardinia",65,"palmitoleic","linolenic",12.5899038461538,0.0184932557945895
+"major569","Inland Sardinia",65,"stearic","linolenic",-20.0901442307692,-0.0421588948497632
+"major569","Inland Sardinia",65,"oleic","linolenic",43.4146634615385,0.00824930011193846
+"major569","Inland Sardinia",65,"linoleic","linolenic",-61.4675480769231,-0.0195210084115124
+"major569","Inland Sardinia",65,"linolenic","linolenic",29.2966346153846,0.174190726111057
+"major569","Inland Sardinia",65,"palmitic","arachidic",-14.4824519230769,-0.00389928547243899
+"major569","Inland Sardinia",65,"palmitoleic","arachidic",19.8711538461538,0.0171826831197135
+"major569","Inland Sardinia",65,"stearic","arachidic",-40.9026442307692,-0.0505282758841025
+"major569","Inland Sardinia",65,"oleic","arachidic",81.6334134615385,0.009131151599769
+"major569","Inland Sardinia",65,"linoleic","arachidic",-37.7800480769231,-0.00706310718651985
+"major569","Inland Sardinia",65,"linolenic","arachidic",31.9372596153846,0.111784573780296
+"major569","Inland Sardinia",65,"arachidic","arachidic",166.859134615385,0.343804174134088
+"major569","Inland Sardinia",65,"palmitic","eicosenoic",-2.88365384615385,-0.00121451030541778
+"major569","Inland Sardinia",65,"palmitoleic","eicosenoic",1.47043269230769,0.00198896978944967
+"major569","Inland Sardinia",65,"stearic","eicosenoic",-0.336538461538462,-0.000650328731382275
+"major569","Inland Sardinia",65,"oleic","eicosenoic",0.454326923076923,7.94952558852967e-05
+"major569","Inland Sardinia",65,"linoleic","eicosenoic",0.846153846153846,0.000247455872723333
+"major569","Inland Sardinia",65,"linolenic","eicosenoic",-0.412980769230769,-0.00226114908118976
+"major569","Inland Sardinia",65,"arachidic","eicosenoic",-0.350480769230769,-0.00112964112127407
+"major569","Inland Sardinia",65,"eicosenoic","eicosenoic",0.561538461538462,0.00283120260504008
+"major569","Coastal Sardinia",33,"palmitic","palmitic",1189.27840909091,0.0418415966571034
+"major569","Coastal Sardinia",33,"palmitic","palmitoleic",45.5823863636364,0.00515046844923056
+"major569","Coastal Sardinia",33,"palmitoleic","palmitoleic",123.371212121212,0.0447701411738071
+"major569","Coastal Sardinia",33,"palmitic","stearic",45.8465909090909,0.00740068501682816
+"major569","Coastal Sardinia",33,"palmitoleic","stearic",68.8238636363636,0.0356803315419482
+"major569","Coastal Sardinia",33,"stearic","stearic",228.903409090909,0.169534188635317
+"major569","Coastal Sardinia",33,"palmitic","oleic",-2000.83522727273,-0.0292449376339542
+"major569","Coastal Sardinia",33,"palmitoleic","oleic",-150.642992424242,-0.0070715280356771
+"major569","Coastal Sardinia",33,"stearic","oleic",-308.664772727273,-0.0206998214911093
+"major569","Coastal Sardinia",33,"oleic","oleic",5267.04734848485,0.0319831516439931
+"major569","Coastal Sardinia",33,"palmitic","linoleic",625.573863636364,0.0152824739553232
+"major569","Coastal Sardinia",33,"palmitoleic","linoleic",-84.6420454545455,-0.00664088833272828
+"major569","Coastal Sardinia",33,"stearic","linoleic",-9.19886363636364,-0.0010310729852184
+"major569","Coastal Sardinia",33,"oleic","linoleic",-2472.44034090909,-0.0250931712192174
+"major569","Coastal Sardinia",33,"linoleic","linoleic",1848.76704545455,0.0313608347687908
+"major569","Coastal Sardinia",33,"palmitic","linolenic",-0.892045454545455,-0.0004079932604373
+"major569","Coastal Sardinia",33,"palmitoleic","linolenic",-1.89109848484848,-0.00277782645844016
+"major569","Coastal Sardinia",33,"stearic","linolenic",-20.9204545454545,-0.0439012897697499
+"major569","Coastal Sardinia",33,"oleic","linolenic",38.0407196969697,0.00722818716612738
+"major569","Coastal Sardinia",33,"linoleic","linolenic",-27.1505681818182,-0.00862254126667522
+"major569","Coastal Sardinia",33,"linolenic","linolenic",12.0018939393939,0.0713603677506725
+"major569","Coastal Sardinia",33,"palmitic","arachidic",110.068181818182,0.0296349861626349
+"major569","Coastal Sardinia",33,"palmitoleic","arachidic",13.8143939393939,0.0119453734488317
+"major569","Coastal Sardinia",33,"stearic","arachidic",20.8380681818182,0.0257418970774166
+"major569","Coastal Sardinia",33,"oleic","arachidic",-421.725378787879,-0.0471723305922574
+"major569","Coastal Sardinia",33,"linoleic","arachidic",222.352272727273,0.0415695060059576
+"major569","Coastal Sardinia",33,"linolenic","arachidic",2.14867424242424,0.00752064006976956
+"major569","Coastal Sardinia",33,"arachidic","arachidic",92.030303030303,0.189623435370052
+"major569","Coastal Sardinia",33,"palmitic","eicosenoic",10.3352272727273,0.00435289417566676
+"major569","Coastal Sardinia",33,"palmitoleic","eicosenoic",-0.304924242424242,-0.00041245349714092
+"major569","Coastal Sardinia",33,"stearic","eicosenoic",2.19602272727273,0.00424360611796135
+"major569","Coastal Sardinia",33,"oleic","eicosenoic",-19.4015151515152,-0.00339475459892791
+"major569","Coastal Sardinia",33,"linoleic","eicosenoic",7.25284090909091,0.00212107772722487
+"major569","Coastal Sardinia",33,"linolenic","eicosenoic",0.12594696969697,0.000689583864496609
+"major569","Coastal Sardinia",33,"arachidic","eicosenoic",1.71496212121212,0.005527526482553
+"major569","Coastal Sardinia",33,"eicosenoic","eicosenoic",0.547348484848485,0.00275965862057275
+"major569","Umbria",49,"palmitic","palmitic",5027.89115646259,0.176892973248658
+"major569","Umbria",49,"palmitic","palmitoleic",-138.095238095238,-0.0156037281840495
+"major569","Umbria",49,"palmitoleic","palmitoleic",195.833333333333,0.0710658980253554
+"major569","Umbria",49,"palmitic","stearic",-112.627551020408,-0.0181806544999512
+"major569","Umbria",49,"palmitoleic","stearic",94.9404761904762,0.0492199578495738
+"major569","Umbria",49,"stearic","stearic",380.612244897959,0.28189526918673
+"major569","Umbria",49,"palmitic","oleic",-4917.89965986395,-0.0718818155949838
+"major569","Umbria",49,"palmitoleic","oleic",-398.214285714286,-0.0186930931224819
+"major569","Umbria",49,"stearic","oleic",-499.914965986395,-0.0335255314858871
+"major569","Umbria",49,"oleic","oleic",15839.7108843537,0.0961836569320051
+"major569","Umbria",49,"palmitic","linoleic",571.598639455782,0.0139638847275419
+"major569","Umbria",49,"palmitoleic","linoleic",163.690476190476,0.0128429100179985
+"major569","Umbria",49,"stearic","linoleic",195.493197278912,0.0219122450855175
+"major569","Umbria",49,"oleic","linoleic",-7313.01020408163,-0.0742208473719656
+"major569","Umbria",49,"linoleic","linoleic",4881.2074829932,0.0828004489384968
+"major569","Umbria",49,"palmitic","linolenic",-128.146258503401,-0.0586100288424034
+"major569","Umbria",49,"palmitoleic","linolenic",5.05952380952381,0.00743191283680249
+"major569","Umbria",49,"stearic","linolenic",17.6020408163265,0.0369376436222995
+"major569","Umbria",49,"oleic","linolenic",-963.180272108843,-0.18301565630155
+"major569","Umbria",49,"linoleic","linolenic",506.887755102041,0.160978604818539
+"major569","Umbria",49,"linolenic","linolenic",250.850340136054,1.49149564334461
+"major569","Umbria",49,"palmitic","arachidic",-368.579931972789,-0.0992372273567819
+"major569","Umbria",49,"palmitoleic","arachidic",72.0238095238095,0.0622793374609072
+"major569","Umbria",49,"stearic","arachidic",44.6003401360544,0.055096151686548
+"major569","Umbria",49,"oleic","arachidic",-1588.30782312925,-0.177661069225353
+"major569","Umbria",49,"linoleic","arachidic",907.397959183673,0.169641103513006
+"major569","Umbria",49,"linolenic","arachidic",326.530612244898,1.14289972764075
+"major569","Umbria",49,"arachidic","arachidic",633.58843537415,1.30547452056985
+"major569","Umbria",49,"palmitic","eicosenoic",-8.24404761904762,-0.00347215072469348
+"major569","Umbria",49,"palmitoleic","eicosenoic",-2.08333333333333,-0.00281800525996901
+"major569","Umbria",49,"stearic","eicosenoic",3.1547619047619,0.00609627885608691
+"major569","Umbria",49,"oleic","eicosenoic",26.1904761904762,0.00458264412863588
+"major569","Umbria",49,"linoleic","eicosenoic",-15.3869047619048,-0.00449986720934394
+"major569","Umbria",49,"linolenic","eicosenoic",-1.48809523809524,-0.00814760742154965
+"major569","Umbria",49,"arachidic","eicosenoic",-2.67857142857143,-0.00863335366053084
+"major569","Umbria",49,"eicosenoic","eicosenoic",0.541666666666667,0.00273101164527268
+"major569","East Liguria",50,"palmitic","palmitic",5171.59183673469,0.18194869935731
+"major569","East Liguria",50,"palmitic","palmitoleic",806.857142857143,0.0911688173622533
+"major569","East Liguria",50,"palmitoleic","palmitoleic",557.387755102041,0.202270270798281
+"major569","East Liguria",50,"palmitic","stearic",-355.836734693878,-0.0574401616056441
+"major569","East Liguria",50,"palmitoleic","stearic",-241.061224489796,-0.124973286259382
+"major569","East Liguria",50,"stearic","stearic",1884.9387755102,1.39605420121313
+"major569","East Liguria",50,"palmitic","oleic",-4046.69387755102,-0.0591479540441701
+"major569","East Liguria",50,"palmitoleic","oleic",-1293.79591836735,-0.0607337517792627
+"major569","East Liguria",50,"stearic","oleic",-1115.38775510204,-0.0748006558052597
+"major569","East Liguria",50,"oleic","oleic",13559.5510204082,0.0823378162026453
+"major569","East Liguria",50,"palmitic","linoleic",-1908.32653061224,-0.0466195156121268
+"major569","East Liguria",50,"palmitoleic","linoleic",48.2448979591837,0.00378522255990216
+"major569","East Liguria",50,"stearic","linoleic",-203.34693877551,-0.0227925473717717
+"major569","East Liguria",50,"oleic","linoleic",-6316.57142857143,-0.0641078394301233
+"major569","East Liguria",50,"linoleic","linoleic",8873.63265306122,0.150524387653816
+"major569","East Liguria",50,"palmitic","linolenic",54.2040816326531,0.0247912254713349
+"major569","East Liguria",50,"palmitoleic","linolenic",21.469387755102,0.031536291647662
+"major569","East Liguria",50,"stearic","linolenic",57.1020408163265,0.119827857223413
+"major569","East Liguria",50,"oleic","linolenic",14.9795918367347,0.00284629981584542
+"major569","East Liguria",50,"linoleic","linolenic",-192.979591836735,-0.0612869124172765
+"major569","East Liguria",50,"linolenic","linolenic",25.3469387755102,0.150706786904461
+"major569","East Liguria",50,"palmitic","arachidic",166.857142857143,0.0449249641270209
+"major569","East Liguria",50,"palmitoleic","arachidic",108,0.0933881238752644
+"major569","East Liguria",50,"stearic","arachidic",-41.6734693877551,-0.0514804995587101
+"major569","East Liguria",50,"oleic","arachidic",-79.3061224489796,-0.00887083114823641
+"major569","East Liguria",50,"linoleic","arachidic",-264.816326530612,-0.049508303833225
+"major569","East Liguria",50,"linolenic","arachidic",20.0408163265306,0.0701454707839512
+"major569","East Liguria",50,"arachidic","arachidic",84.1224489795918,0.173329732077485
+"major569","East Liguria",50,"palmitic","eicosenoic",-13.6408163265306,-0.00574511119806528
+"major569","East Liguria",50,"palmitoleic","eicosenoic",-3.93469387755102,-0.0053222342607872
+"major569","East Liguria",50,"stearic","eicosenoic",8.5265306122449,0.0164767135702843
+"major569","East Liguria",50,"oleic","eicosenoic",1.17142857142857,0.00020496917375353
+"major569","East Liguria",50,"linoleic","eicosenoic",9.55918367346939,0.00279556270906664
+"major569","East Liguria",50,"linolenic","eicosenoic",-0.485714285714286,-0.00265937906239381
+"major569","East Liguria",50,"arachidic","eicosenoic",-1.22040816326531,-0.00393352037256949
+"major569","East Liguria",50,"eicosenoic","eicosenoic",0.506530612244898,0.00255386030903616
+"major569","West Liguria",51,"palmitic","palmitic",308.398431372549,0.0108501782900754
+"major569","West Liguria",51,"palmitic","palmitoleic",-129.555294117647,-0.014638778440877
+"major569","West Liguria",51,"palmitoleic","palmitoleic",212.345882352941,0.0770581318539485
+"major569","West Liguria",51,"palmitic","stearic",190.653333333333,0.030775794654092
+"major569","West Liguria",51,"palmitoleic","stearic",-68.12,-0.0353154277632463
+"major569","West Liguria",51,"stearic","stearic",161.106666666667,0.119321455829548
+"major569","West Liguria",51,"palmitic","oleic",-273.808235294118,-0.00400208105879578
+"major569","West Liguria",51,"palmitoleic","oleic",-55.3152941176471,-0.00259662694467105
+"major569","West Liguria",51,"stearic","oleic",-164.06,-0.0110022685252522
+"major569","West Liguria",51,"oleic","oleic",675.011764705882,0.0040988816320928
+"major569","West Liguria",51,"palmitic","linoleic",-203.677254901961,-0.00497573911614105
+"major569","West Liguria",51,"palmitoleic","linoleic",3.87176470588235,0.00030377286990508
+"major569","West Liguria",51,"stearic","linoleic",-163.633333333333,-0.0183411686650386
+"major569","West Liguria",51,"oleic","linoleic",182.529411764706,0.00185251862549318
+"major569","West Liguria",51,"linoleic","linoleic",444.610196078431,0.00754197070421449
+"major569","West Liguria",51,"palmitic","linolenic",108.275294117647,0.0495216808143217
+"major569","West Liguria",51,"palmitoleic","linolenic",-84.9458823529412,-0.124776642478485
+"major569","West Liguria",51,"stearic","linolenic",79.4,0.16661982177034
+"major569","West Liguria",51,"oleic","linolenic",-51.5647058823529,-0.00979790467301931
+"major569","West Liguria",51,"linoleic","linolenic",-113.711764705882,-0.0361128495402734
+"major569","West Liguria",51,"linolenic","linolenic",103.825882352941,0.617323664428089
+"major569","West Liguria",51,"palmitic","arachidic",-80.4639215686275,-0.0216642735701456
+"major569","West Liguria",51,"palmitoleic","arachidic",108.411764705882,0.0937441788137867
+"major569","West Liguria",51,"stearic","arachidic",-71.8666666666667,-0.0887790710966433
+"major569","West Liguria",51,"oleic","arachidic",-112.570588235294,-0.0125916467689537
+"major569","West Liguria",51,"linoleic","arachidic",-32.163137254902,-0.00601300679722755
+"major569","West Liguria",51,"linolenic","arachidic",-41.9517647058824,-0.146836647647731
+"major569","West Liguria",51,"arachidic","arachidic",195.490196078431,0.402796919503256
+"major569","West Liguria",51,"palmitic","eicosenoic",-2.17254901960784,-0.000915013838036869
+"major569","West Liguria",51,"palmitoleic","eicosenoic",-1.14235294117647,-0.00154519516654866
+"major569","West Liguria",51,"stearic","eicosenoic",-0.0333333333333333,-6.44135124416757e-05
+"major569","West Liguria",51,"oleic","eicosenoic",5.63411764705882,0.000985822325931084
+"major569","West Liguria",51,"linoleic","eicosenoic",1.52196078431373,0.000445094158520867
+"major569","West Liguria",51,"linolenic","eicosenoic",-0.297647058823529,-0.00162967485103787
+"major569","West Liguria",51,"arachidic","eicosenoic",-2.03137254901961,-0.00654735484927264
+"major569","West Liguria",51,"eicosenoic","eicosenoic",0.539607843137255,0.00272063132951689
+"full572","North Apulia",25,"palmitic","palmitic",7987.16666666667,0.281007208694883
+"full572","North Apulia",25,"palmitic","palmitoleic",277.875,0.0313977949489648
+"full572","North Apulia",25,"palmitoleic","palmitoleic",231.166666666667,0.0838880004775898
+"full572","North Apulia",25,"palmitic","stearic",-856.291666666667,-0.138224997363506
+"full572","North Apulia",25,"palmitoleic","stearic",-193.066666666667,-0.100091484441536
+"full572","North Apulia",25,"stearic","stearic",600.806666666667,0.444979265116886
+"full572","North Apulia",25,"palmitic","oleic",-11821.9166666667,-0.172793446915529
+"full572","North Apulia",25,"palmitoleic","oleic",-907.166666666667,-0.0425844867599213
+"full572","North Apulia",25,"stearic","oleic",916.9,0.0614895770498826
+"full572","North Apulia",25,"oleic","oleic",24568.5,0.149187582563025
+"full572","North Apulia",25,"palmitic","linoleic",4464.41666666667,0.109063590089025
+"full572","North Apulia",25,"palmitoleic","linoleic",624.308333333333,0.0489822983907548
+"full572","North Apulia",25,"stearic","linoleic",-894.86,-0.100302168618434
+"full572","North Apulia",25,"oleic","linoleic",-11007.225,-0.111713992448405
+"full572","North Apulia",25,"linoleic","linoleic",6740.97333333333,0.114347857620707
+"full572","North Apulia",25,"palmitic","linolenic",-113.291666666667,-0.0518160103032664
+"full572","North Apulia",25,"palmitoleic","linolenic",-6.39166666666667,-0.00938869176959824
+"full572","North Apulia",25,"stearic","linolenic",105.468333333333,0.221323865269708
+"full572","North Apulia",25,"oleic","linolenic",-358.525,-0.0681239951394047
+"full572","North Apulia",25,"linoleic","linolenic",144.468333333333,0.0458805929051846
+"full572","North Apulia",25,"linolenic","linolenic",92.09,0.547544937436039
+"full572","North Apulia",25,"palmitic","arachidic",-74.25,-0.0199912244049821
+"full572","North Apulia",25,"palmitoleic","arachidic",-29.8083333333333,-0.0257754104245232
+"full572","North Apulia",25,"stearic","arachidic",73.7016666666667,0.0910459022023345
+"full572","North Apulia",25,"oleic","arachidic",-306.858333333333,-0.0343238123031479
+"full572","North Apulia",25,"linoleic","arachidic",103.326666666667,0.0193172682153959
+"full572","North Apulia",25,"linolenic","arachidic",72.44,0.253549447327782
+"full572","North Apulia",25,"arachidic","arachidic",102.456666666667,0.211106390723287
+"full572","North Apulia",25,"palmitic","eicosenoic",-70.9166666666667,-0.0298680171364607
+"full572","North Apulia",25,"palmitoleic","eicosenoic",-17.6,-0.0238065084362182
+"full572","North Apulia",25,"stearic","eicosenoic",88.8016666666667,0.171600817820239
+"full572","North Apulia",25,"oleic","eicosenoic",-169.483333333333,-0.0296551233644262
+"full572","North Apulia",25,"linoleic","eicosenoic",-39.2816666666667,-0.0114878389446683
+"full572","North Apulia",25,"linolenic","eicosenoic",40.215,0.22018485381152
+"full572","North Apulia",25,"arachidic","eicosenoic",38.19,0.123090903150385
+"full572","North Apulia",25,"eicosenoic","eicosenoic",50.9233333333333,0.256748707106651
+"full572","Calabria",56,"palmitic","palmitic",4179.01785714286,0.147027624704854
+"full572","Calabria",56,"palmitic","palmitoleic",218.315584415584,0.0246680268237298
+"full572","Calabria",56,"palmitoleic","palmitoleic",435.215584415584,0.157935249401481
+"full572","Calabria",56,"palmitic","stearic",23.6594155844156,0.00381916907998006
+"full572","Calabria",56,"palmitoleic","stearic",-227.406493506494,-0.117894268853812
+"full572","Calabria",56,"stearic","stearic",1201.2724025974,0.889706024533109
+"full572","Calabria",56,"palmitic","oleic",-6029.24220779221,-0.0881256037196177
+"full572","Calabria",56,"palmitoleic","oleic",-121.41038961039,-0.00569928252310915
+"full572","Calabria",56,"stearic","oleic",-869.475974025974,-0.058309204818292
+"full572","Calabria",56,"oleic","oleic",16937.5675324675,0.102850184368879
+"full572","Calabria",56,"palmitic","linoleic",1520.23636363636,0.0371386561742818
+"full572","Calabria",56,"palmitoleic","linoleic",-296.963636363636,-0.023299322900117
+"full572","Calabria",56,"stearic","linoleic",-24.6,-0.00275734008449756
+"full572","Calabria",56,"oleic","linoleic",-9071.10909090909,-0.0920640590594338
+"full572","Calabria",56,"linoleic","linoleic",7428.72727272727,0.126014301864154
+"full572","Calabria",56,"palmitic","linolenic",-46.6441558441558,-0.021333555511361
+"full572","Calabria",56,"palmitoleic","linolenic",-30.1168831168831,-0.0442385605181903
+"full572","Calabria",56,"stearic","linolenic",20.3350649350649,0.0426728576217735
+"full572","Calabria",56,"oleic","linolenic",-127.412987012987,-0.0242099761745199
+"full572","Calabria",56,"linoleic","linolenic",121.309090909091,0.0385256262551057
+"full572","Calabria",56,"linolenic","linolenic",42.1766233766234,0.250772033966952
+"full572","Calabria",56,"palmitic","arachidic",77.5795454545455,0.0208876781470482
+"full572","Calabria",56,"palmitoleic","arachidic",3.75454545454545,0.00324657366670742
+"full572","Calabria",56,"stearic","arachidic",-56.875,-0.0702594109733987
+"full572","Calabria",56,"oleic","arachidic",-284.531818181818,-0.0318264673325242
+"full572","Calabria",56,"linoleic","arachidic",154.054545454545,0.028801015946316
+"full572","Calabria",56,"linolenic","arachidic",14.3454545454545,0.0502109617844535
+"full572","Calabria",56,"arachidic","arachidic",45.7295454545455,0.0942232419265925
+"full572","Calabria",56,"palmitic","eicosenoic",-23.7123376623377,-0.00998694017829721
+"full572","Calabria",56,"palmitoleic","eicosenoic",-8.0987012987013,-0.0109546477721559
+"full572","Calabria",56,"stearic","eicosenoic",-24.424025974026,-0.04719711902861
+"full572","Calabria",56,"oleic","eicosenoic",-172.658441558442,-0.0302106837505664
+"full572","Calabria",56,"linoleic","eicosenoic",146.309090909091,0.0427877790106787
+"full572","Calabria",56,"linolenic","eicosenoic",15.5038961038961,0.084886810820474
+"full572","Calabria",56,"arachidic","eicosenoic",15.7045454545455,0.0506176141284699
+"full572","Calabria",56,"eicosenoic","eicosenoic",42.3311688311688,0.213428150835556
+"full572","South Apulia",206,"palmitic","palmitic",11564.5539190149,0.406868061254577
+"full572","South Apulia",206,"palmitic","palmitoleic",2258.30594364196,0.255171666938367
+"full572","South Apulia",206,"palmitoleic","palmitoleic",846.071986739285,0.307030802715186
+"full572","South Apulia",206,"palmitic","stearic",191.320388349515,0.0308834725417117
+"full572","South Apulia",206,"palmitoleic","stearic",36.715557660431,0.0190344337102797
+"full572","South Apulia",206,"stearic","stearic",747.336206488278,0.553504370721135
+"full572","South Apulia",206,"palmitic","oleic",-16982.7453942695,-0.248226002390868
+"full572","South Apulia",206,"palmitoleic","oleic",-3927.85687899597,-0.184382622735774
+"full572","South Apulia",206,"stearic","oleic",-1097.45934170021,-0.073598332152458
+"full572","South Apulia",206,"oleic","oleic",37779.1513379114,0.229406771247153
+"full572","South Apulia",206,"palmitic","linoleic",2735.37134738338,0.0668238297737186
+"full572","South Apulia",206,"palmitoleic","linoleic",817.20473596969,0.0641166617300831
+"full572","South Apulia",206,"stearic","linoleic",-95.42320625148,-0.0106957004710766
+"full572","South Apulia",206,"oleic","linoleic",-15190.8212645039,-0.154173944116511
+"full572","South Apulia",206,"linoleic","linoleic",12340.6542268529,0.209335848504354
+"full572","South Apulia",206,"palmitic","linolenic",17.1424106085721,0.00784039418653854
+"full572","South Apulia",206,"palmitoleic","linolenic",-9.16907411792564,-0.0134684136697478
+"full572","South Apulia",206,"stearic","linolenic",15.9162680558844,0.0334000723768315
+"full572","South Apulia",206,"oleic","linolenic",-137.709637698319,-0.0261664617229187
+"full572","South Apulia",206,"linoleic","linolenic",50.8616623253611,0.0161527662830207
+"full572","South Apulia",206,"linolenic","linolenic",41.2220696187544,0.245096487462102
+"full572","South Apulia",206,"palmitic","arachidic",214.862656878996,0.0578500685510933
+"full572","South Apulia",206,"palmitoleic","arachidic",6.10599100165759,0.0052798800374449
+"full572","South Apulia",206,"stearic","arachidic",41.5947904333412,0.0513833050621277
+"full572","South Apulia",206,"oleic","arachidic",-395.422045938906,-0.0442301564304932
+"full572","South Apulia",206,"linoleic","arachidic",-63.0044518115084,-0.0117788943906725
+"full572","South Apulia",206,"linolenic","arachidic",27.8925882074355,0.0976276963630131
+"full572","South Apulia",206,"arachidic","arachidic",101.738124556003,0.209625873774024
+"full572","South Apulia",206,"palmitic","eicosenoic",110.334217381009,0.0464695317810663
+"full572","South Apulia",206,"palmitoleic","eicosenoic",14.8568316362775,0.020095982254802
+"full572","South Apulia",206,"stearic","eicosenoic",39.0434762017523,0.0754478232026321
+"full572","South Apulia",206,"oleic","eicosenoic",-140.774686242008,-0.0246318655940317
+"full572","South Apulia",206,"linoleic","eicosenoic",-142.163911910964,-0.0415755303265434
+"full572","South Apulia",206,"linolenic","eicosenoic",12.7789722945773,0.0699673292687548
+"full572","South Apulia",206,"arachidic","eicosenoic",34.1343831399479,0.110019168608993
+"full572","South Apulia",206,"eicosenoic","eicosenoic",44.1086668245323,0.222390060471232
+"full572","Sicily",36,"palmitic","palmitic",32629.0944444444,1.14796787581016
+"full572","Sicily",36,"palmitic","palmitoleic",7527.23095238095,0.85052075205167
+"full572","Sicily",36,"palmitoleic","palmitoleic",2327.50714285714,0.844628350302496
+"full572","Sicily",36,"palmitic","stearic",-3031.87301587302,-0.489413427619715
+"full572","Sicily",36,"palmitoleic","stearic",-1080.75238095238,-0.560294078677044
+"full572","Sicily",36,"stearic","stearic",2143.07301587302,1.58723780644079
+"full572","Sicily",36,"palmitic","oleic",-55155.9952380952,-0.806180148614958
+"full572","Sicily",36,"palmitoleic","oleic",-13757.4142857143,-0.645804622267961
+"full572","Sicily",36,"stearic","oleic",5875.60952380952,0.394032876572483
+"full572","Sicily",36,"oleic","oleic",113666.485714286,0.690218296686769
+"full572","Sicily",36,"palmitic","linoleic",15383.3603174603,0.375808225155643
+"full572","Sicily",36,"palmitoleic","linoleic",4162.66190476191,0.326596229190504
+"full572","Sicily",36,"stearic","linoleic",-3805.71746031746,-0.426571435105917
+"full572","Sicily",36,"oleic","linoleic",-43410.2476190476,-0.440577173147426
+"full572","Sicily",36,"linoleic","linoleic",24987.0063492063,0.423857283377487
+"full572","Sicily",36,"palmitic","linolenic",-422.375396825397,-0.193181092287615
+"full572","Sicily",36,"palmitoleic","linolenic",-142.759523809524,-0.209698852603219
+"full572","Sicily",36,"stearic","linolenic",173.996825396825,0.365129975267305
+"full572","Sicily",36,"oleic","linolenic",652.680952380952,0.124017109065148
+"full572","Sicily",36,"linoleic","linolenic",-277.836507936508,-0.0882359713074354
+"full572","Sicily",36,"linolenic","linolenic",23.0563492063492,0.137087493579042
+"full572","Sicily",36,"palmitic","arachidic",1346.65079365079,0.362575060081081
+"full572","Sicily",36,"palmitoleic","arachidic",340.076190476191,0.294065531511282
+"full572","Sicily",36,"stearic","arachidic",-242.193650793651,-0.299189155978179
+"full572","Sicily",36,"oleic","arachidic",-2645.53333333333,-0.2959176261849
+"full572","Sicily",36,"linoleic","arachidic",960.787301587302,0.179622420827554
+"full572","Sicily",36,"linolenic","arachidic",-15.1269841269841,-0.0529464172436907
+"full572","Sicily",36,"arachidic","arachidic",125.911111111111,0.259432998197209
+"full572","Sicily",36,"palmitic","eicosenoic",-618.936507936508,-0.260677878619442
+"full572","Sicily",36,"palmitoleic","eicosenoic",-117.247619047619,-0.158594115453616
+"full572","Sicily",36,"stearic","eicosenoic",12.3650793650794,0.0238943458057444
+"full572","Sicily",36,"oleic","eicosenoic",690.847619047619,0.120880153617134
+"full572","Sicily",36,"linoleic","eicosenoic",-57.9015873015873,-0.0169331946937406
+"full572","Sicily",36,"linolenic","eicosenoic",11.184126984127,0.0612352446850548
+"full572","Sicily",36,"arachidic","eicosenoic",5.46031746031746,0.0175992513139118
+"full572","Sicily",36,"eicosenoic","eicosenoic",65.4539682539683,0.330010245287808
+"full572","Inland Sardinia",65,"palmitic","palmitic",1320.64086538462,0.0464632351818699
+"full572","Inland Sardinia",65,"palmitic","palmitoleic",-135.234855769231,-0.015280526392785
+"full572","Inland Sardinia",65,"palmitoleic","palmitoleic",214.625961538462,0.0778855490874187
+"full572","Inland Sardinia",65,"palmitic","stearic",-87.1538461538462,-0.0140686177663391
+"full572","Inland Sardinia",65,"palmitoleic","stearic",25.1514423076923,0.0130392534345092
+"full572","Inland Sardinia",65,"stearic","stearic",115.211538461538,0.0853298549465739
+"full572","Inland Sardinia",65,"palmitic","oleic",-575.551682692308,-0.00841247336913247
+"full572","Inland Sardinia",65,"palmitoleic","oleic",-41.4278846153846,-0.00194472004838735
+"full572","Inland Sardinia",65,"stearic","oleic",-120.469951923077,-0.00807901231428694
+"full572","Inland Sardinia",65,"oleic","oleic",2058.59615384615,0.0125004368873089
+"full572","Inland Sardinia",65,"palmitic","linoleic",-495.993990384615,-0.0121168988678463
+"full572","Inland Sardinia",65,"palmitoleic","linoleic",56.7223557692308,0.00445035122449913
+"full572","Inland Sardinia",65,"stearic","linoleic",32.0600961538462,0.0035935198470669
+"full572","Inland Sardinia",65,"oleic","linoleic",-587.729567307692,-0.00596495633040261
+"full572","Inland Sardinia",65,"linoleic","linoleic",1104.75961538462,0.0187401564964565
+"full572","Inland Sardinia",65,"palmitic","linolenic",32.8144230769231,0.0150082749621148
+"full572","Inland Sardinia",65,"palmitoleic","linolenic",12.5899038461538,0.0184932557945895
+"full572","Inland Sardinia",65,"stearic","linolenic",-20.0901442307692,-0.0421588948497632
+"full572","Inland Sardinia",65,"oleic","linolenic",43.4146634615385,0.00824930011193846
+"full572","Inland Sardinia",65,"linoleic","linolenic",-61.4675480769231,-0.0195210084115124
+"full572","Inland Sardinia",65,"linolenic","linolenic",29.2966346153846,0.174190726111057
+"full572","Inland Sardinia",65,"palmitic","arachidic",-14.4824519230769,-0.00389928547243899
+"full572","Inland Sardinia",65,"palmitoleic","arachidic",19.8711538461538,0.0171826831197135
+"full572","Inland Sardinia",65,"stearic","arachidic",-40.9026442307692,-0.0505282758841025
+"full572","Inland Sardinia",65,"oleic","arachidic",81.6334134615385,0.009131151599769
+"full572","Inland Sardinia",65,"linoleic","arachidic",-37.7800480769231,-0.00706310718651985
+"full572","Inland Sardinia",65,"linolenic","arachidic",31.9372596153846,0.111784573780296
+"full572","Inland Sardinia",65,"arachidic","arachidic",166.859134615385,0.343804174134088
+"full572","Inland Sardinia",65,"palmitic","eicosenoic",-2.88365384615385,-0.00121451030541778
+"full572","Inland Sardinia",65,"palmitoleic","eicosenoic",1.47043269230769,0.00198896978944967
+"full572","Inland Sardinia",65,"stearic","eicosenoic",-0.336538461538462,-0.000650328731382275
+"full572","Inland Sardinia",65,"oleic","eicosenoic",0.454326923076923,7.94952558852967e-05
+"full572","Inland Sardinia",65,"linoleic","eicosenoic",0.846153846153846,0.000247455872723333
+"full572","Inland Sardinia",65,"linolenic","eicosenoic",-0.412980769230769,-0.00226114908118976
+"full572","Inland Sardinia",65,"arachidic","eicosenoic",-0.350480769230769,-0.00112964112127407
+"full572","Inland Sardinia",65,"eicosenoic","eicosenoic",0.561538461538462,0.00283120260504008
+"full572","Coastal Sardinia",33,"palmitic","palmitic",1189.27840909091,0.0418415966571034
+"full572","Coastal Sardinia",33,"palmitic","palmitoleic",45.5823863636364,0.00515046844923056
+"full572","Coastal Sardinia",33,"palmitoleic","palmitoleic",123.371212121212,0.0447701411738071
+"full572","Coastal Sardinia",33,"palmitic","stearic",45.8465909090909,0.00740068501682816
+"full572","Coastal Sardinia",33,"palmitoleic","stearic",68.8238636363636,0.0356803315419482
+"full572","Coastal Sardinia",33,"stearic","stearic",228.903409090909,0.169534188635317
+"full572","Coastal Sardinia",33,"palmitic","oleic",-2000.83522727273,-0.0292449376339542
+"full572","Coastal Sardinia",33,"palmitoleic","oleic",-150.642992424242,-0.0070715280356771
+"full572","Coastal Sardinia",33,"stearic","oleic",-308.664772727273,-0.0206998214911093
+"full572","Coastal Sardinia",33,"oleic","oleic",5267.04734848485,0.0319831516439931
+"full572","Coastal Sardinia",33,"palmitic","linoleic",625.573863636364,0.0152824739553232
+"full572","Coastal Sardinia",33,"palmitoleic","linoleic",-84.6420454545455,-0.00664088833272828
+"full572","Coastal Sardinia",33,"stearic","linoleic",-9.19886363636364,-0.0010310729852184
+"full572","Coastal Sardinia",33,"oleic","linoleic",-2472.44034090909,-0.0250931712192174
+"full572","Coastal Sardinia",33,"linoleic","linoleic",1848.76704545455,0.0313608347687908
+"full572","Coastal Sardinia",33,"palmitic","linolenic",-0.892045454545455,-0.0004079932604373
+"full572","Coastal Sardinia",33,"palmitoleic","linolenic",-1.89109848484848,-0.00277782645844016
+"full572","Coastal Sardinia",33,"stearic","linolenic",-20.9204545454545,-0.0439012897697499
+"full572","Coastal Sardinia",33,"oleic","linolenic",38.0407196969697,0.00722818716612738
+"full572","Coastal Sardinia",33,"linoleic","linolenic",-27.1505681818182,-0.00862254126667522
+"full572","Coastal Sardinia",33,"linolenic","linolenic",12.0018939393939,0.0713603677506725
+"full572","Coastal Sardinia",33,"palmitic","arachidic",110.068181818182,0.0296349861626349
+"full572","Coastal Sardinia",33,"palmitoleic","arachidic",13.8143939393939,0.0119453734488317
+"full572","Coastal Sardinia",33,"stearic","arachidic",20.8380681818182,0.0257418970774166
+"full572","Coastal Sardinia",33,"oleic","arachidic",-421.725378787879,-0.0471723305922574
+"full572","Coastal Sardinia",33,"linoleic","arachidic",222.352272727273,0.0415695060059576
+"full572","Coastal Sardinia",33,"linolenic","arachidic",2.14867424242424,0.00752064006976956
+"full572","Coastal Sardinia",33,"arachidic","arachidic",92.030303030303,0.189623435370052
+"full572","Coastal Sardinia",33,"palmitic","eicosenoic",10.3352272727273,0.00435289417566676
+"full572","Coastal Sardinia",33,"palmitoleic","eicosenoic",-0.304924242424242,-0.00041245349714092
+"full572","Coastal Sardinia",33,"stearic","eicosenoic",2.19602272727273,0.00424360611796135
+"full572","Coastal Sardinia",33,"oleic","eicosenoic",-19.4015151515152,-0.00339475459892791
+"full572","Coastal Sardinia",33,"linoleic","eicosenoic",7.25284090909091,0.00212107772722487
+"full572","Coastal Sardinia",33,"linolenic","eicosenoic",0.12594696969697,0.000689583864496609
+"full572","Coastal Sardinia",33,"arachidic","eicosenoic",1.71496212121212,0.005527526482553
+"full572","Coastal Sardinia",33,"eicosenoic","eicosenoic",0.547348484848485,0.00275965862057275
+"full572","Umbria",50,"palmitic","palmitic",10894.7346938776,0.383302253923732
+"full572","Umbria",50,"palmitic","palmitoleic",-88.4489795918367,-0.00999407260339957
+"full572","Umbria",50,"palmitoleic","palmitoleic",192.204081632653,0.0697488799933441
+"full572","Umbria",50,"palmitic","stearic",16.7755102040816,0.00270794980728605
+"full572","Umbria",50,"palmitoleic","stearic",94,0.0487323871072394
+"full572","Umbria",50,"stearic","stearic",375.551020408163,0.2781467422828
+"full572","Umbria",50,"palmitic","oleic",-12220.8163265306,-0.178623909872155
+"full572","Umbria",50,"palmitoleic","oleic",-448.163265306122,-0.0210378129388701
+"full572","Umbria",50,"stearic","oleic",-647.34693877551,-0.0434126834658549
+"full572","Umbria",50,"oleic","oleic",24697.9591836735,0.149973699039522
+"full572","Umbria",50,"palmitic","linoleic",999.224489795918,0.0244105822325464
+"full572","Umbria",50,"palmitoleic","linoleic",163.795918367347,0.0128511828535426
+"full572","Umbria",50,"stearic","linoleic",200.857142857143,0.0225134736283598
+"full572","Umbria",50,"oleic","linoleic",-7708.57142857143,-0.0782354581067816
+"full572","Umbria",50,"linoleic","linoleic",4813.91836734694,0.0816590164131234
+"full572","Umbria",50,"palmitic","linolenic",168.816326530612,0.0772112263173501
+"full572","Umbria",50,"palmitoleic","linolenic",7.26530612244898,0.0106719770214522
+"full572","Umbria",50,"stearic","linolenic",23.5102040816327,0.0493358440033496
+"full572","Umbria",50,"oleic","linolenic",-1308.57142857143,-0.248644065656687
+"full572","Umbria",50,"linoleic","linolenic",518.204081632653,0.164572470399692
+"full572","Umbria",50,"linolenic","linolenic",260.244897959184,1.54735341916722
+"full572","Umbria",50,"palmitic","arachidic",125.061224489796,0.033671744149998
+"full572","Umbria",50,"palmitoleic","arachidic",74.3673469387755,0.0643058056314179
+"full572","Umbria",50,"stearic","arachidic",54.0408163265306,0.0667582579977788
+"full572","Umbria",50,"oleic","arachidic",-2158.77551020408,-0.241471054776234
+"full572","Umbria",50,"linoleic","arachidic",924.65306122449,0.172867002934322
+"full572","Umbria",50,"linolenic","arachidic",343.836734693878,1.20347341320571
+"full572","Umbria",50,"arachidic","arachidic",660.244897959184,1.36039871231703
+"full572","Umbria",50,"palmitic","eicosenoic",-20.5632653061224,-0.00866064339193683
+"full572","Umbria",50,"palmitoleic","eicosenoic",-2.13877551020408,-0.00289299870607105
+"full572","Umbria",50,"stearic","eicosenoic",2.82448979591837,0.00545805925832298
+"full572","Umbria",50,"oleic","eicosenoic",41.1428571428571,0.00719891732207528
+"full572","Umbria",50,"linoleic","eicosenoic",-15.9918367346939,-0.00467677826392959
+"full572","Umbria",50,"linolenic","eicosenoic",-2.0734693877551,-0.0113526433924038
+"full572","Umbria",50,"arachidic","eicosenoic",-3.64081632653061,-0.0117347831850568
+"full572","Umbria",50,"eicosenoic","eicosenoic",0.556734693877551,0.00280698264425892
+"full572","East Liguria",50,"palmitic","palmitic",5171.59183673469,0.18194869935731
+"full572","East Liguria",50,"palmitic","palmitoleic",806.857142857143,0.0911688173622533
+"full572","East Liguria",50,"palmitoleic","palmitoleic",557.387755102041,0.202270270798281
+"full572","East Liguria",50,"palmitic","stearic",-355.836734693878,-0.0574401616056441
+"full572","East Liguria",50,"palmitoleic","stearic",-241.061224489796,-0.124973286259382
+"full572","East Liguria",50,"stearic","stearic",1884.9387755102,1.39605420121313
+"full572","East Liguria",50,"palmitic","oleic",-4046.69387755102,-0.0591479540441701
+"full572","East Liguria",50,"palmitoleic","oleic",-1293.79591836735,-0.0607337517792627
+"full572","East Liguria",50,"stearic","oleic",-1115.38775510204,-0.0748006558052597
+"full572","East Liguria",50,"oleic","oleic",13559.5510204082,0.0823378162026453
+"full572","East Liguria",50,"palmitic","linoleic",-1908.32653061224,-0.0466195156121268
+"full572","East Liguria",50,"palmitoleic","linoleic",48.2448979591837,0.00378522255990216
+"full572","East Liguria",50,"stearic","linoleic",-203.34693877551,-0.0227925473717717
+"full572","East Liguria",50,"oleic","linoleic",-6316.57142857143,-0.0641078394301233
+"full572","East Liguria",50,"linoleic","linoleic",8873.63265306122,0.150524387653816
+"full572","East Liguria",50,"palmitic","linolenic",54.2040816326531,0.0247912254713349
+"full572","East Liguria",50,"palmitoleic","linolenic",21.469387755102,0.031536291647662
+"full572","East Liguria",50,"stearic","linolenic",57.1020408163265,0.119827857223413
+"full572","East Liguria",50,"oleic","linolenic",14.9795918367347,0.00284629981584542
+"full572","East Liguria",50,"linoleic","linolenic",-192.979591836735,-0.0612869124172765
+"full572","East Liguria",50,"linolenic","linolenic",25.3469387755102,0.150706786904461
+"full572","East Liguria",50,"palmitic","arachidic",166.857142857143,0.0449249641270209
+"full572","East Liguria",50,"palmitoleic","arachidic",108,0.0933881238752644
+"full572","East Liguria",50,"stearic","arachidic",-41.6734693877551,-0.0514804995587101
+"full572","East Liguria",50,"oleic","arachidic",-79.3061224489796,-0.00887083114823641
+"full572","East Liguria",50,"linoleic","arachidic",-264.816326530612,-0.049508303833225
+"full572","East Liguria",50,"linolenic","arachidic",20.0408163265306,0.0701454707839512
+"full572","East Liguria",50,"arachidic","arachidic",84.1224489795918,0.173329732077485
+"full572","East Liguria",50,"palmitic","eicosenoic",-13.6408163265306,-0.00574511119806528
+"full572","East Liguria",50,"palmitoleic","eicosenoic",-3.93469387755102,-0.0053222342607872
+"full572","East Liguria",50,"stearic","eicosenoic",8.5265306122449,0.0164767135702843
+"full572","East Liguria",50,"oleic","eicosenoic",1.17142857142857,0.00020496917375353
+"full572","East Liguria",50,"linoleic","eicosenoic",9.55918367346939,0.00279556270906664
+"full572","East Liguria",50,"linolenic","eicosenoic",-0.485714285714286,-0.00265937906239381
+"full572","East Liguria",50,"arachidic","eicosenoic",-1.22040816326531,-0.00393352037256949
+"full572","East Liguria",50,"eicosenoic","eicosenoic",0.506530612244898,0.00255386030903616
+"full572","West Liguria",51,"palmitic","palmitic",308.398431372549,0.0108501782900754
+"full572","West Liguria",51,"palmitic","palmitoleic",-129.555294117647,-0.014638778440877
+"full572","West Liguria",51,"palmitoleic","palmitoleic",212.345882352941,0.0770581318539485
+"full572","West Liguria",51,"palmitic","stearic",190.653333333333,0.030775794654092
+"full572","West Liguria",51,"palmitoleic","stearic",-68.12,-0.0353154277632463
+"full572","West Liguria",51,"stearic","stearic",161.106666666667,0.119321455829548
+"full572","West Liguria",51,"palmitic","oleic",-273.808235294118,-0.00400208105879578
+"full572","West Liguria",51,"palmitoleic","oleic",-55.3152941176471,-0.00259662694467105
+"full572","West Liguria",51,"stearic","oleic",-164.06,-0.0110022685252522
+"full572","West Liguria",51,"oleic","oleic",675.011764705882,0.0040988816320928
+"full572","West Liguria",51,"palmitic","linoleic",-203.677254901961,-0.00497573911614105
+"full572","West Liguria",51,"palmitoleic","linoleic",3.87176470588235,0.00030377286990508
+"full572","West Liguria",51,"stearic","linoleic",-163.633333333333,-0.0183411686650386
+"full572","West Liguria",51,"oleic","linoleic",182.529411764706,0.00185251862549318
+"full572","West Liguria",51,"linoleic","linoleic",444.610196078431,0.00754197070421449
+"full572","West Liguria",51,"palmitic","linolenic",108.275294117647,0.0495216808143217
+"full572","West Liguria",51,"palmitoleic","linolenic",-84.9458823529412,-0.124776642478485
+"full572","West Liguria",51,"stearic","linolenic",79.4,0.16661982177034
+"full572","West Liguria",51,"oleic","linolenic",-51.5647058823529,-0.00979790467301931
+"full572","West Liguria",51,"linoleic","linolenic",-113.711764705882,-0.0361128495402734
+"full572","West Liguria",51,"linolenic","linolenic",103.825882352941,0.617323664428089
+"full572","West Liguria",51,"palmitic","arachidic",-80.4639215686275,-0.0216642735701456
+"full572","West Liguria",51,"palmitoleic","arachidic",108.411764705882,0.0937441788137867
+"full572","West Liguria",51,"stearic","arachidic",-71.8666666666667,-0.0887790710966433
+"full572","West Liguria",51,"oleic","arachidic",-112.570588235294,-0.0125916467689537
+"full572","West Liguria",51,"linoleic","arachidic",-32.163137254902,-0.00601300679722755
+"full572","West Liguria",51,"linolenic","arachidic",-41.9517647058824,-0.146836647647731
+"full572","West Liguria",51,"arachidic","arachidic",195.490196078431,0.402796919503256
+"full572","West Liguria",51,"palmitic","eicosenoic",-2.17254901960784,-0.000915013838036869
+"full572","West Liguria",51,"palmitoleic","eicosenoic",-1.14235294117647,-0.00154519516654866
+"full572","West Liguria",51,"stearic","eicosenoic",-0.0333333333333333,-6.44135124416757e-05
+"full572","West Liguria",51,"oleic","eicosenoic",5.63411764705882,0.000985822325931084
+"full572","West Liguria",51,"linoleic","eicosenoic",1.52196078431373,0.000445094158520867
+"full572","West Liguria",51,"linolenic","eicosenoic",-0.297647058823529,-0.00162967485103787
+"full572","West Liguria",51,"arachidic","eicosenoic",-2.03137254901961,-0.00654735484927264
+"full572","West Liguria",51,"eicosenoic","eicosenoic",0.539607843137255,0.00272063132951689
+"parent123","North Apulia",25,"palmitic","palmitic",7987.16666666667,0.281007208694883
+"parent123","North Apulia",25,"palmitic","palmitoleic",277.875,0.0313977949489648
+"parent123","North Apulia",25,"palmitoleic","palmitoleic",231.166666666667,0.0838880004775898
+"parent123","North Apulia",25,"palmitic","stearic",-856.291666666667,-0.138224997363506
+"parent123","North Apulia",25,"palmitoleic","stearic",-193.066666666667,-0.100091484441536
+"parent123","North Apulia",25,"stearic","stearic",600.806666666667,0.444979265116886
+"parent123","North Apulia",25,"palmitic","oleic",-11821.9166666667,-0.172793446915529
+"parent123","North Apulia",25,"palmitoleic","oleic",-907.166666666667,-0.0425844867599213
+"parent123","North Apulia",25,"stearic","oleic",916.9,0.0614895770498826
+"parent123","North Apulia",25,"oleic","oleic",24568.5,0.149187582563025
+"parent123","North Apulia",25,"palmitic","linoleic",4464.41666666667,0.109063590089025
+"parent123","North Apulia",25,"palmitoleic","linoleic",624.308333333333,0.0489822983907548
+"parent123","North Apulia",25,"stearic","linoleic",-894.86,-0.100302168618434
+"parent123","North Apulia",25,"oleic","linoleic",-11007.225,-0.111713992448405
+"parent123","North Apulia",25,"linoleic","linoleic",6740.97333333333,0.114347857620707
+"parent123","North Apulia",25,"palmitic","linolenic",-113.291666666667,-0.0518160103032664
+"parent123","North Apulia",25,"palmitoleic","linolenic",-6.39166666666667,-0.00938869176959824
+"parent123","North Apulia",25,"stearic","linolenic",105.468333333333,0.221323865269708
+"parent123","North Apulia",25,"oleic","linolenic",-358.525,-0.0681239951394047
+"parent123","North Apulia",25,"linoleic","linolenic",144.468333333333,0.0458805929051846
+"parent123","North Apulia",25,"linolenic","linolenic",92.09,0.547544937436039
+"parent123","North Apulia",25,"palmitic","arachidic",-74.25,-0.0199912244049821
+"parent123","North Apulia",25,"palmitoleic","arachidic",-29.8083333333333,-0.0257754104245232
+"parent123","North Apulia",25,"stearic","arachidic",73.7016666666667,0.0910459022023345
+"parent123","North Apulia",25,"oleic","arachidic",-306.858333333333,-0.0343238123031479
+"parent123","North Apulia",25,"linoleic","arachidic",103.326666666667,0.0193172682153959
+"parent123","North Apulia",25,"linolenic","arachidic",72.44,0.253549447327782
+"parent123","North Apulia",25,"arachidic","arachidic",102.456666666667,0.211106390723287
+"parent123","North Apulia",25,"palmitic","eicosenoic",-70.9166666666667,-0.0298680171364607
+"parent123","North Apulia",25,"palmitoleic","eicosenoic",-17.6,-0.0238065084362182
+"parent123","North Apulia",25,"stearic","eicosenoic",88.8016666666667,0.171600817820239
+"parent123","North Apulia",25,"oleic","eicosenoic",-169.483333333333,-0.0296551233644262
+"parent123","North Apulia",25,"linoleic","eicosenoic",-39.2816666666667,-0.0114878389446683
+"parent123","North Apulia",25,"linolenic","eicosenoic",40.215,0.22018485381152
+"parent123","North Apulia",25,"arachidic","eicosenoic",38.19,0.123090903150385
+"parent123","North Apulia",25,"eicosenoic","eicosenoic",50.9233333333333,0.256748707106651
+"parent123","Calabria",55,"palmitic","palmitic",4230.91717171717,0.148853564006029
+"parent123","Calabria",55,"palmitic","palmitoleic",191.409090909091,0.0216277944677693
+"parent123","Calabria",55,"palmitoleic","palmitoleic",405.69696969697,0.147223248396667
+"parent123","Calabria",55,"palmitic","stearic",61.8929292929293,0.00999092986813464
+"parent123","Calabria",55,"palmitoleic","stearic",-185.727272727273,-0.0962865250097583
+"parent123","Calabria",55,"stearic","stearic",1167.47676767677,0.86467574836361
+"parent123","Calabria",55,"palmitic","oleic",-6059.65892255892,-0.0885701855193868
+"parent123","Calabria",55,"palmitoleic","oleic",-25.023569023569,-0.00117466379985686
+"parent123","Calabria",55,"stearic","oleic",-1006.03063973064,-0.0674668977383138
+"parent123","Calabria",55,"oleic","oleic",16992.3286195286,0.103182710741965
+"parent123","Calabria",55,"palmitic","linoleic",1476.28922558923,0.0360650483532767
+"parent123","Calabria",55,"palmitoleic","linoleic",-390.005050505051,-0.0305992131415937
+"parent123","Calabria",55,"stearic","linoleic",81.8508417508418,0.00917441491501877
+"parent123","Calabria",55,"oleic","linoleic",-9009.31212121212,-0.0914368722611207
+"parent123","Calabria",55,"linoleic","linoleic",7362.35824915825,0.124888476959913
+"parent123","Calabria",55,"palmitic","linolenic",-43.6454545454545,-0.0199620447730903
+"parent123","Calabria",55,"palmitoleic","linolenic",-25.9848484848485,-0.0381690325586369
+"parent123","Calabria",55,"stearic","linolenic",14.9845117845118,0.031444794494344
+"parent123","Calabria",55,"oleic","linolenic",-142.082154882155,-0.0269972917609318
+"parent123","Calabria",55,"linoleic","linolenic",134.480808080808,0.0427087311575719
+"parent123","Calabria",55,"linolenic","linolenic",42.3723905723906,0.251936018514225
+"parent123","Calabria",55,"palmitic","arachidic",75.289898989899,0.020271208971522
+"parent123","Calabria",55,"palmitoleic","arachidic",-0.7003367003367,-0.000605584541902204
+"parent123","Calabria",55,"stearic","arachidic",-52.4030303030303,-0.0647350512933991
+"parent123","Calabria",55,"oleic","arachidic",-277.925252525253,-0.0310874861971543
+"parent123","Calabria",55,"linoleic","arachidic",146.36734006734,0.0273638670177579
+"parent123","Calabria",55,"linolenic","arachidic",15.1757575757576,0.053117130675231
+"parent123","Calabria",55,"arachidic","arachidic",46.0316498316498,0.094845711569097
+"parent123","Calabria",55,"palmitic","eicosenoic",-21.8488215488215,-0.00920208192383089
+"parent123","Calabria",55,"palmitoleic","eicosenoic",-5.45286195286195,-0.00737577295922396
+"parent123","Calabria",55,"stearic","eicosenoic",-28.2905723905724,-0.0546688540998656
+"parent123","Calabria",55,"oleic","eicosenoic",-183.194276094276,-0.0320541775429197
+"parent123","Calabria",55,"linoleic","eicosenoic",155.53164983165,0.0454848965352254
+"parent123","Calabria",55,"linolenic","eicosenoic",15.4420875420875,0.0845483970657527
+"parent123","Calabria",55,"arachidic","eicosenoic",16.3319865319865,0.0526399311982755
+"parent123","Calabria",55,"eicosenoic","eicosenoic",42.9070707070707,0.216331771874859
+"parent123","South Apulia",8,"palmitic","palmitic",19991.2678571429,0.703339571246472
+"parent123","South Apulia",8,"palmitic","palmitoleic",3652.69642857143,0.412727353936488
+"parent123","South Apulia",8,"palmitoleic","palmitoleic",940.125,0.341161671733212
+"parent123","South Apulia",8,"palmitic","stearic",-1038.78571428571,-0.167683697281951
+"parent123","South Apulia",8,"palmitoleic","stearic",-544.357142857143,-0.282210883088352
+"parent123","South Apulia",8,"stearic","stearic",3142,2.3270794559491
+"parent123","South Apulia",8,"palmitic","oleic",-40075.25,-0.585754474401491
+"parent123","South Apulia",8,"palmitoleic","oleic",-7425.53571428571,-0.348571700139985
+"parent123","South Apulia",8,"stearic","oleic",-3665.71428571429,-0.245831847545298
+"parent123","South Apulia",8,"oleic","oleic",96920.7857142857,0.588533191722053
+"parent123","South Apulia",8,"palmitic","linoleic",16797.4285714286,0.410353244566621
+"parent123","South Apulia",8,"palmitoleic","linoleic",3122.57142857143,0.24499228553316
+"parent123","South Apulia",8,"stearic","linoleic",1310.71428571429,0.146914025988763
+"parent123","South Apulia",8,"oleic","linoleic",-41239.4285714286,-0.418545202083641
+"parent123","South Apulia",8,"linoleic","linoleic",17976.2857142857,0.304933673189573
+"parent123","South Apulia",8,"palmitic","linolenic",994.696428571429,0.454942555864475
+"parent123","South Apulia",8,"palmitoleic","linolenic",181.410714285714,0.26647342062027
+"parent123","South Apulia",8,"stearic","linolenic",5.78571428571429,0.0121412428601993
+"parent123","South Apulia",8,"oleic","linolenic",-2339.25,-0.444485198047144
+"parent123","South Apulia",8,"linoleic","linolenic",1054.28571428571,0.334822535477634
+"parent123","South Apulia",8,"linolenic","linolenic",71.2678571428571,0.423741496150356
+"parent123","South Apulia",8,"palmitic","arachidic",1335.60714285714,0.359601644575813
+"parent123","South Apulia",8,"palmitoleic","arachidic",260.892857142857,0.2255953190836
+"parent123","South Apulia",8,"stearic","arachidic",131.285714285714,0.162181221185692
+"parent123","South Apulia",8,"oleic","arachidic",-3212.5,-0.359336003119342
+"parent123","South Apulia",8,"linoleic","arachidic",1333.28571428571,0.249262253215815
+"parent123","South Apulia",8,"linolenic","arachidic",75.6071428571429,0.264634860373567
+"parent123","South Apulia",8,"arachidic","arachidic",113.071428571429,0.232977530464654
+"parent123","South Apulia",8,"palmitic","eicosenoic",112.357142857143,0.0473215285771221
+"parent123","South Apulia",8,"palmitoleic","eicosenoic",59.0714285714286,0.0799025262855215
+"parent123","South Apulia",8,"stearic","eicosenoic",2.57142857142857,0.00496904238835765
+"parent123","South Apulia",8,"oleic","eicosenoic",-471.857142857143,-0.0825625830375508
+"parent123","South Apulia",8,"linoleic","eicosenoic",214.285714285714,0.0626673963390259
+"parent123","South Apulia",8,"linolenic","eicosenoic",12.9285714285714,0.0707864132784234
+"parent123","South Apulia",8,"arachidic","eicosenoic",18.1428571428571,0.0584765821273289
+"parent123","South Apulia",8,"eicosenoic","eicosenoic",13.4285714285714,0.0677050799091778
+"parent123","Sicily",35,"palmitic","palmitic",31273.6084033613,1.10027870582961
+"parent123","Sicily",35,"palmitic","palmitoleic",6593.01344537815,0.744961166905086
+"parent123","Sicily",35,"palmitoleic","palmitoleic",1819.14621848739,0.660149411010568
+"parent123","Sicily",35,"palmitic","stearic",-2720.26806722689,-0.439113284710777
+"parent123","Sicily",35,"palmitoleic","stearic",-912.49243697479,-0.473063134798763
+"parent123","Sicily",35,"stearic","stearic",2136.72605042017,1.58253701302483
+"parent123","Sicily",35,"palmitic","oleic",-53465.5378151261,-0.781471806201887
+"parent123","Sicily",35,"palmitoleic","oleic",-12508.525210084,-0.5871789008212
+"parent123","Sicily",35,"stearic","oleic",5474.96218487395,0.367164477164359
+"parent123","Sicily",35,"oleic","oleic",112269.596638655,0.681735951232144
+"parent123","Sicily",35,"palmitic","linoleic",15641.0025210084,0.382102302473113
+"parent123","Sicily",35,"palmitoleic","linoleic",4187.85462184874,0.328572812105925
+"parent123","Sicily",35,"stearic","linoleic",-3883.9268907563,-0.435337695168305
+"parent123","Sicily",35,"oleic","linoleic",-44408.2731092437,-0.450706284896761
+"parent123","Sicily",35,"linoleic","linoleic",25705.5260504202,0.436045610556559
+"parent123","Sicily",35,"palmitic","linolenic",-330.419327731092,-0.151123306716699
+"parent123","Sicily",35,"palmitoleic","linolenic",-94.8579831932773,-0.139336484915892
+"parent123","Sicily",35,"stearic","linolenic",161.045378151261,0.337951539099497
+"parent123","Sicily",35,"oleic","linolenic",522.525210084034,0.0992859769109019
+"parent123","Sicily",35,"linoleic","linolenic",-277.225210084034,-0.088041833898454
+"parent123","Sicily",35,"linolenic","linolenic",19.0285714285714,0.113139297994943
+"parent123","Sicily",35,"palmitic","arachidic",1416.01428571429,0.381250630927606
+"parent123","Sicily",35,"palmitoleic","arachidic",364.931092436975,0.315557685800368
+"parent123","Sicily",35,"stearic","arachidic",-254.468067226891,-0.314352114547702
+"parent123","Sicily",35,"oleic","arachidic",-2765.92016806723,-0.309383563623488
+"parent123","Sicily",35,"linoleic","arachidic",991.549579831933,0.185373532316374
+"parent123","Sicily",35,"linolenic","arachidic",-16.9134453781513,-0.0591992646057272
+"parent123","Sicily",35,"arachidic","arachidic",129.231932773109,0.266275370666547
+"parent123","Sicily",35,"palmitic","eicosenoic",-541.363025210084,-0.228006206073152
+"parent123","Sicily",35,"palmitoleic","eicosenoic",-72.8890756302521,-0.0985928632897583
+"parent123","Sicily",35,"stearic","eicosenoic",-3.85126050420168,-0.00744219649210555
+"parent123","Sicily",35,"oleic","eicosenoic",574.121848739496,0.100456215462182
+"parent123","Sicily",35,"linoleic","eicosenoic",-51.5453781512605,-0.0150743349962334
+"parent123","Sicily",35,"linolenic","eicosenoic",7.19495798319328,0.0393937777373975
+"parent123","Sicily",35,"arachidic","eicosenoic",4.38991596638656,0.0141492202423884
+"parent123","Sicily",35,"eicosenoic","eicosenoic",63.4168067226891,0.3197391464597

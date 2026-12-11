@@ -1,0 +1,4 @@
+"variant","gate_mean","gate_sd","prior_row_probability"
+"gate_dense",0.8,0.5,0.237137175383665
+"main",1.28,0.5,0.126132168410764
+"gate_sparse",1.8,0.5,0.0537023181651269

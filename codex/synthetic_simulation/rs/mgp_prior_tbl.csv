@@ -1,0 +1,4 @@
+"variant","shape","rate","expected_slab_variance_ratio_next_over_current"
+"mgp_weak",2.1,1,0.489891063102762
+"main",3.1,1,0.390454202125645
+"mgp_strong",4.1,1,0.304873756795983

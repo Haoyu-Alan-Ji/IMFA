@@ -1,0 +1,116 @@
+"condition","variant","p","G_mode","prob_Gmode","minG","maxG","initARI","trainARI","testARI","mean_logpred","occupancy","q_modes","Q","Pr_q_at_bound","mean_alpha","mean_d","slice_max","slice_cap_fraction","elapsed","peak_mb","mean_active_minus_modal_score","max_tail_logscore_bound","raw_warning"
+"B12","chain2",12,3,1,3,3,0.104984591612879,0.974893240857705,0.89817039364258,-22.8752081648884,"40/41/39","3/3/3",3,0.996666666666667,0.223957966386477,0.18231994255726,41,0,9.91,160.35546875,-0.00574278639954452,1.16329839983109e-07,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"B12","main",12,3,1,3,3,0.104984591612879,0.950438376352239,0.89817039364258,-22.7538806826543,"38/40/42","3/3/3",3,0.995,0.274634761438814,0.154871552930445,39,0,8.17,163.03125,-0.00596656710713421,1.03933999184846e-08,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"B20","main",20,3,0.78,3,5,0.104112102087203,0.528931394384034,0.559652928416486,-38.2240361856715,"18/51/51","3/3/3",3,1,0.352695776033901,0.132285142151338,39,0,11.03,179.0625,0.326438015199428,6.00522938043468e-08,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"B40","main",40,5,1,5,5,0.0851136209008028,0.644482518144797,0.794168425091118,-66.2057521599879,"43/31/18/12/16","4/4/4/4/4",4,0.882,0.3777539382402,0.171403112139398,38,0,19.5,261.5859375,-0.00935890024850773,0,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 4
+"
+"B60","chain2",60,5,1,5,5,0.0038109441923384,0.00183590570728824,0,-99.1144312148047,"1/4/1/1/113","5/5/5/5/3",5,0.635,-0.0530735834320988,0.504581784486306,32,0,27.09,438.984375,-0.0154324459780601,0,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 5
+ / Estimate of Q is greater than the number of observations in one or more clusters:
+Consider setting 'forceQg' to TRUE
+"
+"B60","main",60,5,1,5,5,0.0038109441923384,0.00642260757867691,0,-99.5883334719796,"111/1/1/6/1","3/5/5/5/5",5,0.62,-0.130826976369115,0.544145635332128,41,0,25.33,370.2578125,-0.0145888146683191,0,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 5
+ / Estimate of Q is greater than the number of observations in one or more clusters:
+Consider setting 'forceQg' to TRUE
+"
+"B100","main",100,5,1,5,5,-0.000416719511532217,-0.000416719511532217,0,-156.088296138223,"116/1/1/1/1","2/5/5/5/5",5,0.605,-0.282834209377195,0.687703287227556,36,0,41,419.65625,-0.0166448614209476,0,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 5
+ / Estimate of Q is greater than the number of observations in one or more clusters:
+Consider setting 'forceQg' to TRUE
+"
+"B120","main",120,5,1,5,5,0.101001806536377,0.0527558030155296,0,-187.481601423676,"77/12/9/10/12","2/5/5/5/5",5,0.803,0.414844152587532,0.155059115490183,44,0,47.81,347.5390625,-0.00885577521981134,0,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 5
+"
+"B240","chain2",240,5,1,5,5,0.0819989341905405,0.0324916261880925,0,-357.901566522257,"76/13/10/9/12","2/5/5/5/5",5,0.8,0.438705997355588,0.144535195075978,40,0,116.99,632.078125,-0.00737803539051735,0,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 5
+"
+"B240","main",240,5,1,5,5,0.0819989341905405,0.0455258323251333,0,-358.449450570831,"75/11/11/11/12","2/5/5/5/5",5,0.808,0.51823444371481,0.124475126518779,34,0,115.87,646.79296875,-0.00695986064323317,0,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 5
+"
+"A","main",6,3,0.705,3,6,0.341778957531675,0.950104288793161,1,-14.7653437485433,"40/39/41","2/2/2",2,1,0.287839604694609,0.173931147873713,37,0,8,145.9921875,-0.158942838454636,0.00113551439547876,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 2
+"
+"C","main",18,3,1,3,3,0.121510757561363,0.950438376352239,0.89817039364258,-32.283971243822,"40/38/42","3/3/3",3,0.995,0.272928992840057,0.152464230339898,43,0,10.52,178.42578125,-0.00635808997833263,1.24344978758018e-12,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"private075","main",12,3,1,3,3,0.104984591612879,0.924729173950524,0.89817039364258,-22.6063927086475,"38/39/43","3/3/3",3,0.998333333333333,0.297541668264606,0.148136083616661,44,0,9.73,161.21875,-0.00559761882171751,2.65153445866417e-08,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"private050","main",12,4,1,4,4,0.0888578240012993,0.557521413705842,0.528756618586818,-23.615324162219,"53/39/9/19","3/3/3/3",3,0.9575,0.414358908247141,0.134066888330831,35,0,9.3,166.33984375,-0.00630226060766113,2.86997646981035e-07,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"private025","main",12,4,1,4,4,0.109952617786418,0.335849602020453,0.485869756011936,-23.4619770504261,"37/65/12/6","3/3/3/3",3,0.93375,0.341243065827228,0.159712214853858,36,0,9.17,164.5546875,-0.00732979388149495,1.42943648313576e-05,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"snr2","main",12,3,0.92,3,4,0.0529618523183433,0.831244441714449,0.89817039364258,-26.1653678214014,"39/41/40","3/3/3",3,1,0.290392411401633,0.133148560581786,45,0,8.98,157.70703125,-0.0279351030787141,1.60937002391393e-06,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"snr4","main",12,5,1,5,5,0.111120949935302,0.427836789066777,0.597298839642382,-30.5035305306721,"20/50/41/3/6","3/3/3/3/3",3,0.947,0.425090198888706,0.153011138140535,34,0,10.1,170.0078125,-0.00854072807518342,0.00160243252048531,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+ / Estimate of Q is greater than the number of observations in one or more clusters:
+Consider setting 'forceQg' to TRUE
+"
+"imb75","main",12,4,1,4,4,0.161663725129749,0.8984855850815,0.772137085539147,-22.8449414548377,"62/8/37/13","3/3/3/3",3,0.99375,0.337613452732575,0.159498579237696,37,0,9.01,165.45703125,-0.00722065746748749,4.51147137425778e-08,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"imb100","main",12,4,0.95,4,5,0.0443841862473563,0.859846745067458,0.903385474505822,-23.0768842852138,"2/36/81/1","3/3/3/3",3,0.951315789473684,0.229556094392212,0.255526609957877,38,0,9.24,175.3125,-0.0147363885188139,4.1217658818347,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+ / Estimate of Q is greater than the number of observations in one or more clusters:
+Consider setting 'forceQg' to TRUE
+"
+"hetero","main",12,3,1,3,3,0.141783134478805,0.854492156213624,0.89817039364258,-22.6396340289065,"40/38/42","3/3/3",3,0.991666666666667,0.263746929322457,0.127998470871341,36,0,8.62,163.171875,-0.00516837178036411,4.82711968174954e-08,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+"
+"composite","main",240,5,1,5,5,0.0140725507852917,-0.0118244061165396,0,-438.810154191108,"77/14/11/9/9","3/5/5/5/5",5,0.82,0.400511142126421,0.168753427910602,36,0,118.3,628.703125,-0.00887322210366506,0,"'trunc.G' is large: this may lead to memory capacity issues
+ / 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 5
+"

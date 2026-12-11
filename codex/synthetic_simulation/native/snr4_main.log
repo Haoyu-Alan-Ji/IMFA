@@ -1,0 +1,29 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+Tracing function ".gibbs_IMIFA" in package "namespace:IMIFA"
+[1] ".gibbs_IMIFA"
+Warning: 'trunc.G' is large: this may lead to memory capacity issues
+
+
+
+Warning: 
+Q has exceeded initial number of loadings columns since burnin:
+consider increasing 'range.Q' from 3
+
+Total :
+   user  system elapsed 
+   8.10    0.50    8.91 
+
+Initialisation :
+   user  system elapsed 
+   0.02    0.00    0.02 
+
+Warning: Estimate of Q is greater than the number of observations in one or more clusters:
+Consider setting 'forceQg' to TRUE
+
+The chosen IMIFA model has 5 groups with 3, 3, 3, 3 and 3 factors respectively:
+this Results_IMIFA object can be passed to plot(...)
+DONE snr4 main G 5 q 3 3 3 3 3 timing 0.14 2.93 5.97 1.06 10.1 peak MiB 170 full upper gap 0.001602433 

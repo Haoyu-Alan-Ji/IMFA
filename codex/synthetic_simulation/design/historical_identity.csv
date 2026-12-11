@@ -1,0 +1,5 @@
+"p","data_seed","archived_matrix_and_parameters_identical","previous_N_fit","current_N_fit","current_N_test","X_sha256_R_v2"
+12,3101,TRUE,150,120,30,"aff334f9622796edfd3e871e85ee2de4fff5141c3056eb94cfef36e7a1276794"
+20,3101,TRUE,150,120,30,"741df9c907d583a99898259ad4ac566f4a83832e419438f36d9ab12179d749c4"
+60,3101,TRUE,150,120,30,"01dd0921c460e18082c9692b0f9ef057e5ab2f4607a8bdf3be6cbf5e814c906e"
+240,3101,TRUE,150,120,30,"48f058b4f1f62e97b2b6ecca07a4aab46b02dbaf34e651ed14c34ae1ccd04d15"

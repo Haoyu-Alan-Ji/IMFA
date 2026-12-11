@@ -1,0 +1,6 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+B12 mgp_strong trained G=3, mean test log score -22.53640, 22.0s, peak 190.0MB

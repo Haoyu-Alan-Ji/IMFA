@@ -74,3 +74,11 @@ IMIFA 2.1.0 按论文配置独立运行 50,000 次，572 个 MAP 标签经重排
 ## Olive 终末后处理 · 2026-12-09
 
 同一 K=6 后验在五档 PIP 下均有七个主要簇保留跨半链支持。两个零支持微簇对七个父簇的 14 次单高斯投影都损失局部拟合。保留原分区的 Area/Region/地理 Group4 ARI 为 .5270/.8433/.5748。两个首选并法同时实施后为 .5313/.8387/.5794，仅作反事实。本轮复用了现有链。[最终判断及逐样本输出](olive_paper_benchmark/POSTPROCESSING.md)
+
+## Olive C6 的地区分辨率 · 2026-12-09
+
+对七个主要成分的 569 份油逐区核对，只有 C6 同时承接三个地区的多数样本。Sicily 和 North Apulia 在九区 36 对中 pooled Mahalanobis 距离最近，在 C6 内仍有 .923 的留一 LDA 平衡准确率。盲局部有限 G=2 的完整数据两条短链均给出 29/94 的划分，但四个留出折的预测均弱于 G=1，123 份合计损失 72.46 nats；仅看这两个地区的 60 份也损失 33.53。全局原生 IMIFA 同样合并这对地区。[主要成分诊断与预测明细](OLIVE_MAJOR_CLUSTER_MERGE_DIAGNOSIS.md)
+
+## Synthetic simulation 诊断 · 2026-12-10
+
+在同一数据 seed 3101、分层 120/30 的拆分上完成 18 个条件、61 次拟合。干净 Candidate B 的 Native/RS 训练 ARI 为 .950/.975，RS 支持 F1 为 1。p=60 时 Native/RS 留出 ARI 为 0/.898，噪声载荷能量占比为 .198/.003。p=240 的 RS 主分区为 40/38/40/1/1，固定 seed 改用未投影 HC 时训练 ARI 从 .902 降至 .012。复合条件下两法都将全部 30 个测试样本分入同一组，而已知真参数的测试 ARI 为 .787。[导师报告](RS_IMIFA_SYNTHETIC_SIMULATION_REPORT.html) · [逐项数值与配置](synthetic_simulation/README.md)

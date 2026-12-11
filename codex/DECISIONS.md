@@ -33,3 +33,11 @@ Olive 的原生 IMIFA 参照采用 Murphy、Viroli 与 Gormley 的论文设置�
 ## Olive 的科学分辨率 · 2026-12-09
 
 按用户确定的口径，PIP 阈值只定义报告的行支持；父簇用拟合化学分布选择，Area、Region 及地理 Group4 在选择完成后才用于评价。整体 3、4、9 簇解释须同时得到预测相容性与现实结构支持。本轮保留原始 learned-PYP 分区，所有合并在仓库内标为反事实。[后处理证据](olive_paper_benchmark/POSTPROCESSING.md)
+
+## Olive 的容量诊断与方法取舍 · 2026-12-09
+
+用户指定仅检查已保存的 K=6 后验谱和残差，八变量的实际入口上限为七列，本轮不新增容量拟合。当地理标签可判别而无标签两组拟合未改善留出预测，且原生 IMIFA 也合并同一对地区，保留当前 RS-IMIFA。此次没有启动新的局部分裂转移或 Candidate B 保护性测试。[方法决定及依据](OLIVE_MAJOR_CLUSTER_MERGE_DIAGNOSIS.md)
+
+## 合成模拟的比较口径 · 2026-12-10
+
+按本轮用户决定，每个条件固定一个数据实现，按真类分别留出 20%，训练和模型选择只使用训练观测。主路径用 Candidate B 从 p=12 延至 p=120（等于训练样本数）和 p=240（训练样本数的两倍）。比较原包 IMIFA 和现行 RS-IMIFA，各保留自身配置；结构行选择以 PIP ≥ .5 评价，PYP 保持学习。独立链与有条件追加的起点用于诊断同一批观测。此次证据用于导师讨论，正式重复研究的设计仍待决定。[实验设计](RS_IMIFA_SYNTHETIC_SIMULATION_REPORT.html#s1)

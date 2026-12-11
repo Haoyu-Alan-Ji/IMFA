@@ -1,0 +1,4 @@
+"condition","seed_main","seed_second","init_ARI","held_children_main","held_children_second","representative_ARI","mean_abs_PSM_difference","PSM_rms","same_modal_G","mean_logpred_difference_main_minus_second"
+"B12",700,1700,1,3,3,0.974904223525838,0.00504901960784314,0.013196691292306,TRUE,0.121327482234083
+"B60",700,1700,1,1,1,0.855863921217547,0.0284607843137255,0.159812609102071,TRUE,-0.4739022571749
+"B240",700,1700,1,1,1,0.737384603536739,0.130263305322129,0.333144407244713,TRUE,-0.54788404857429

@@ -1,0 +1,21 @@
+"partition","region","n","lower_oleic","higher_oleic"
+"full_c1","Calabria",55,55,0
+"full_c1","North Apulia",25,2,23
+"full_c1","Sicily",35,29,6
+"full_c1","South Apulia",8,8,0
+"full_c2","Calabria",55,55,0
+"full_c2","North Apulia",25,2,23
+"full_c2","Sicily",35,29,6
+"full_c2","South Apulia",8,8,0
+"pooled_heldout","Calabria",55,55,0
+"pooled_heldout","North Apulia",25,1,24
+"pooled_heldout","Sicily",35,21,14
+"pooled_heldout","South Apulia",8,8,0
+"heldout_c1","Calabria",55,55,0
+"heldout_c1","North Apulia",25,4,21
+"heldout_c1","Sicily",35,21,14
+"heldout_c1","South Apulia",8,8,0
+"heldout_c2","Calabria",55,55,0
+"heldout_c2","North Apulia",25,1,24
+"heldout_c2","Sicily",35,20,15
+"heldout_c2","South Apulia",8,8,0
