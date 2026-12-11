@@ -1,17 +1,17 @@
-# IMFA / RS-IMIFA 项目协作
+# Working on IMFA / RS-IMIFA
 
-## 科研讨论与执行
+## Research discussion and implementation
 
-- ChatGPT Chat 用于开放科研讨论、数学探索、灵感发展、结果解释和研究方向决策。Codex 按已授权的范围实现代码与实验、排查问题、做数值验证，并维护仓库文档。尚未成熟的灵感留在研究讨论中，明确假设、数学困难与讨论停点。
-- 解释模型时，把公式对应到实际函数、参数、默认值和代码路径。说明改变参数会影响什么，并引用相应的数值证据。分别说明目标分布、实际转移和实验表现。遇到版本冲突时保留来源，等待用户决定研究方向。
-- 项目入口在 [codex/PROJECT.md](codex/PROJECT.md)。当前实现和已有结果以对应版本的本地证据为准。研究动机、用户决策和待研究思想参见 [原始研究记忆](codex/PROJECT_MEMORY.md) 及 [研究决策](codex/DECISIONS.md)。
-- 项目的文档交付目录为 `E:/positron/IMFA/codex/`。Codex 核对来源后直接更新常规工作记录、研究状态和知识文档，无需用户逐次核验。若会话在另一个 Git 工作树，先核对交付路径。保留原始研究记忆快照。需要改变研究方向的决定由用户作出。
-- 当前论文围绕 Row-Sparse IMIFA 的簇特异性 loading 行选择组织已有证据。原生 IMIFA 的稀疏边界由包内 `method="IMIFA"` 标定。有限 MIFA / RS-MIFA 实验保留其实际名称和辅助诊断用途。V6、V7 及相关采样器探索用于历史诊断和局限说明。采样器重构是本论文完成后的独立研究。按 [最终范围决定](codex/DECISIONS.md) 维护论文记录。
+- Use ChatGPT Chat for open research discussions, mathematical exploration, developing ideas, interpreting results and choosing research directions. Codex implements authorized code and experiments, debugs, checks numerical results and maintains the repository. Keep exploratory ideas in the discussion and record their assumptions, mathematical difficulties and open questions.
+- Connect model equations to actual functions, arguments, defaults and code paths. Explain the effect of each relevant parameter and cite numerical evidence. Distinguish the target distribution, the implemented transitions and observed experimental behavior. If versions disagree, record the sources and leave decisions about research direction to the user.
+- Use the code and outputs from the applicable local version to establish what was implemented or observed. Use the project memory and decisions for motivation, prior choices and ideas awaiting investigation. [Project overview](codex/PROJECT.md) · [Research memory](codex/PROJECT_MEMORY.md) · [Decisions](codex/DECISIONS.md)
+- Deliver project files to the user's main working tree at `E:/positron/IMFA/`. If the session uses another Git worktree, verify the delivery path first. Keep long-term research records in `codex/`. The current simulation's design, data, fits, tables, figures and report belong in `test/synthetic_simulation/`, with the approved HTML at the root of that experiment directory. Put subsequent experiments under `test/<experiment-name>/` and use each directory's README to record progress and identify scripts and results. Check sources and update routine work records directly. The user decides changes of research direction. The original memory snapshot remains in Git. [Simulation directory](test/synthetic_simulation/README.md)
+- Organize the paper around cluster-specific loading-row selection in RS-IMIFA. Assess the range of sparsity over which native IMIFA recovers partitions using the package's `method="IMIFA"`. Identify finite MIFA and finite RS-MIFA by their actual names when citing them as supporting comparisons. Use V6, V7 and related sampler investigations for historical diagnostics and limitations. Sampler redesign belongs to a separate study after the paper. [Paper scope](codex/DECISIONS.md)
 
-## 代码、实验与写作
+## Code, experiments and writing
 
-- 使用任务指定的实际代码基线。保持 R 代码简洁可读，沿用现有逻辑，减少不必要的 helper、防御式包装和过度换行。模型目标、跨簇共享约束与研究主线的改动须有用户授权。
-- 模拟从完整科学 DGP 出发，通过明确的控制条件隔离机制。区分均值、协方差与残差方差的分簇信息。可用固定 z/ψ 的对照先检查 selection，再研究联合 clustering。真值仅用于评估，明确标注 oracle 对照的已知信息。
-- 实验记录代码版本、DGP、seed、参数和输出位置。需要泛化证据时使用独立数据或独立 seed，区分训练和测试。需要评价采样时查看独立链及标签不变的分区诊断，结合占据簇数、第二大簇规模、R-hat、ESS 和 PSM 解读。真实数据的 PIP 描述拟合下的行活动；真实支持未知。
-- 执行前查已有输出、日志、进程及 checkpoint，保留成功和失败记录。已完成的工作从已有结果读取。高成本计算、重跑、提交、Push、修改远程仓库及对外上传按用户授权执行。
-- 按数学草稿的风格写方法与结果。保留解释结论所需的参数、表图和证据，删去冗余展示列。技术沟通直接简洁，常规工作使用必要的检查即可。
+- Use the code baseline specified for the task. Write readable R, reuse existing logic and avoid unnecessary helpers, defensive wrappers and excessive line breaks. Obtain user authorization for changes to the model target, assumptions about sharing across clusters or research direction.
+- Start simulations from the full scientific data-generating process. Use controlled comparisons to separate the information about clustering carried by means, covariance and residual variances. A comparison with fixed allocations and residual variances can isolate selection before studying joint clustering. Reserve ground truth for evaluation and identify what each oracle comparison knows.
+- Record the code version, data-generating process, seeds, parameters and output paths. Use independent datasets or seeds for claims about generalization, and distinguish training from testing. To assess sampling, examine independent chains and label-invariant partition diagnostics. Interpret the occupied-cluster count, size of the second-largest cluster, R-hat, effective sample size and posterior similarity matrix together. With real data, a posterior inclusion probability describes fitted row activity. The true support is unknown.
+- Check existing outputs, logs, processes and checkpoints before running work. Keep records of successful and failed runs and read completed results from the archive. High-cost computation, reruns, commits, pushes, remote changes and external uploads require user authorization.
+- Write methods and results in the style of a mathematical research draft. Keep the parameters, figures, tables and evidence needed to interpret the conclusions. Remove redundant display columns. Communicate directly and limit routine checks to what the task requires.

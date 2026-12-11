@@ -1,273 +1,275 @@
 # Project Memory
 
-> IMFA / RS-IMIFA — migration snapshot, 2026-12-07. 本文件是研究记忆而非代码版本证明。证据标签：[U] 用户明确陈述或决策；[R] 历史对话报告的实验结果（未重新运行或核对原始输出）；[L] 原始文献；[D] 数学推导或解释；[H] 待验证假设/建议。未标明版本的实现均须与仓库核对。
+> **English working translation.** This is the 2026-12-07 snapshot. Dates, research priorities, historical filenames and verification gaps below refer to that snapshot. Git preserves the original wording, including chat titles. From the repository root, run `git show 4dac05f86fffdcac79a3648ebb991ff5a046d210:codex/PROJECT_MEMORY.md` (blob `547053d8e3e3a0d38ee3324cc8b949282a3aaf9a`).
+
+> IMFA / RS-IMIFA — migration snapshot, 2026-12-07. This document records research history. Code versions require independent verification. Evidence labels used throughout are [U] explicit user statement or decision, [R] experimental result reported in a past conversation (no rerun or check against the original output), [L] primary literature, [D] mathematical derivation or interpretation, and [H] hypothesis or suggestion awaiting verification. Check any implementation whose version is unspecified against the repository.
 
 ## 1. Project Overview
 
-本项目由高维 Bayesian model-based clustering 出发，在 Murphy, Viroli & Gormley (2020) 的 Infinite Mixtures of Infinite Factor Analysers (IMIFA) 基础上发展 row-sparse feature selection。研究与 UMN Thierry Chekouo Tekougang 合作。长期目标是联合学习分区、簇内潜在因子维度及簇特异性相关变量，而不是先聚类再对固定结果筛变量。
+The project started with high-dimensional Bayesian model-based clustering and extends the Infinite Mixtures of Infinite Factor Analysers (IMIFA) of Murphy, Viroli & Gormley (2020) to row-sparse feature selection. The research is a collaboration with Thierry Chekouo Tekougang at UMN. The long-term goal is to learn the partition, within-cluster latent factor dimensions and cluster-specific relevant variables jointly. Selecting variables after the clustering has been fixed cannot achieve that goal.
 
-核心问题是如何同时处理三个不同的结构：未知簇数 G、簇内因子数 q_g、变量行支持 S_g。连续 MGP 收缩不等于精确变量选择；变量相关性、均值差异与协方差差异都可能提供分簇信息。项目目前最主要的障碍已经从构造稀疏先验转为高维联合后验的稳定探索。不能把高训练 ARI、单链稳定或漂亮的 PIP 当成联合模型成功的充分证据。
+The main question concerns three distinct structures: the unknown number of clusters G, the within-cluster factor counts q_g, and the variable-row supports S_g. Continuous MGP shrinkage alone does not give exact variable selection. Associations between variables, differences in means and differences in covariances can all inform clustering. The main obstacle has shifted from constructing a sparse prior to reliably exploring the high-dimensional joint posterior. High training ARI, a stable single chain or apparently convincing PIPs are each insufficient evidence that the joint model works.
 
 ## 2. Research Evolution
 
-### 2.1 原始 IMIFA 与因子维度选择（2026 年初至 3 月）
+### 2.1 Original IMIFA and factor dimension selection (early 2026 through March)
 
-最初探索如何替换 MGP 的簇内因子数选择机制。3 月 19 日用户明确区分这一目标与 feature selection；MIFA/IMIFA 是未知 q 的目标模型，MFA/IMFA 是固定 q 对照。曾提出 cumulative spike-and-slab / CUSP，用有序列活动状态替代 MGP+AGS。没有证据表明该方案成为当前主线。随后研究重心转向观测变量行稀疏。
+The initial question was how to replace the MGP mechanism for choosing the within-cluster factor count. On March 19 the user explicitly distinguished this from feature selection. MIFA/IMIFA were the target models with unknown q, and MFA/IMFA provided fixed-q comparisons. A cumulative spike-and-slab (CUSP) proposal would replace MGP+AGS with ordered column activity states. There is no evidence that this proposal became the main research direction. The focus subsequently shifted to row sparsity for the observed variables.
 
-### 2.2 Post-hoc row sparsity（4–6 月）
+### 2.2 Post-hoc row sparsity (April–June)
 
-在原始 IMIFA 拟合后，使用 `Rsparse_imifa`、`fs_RS`、`Rsparse()` 做 spike-and-slab 行选择。该方法条件于固定 `zMAP` 和 `q_g`，原始 loadings/uniquenesses 作为初值。它能解释已得到的簇，但不能让选择反过来影响分区。
+After fitting the original IMIFA, the project used `Rsparse_imifa`, `fs_RS` and `Rsparse()` for spike-and-slab row selection. This method conditions on fixed `zMAP` and `q_g`, using the original loadings and uniquenesses as initial values. It can explain an existing partition, but selection cannot feed back into that partition.
 
-[R] 4 月 olive oil 早期结果：8 个变量，六簇大小 (196,42,98,61,48,127)，q=(6,3,3,4,2,6)；选择数为 (8,6,5,6,7,8)。与 IMIFA 原生 relevance/communality 的比较只能反映一致性，不能作为真实支持恢复的证明。不同簇的比较结果不一致，进一步促使使用有已知支持的模拟。
+[R] An early April olive oil analysis had 8 variables, six cluster sizes (196,42,98,61,48,127), q=(6,3,3,4,2,6) and selected-variable counts (8,6,5,6,7,8). Comparing these selections with IMIFA's native relevance/communality measures can assess agreement only. It cannot establish recovery of the true support. The comparisons differed across clusters, providing a further reason to use simulations with known supports.
 
-### 2.3 从后处理转向联合 Group-ReLU 模型（5–7 月，FS4–FS7）
+### 2.3 From post-processing to a joint Group-ReLU model (May–July, FS4–FS7)
 
-[U] 5 月提出潜变量阈值表达 $\beta_j=H_\lambda(V_j)G_t(U_j)$，及 group activation：$x_{ij}=\mu_{0j}+s_{jg}(a_{jg}+\lambda_{jg}^\top\eta_i)+\epsilon_{ijg}$。用户认为全局阈值的表达与学习是当时最有价值的思想，组结构与聚类的联系最有潜力；曾考虑从近世代数的群结构寻找数学基础，但未形成定理。不要把该灵感描述为已完成理论。
+[U] The May proposal introduced the latent threshold representation $\beta_j=H_\lambda(V_j)G_t(U_j)$ and group activation $x_{ij}=\mu_{0j}+s_{jg}(a_{jg}+\lambda_{jg}^\top\eta_i)+\epsilon_{ijg}$. The user considered the representation and learning of the global threshold the most valuable idea at the time, and saw the greatest potential in the connection between group structure and clustering. The user considered seeking a mathematical foundation in the group structures of abstract algebra. This line of thought had not yielded a theorem and should remain identified as a research idea.
 
-6 月明确要求 feature indicator 进入 allocation likelihood，且在均值分离的模拟中必须同时处理均值和 loading。有限固定 G/q 的 sparse MFA、未知 q、未知 G 是诊断层级，而不是要求最终模型退化为有限模型。
+In June the user explicitly required the feature indicator to enter the allocation likelihood and, in simulations with mean separation, selection to address both means and loadings. Sparse MFA with finite fixed G/q, models with unknown q, and models with unknown G formed a sequence of diagnostic comparisons. The final model was not required to reduce to a finite mixture.
 
-[U] FS6 曾因错误 simulation 设计付出代价：仅移动截距的所谓循序渐进实验没有真正隔离目标机制，误导开发。后续必须从完整科学 DGP 出发，再通过明确控制条件隔离机制，不得用形式化的阶段安排替代有识别力的实验。
+[U] A flawed simulation design in FS6 cost the project time. A purportedly incremental experiment that changed only the intercept failed to isolate the mechanism of interest and misdirected development. Future experiments must start with the complete scientific DGP and isolate mechanisms through explicit controls. A formally staged sequence cannot substitute for an experiment that discriminates between explanations.
 
-7 月发展 truncated hierarchical MGP slab、cluster/global threshold 模式及 ESS.GIBBS。出现不同种子下某个簇没有潜变量的问题；q=0 在模型中合法，但在真 q>0 的模拟中可能代表信号未恢复，不能直接认定为代码 bug。
+July work developed a truncated hierarchical MGP slab, cluster/global threshold modes and ESS.GIBBS. Under some seeds a cluster had no latent factors. The model permits q=0, but in a simulation with true q>0 this may mean that it failed to recover signal. The observation alone does not establish a code bug.
 
-### 2.4 FS8：因子数、初始化、门控与 warmup（7–8 月）
+### 2.4 FS8: factor counts, initialization, gating and warmup (July–August)
 
-[R] 原始 IMIFA 在真标签初始化下 ARI 仍仅 .244–.380；quadratic initialization 下最佳 MIFA ARI .438。决定保留 IMIFA 作为 baseline，而不把其分区作为 `z_init` 或 ARI gate。固定 q 对照显示 q 过估计有害但不是唯一原因。详细数值见第 5 节。
+[R] Even when initialized with the true labels, original IMIFA achieved ARI of only .244–.380. Under quadratic initialization, the best MIFA ARI was .438. The decision was to retain IMIFA as a baseline without using its partition as `z_init` or as an ARI gate. Fixed-q comparisons showed that overestimating q was harmful but explained only part of the problem. See Section 5 for the detailed values.
 
-[U] 代码基线应为优化后的 494 行模型，而非旧 1251 行 `group_sparse_mifa`。探索 sigmoid annealing 与 warmup 后保留 warmup、拒绝 annealing（历史报告）；warmup 仅冻结 allocation。此结论是该实验版本的决策，不是普遍否定退火。
+[U] The code baseline was to be the optimized 494-line model. The older 1251-line `group_sparse_mifa` was superseded. According to the historical report, after exploring sigmoid annealing and warmup the project retained warmup and rejected annealing. Only allocations were frozen during warmup. The decision applied to that experimental version and should not be generalized to all annealing methods.
 
-### 2.5 高维 nuisance 与大规模审计（11 月）
+### 2.5 High-dimensional nuisance variables and the large-scale audit (November)
 
-研究转向解释 RS-IMIFA 极端不稳定的根本原因：新增无信息变量为何破坏分区？11 月 11 日前后曾实现 learned residual pooling/NIG、mean-collapsed allocation 及组合核；随后 Astra 对 R0 与 V2–V7 进行较广泛审计。用户 11 月 14 日明确指出绕了很大一圈仍未解决不稳定性。
+The focus turned to the underlying cause of extreme RS-IMIFA instability. Why did adding uninformative variables disrupt the partition? Around November 11, learned residual pooling/NIG, mean-collapsed allocation and a combined kernel were implemented. Astra subsequently conducted a broader audit of R0 and V2–V7. On November 14 the user explicitly observed that the work had taken a long detour without resolving the instability.
 
-11 月 15 日形成新的研究取舍：保留 cluster-local Group-ReLU 模型和先验，不采用跨簇共享作为主线；接受 V6 为后续探索基线，优先后验耦合 C 与有限跨模态探索 B，暂缓 A（后验偏好错误分区）。这不是 V6 已验证成功的声明。
+On November 15 the user set new research priorities. Retain the cluster-local Group-ReLU model and prior, and keep cross-cluster sharing outside the main direction. Adopt V6 as the baseline for further exploration. Prioritize posterior coupling (C), allow limited investigation of movement between modes (B), and defer A (the posterior itself favors the wrong partition). The choice of V6 did not establish that it had succeeded.
 
-### 2.6 Olive 实际数据比较（11 月 16–20 日）
+### 2.6 Olive oil comparisons on real data (November 16–20)
 
-原始 RS-IMIFA 在 olive 数据上的 region ARI 高于 area ARI，提示必须区分粗粒度地理区域与细粒度产区。11 月 20 日形成四模型 QMD 对照：RS-MIFA、RS-IMIFA、MIFA、IMIFA。该报告生成的历史记录晚于审计，但没有证据说明它解决了高维 mixing 问题。
+Original RS-IMIFA had higher region ARI than area ARI on the olive data, underscoring the distinction between broad geographical areas and finer production regions. On November 20 a QMD compared four models: RS-MIFA, RS-IMIFA, MIFA and IMIFA. The report was recorded after the audit. There is no evidence that it resolved the high-dimensional mixing problem.
 
 ## 3. Established Research Foundation
 
-### 3.1 原始文献模型 [L]
+### 3.1 Model in the original paper [L]
 
-Murphy, K., Viroli, C., & Gormley, I. C. (2020). Infinite Mixtures of Infinite Factor Analysers. Bayesian Analysis 15(3), 937–963. DOI: 10.1214/19-BA1179. 项目附有原文 PDF。重点为 §2.1–2.4、Table 1、§4。原文中 IMFA 指无限混合、有限因子；IMIFA 才是两者均无限。项目名称 IMFA 不应造成模型术语混淆。
+Murphy, K., Viroli, C., & Gormley, I. C. (2020). Infinite Mixtures of Infinite Factor Analysers. Bayesian Analysis 15(3), 937–963. DOI: 10.1214/19-BA1179. The project includes the original PDF. Key passages are §2.1–2.4, Table 1 and §4. In the paper, IMFA denotes an infinite mixture with finitely many factors. IMIFA allows both counts to be infinite. The repository's name, IMFA, should be distinguished from the model terminology.
 
 $$x_i\mid z_i=g,\eta_i\sim N_p(\mu_g+\Lambda_g\eta_i,\Psi_g),\quad \eta_i\sim N(0,I_{q_g}),\quad \Psi_g=\operatorname{diag}(\psi_{jg}).$$
 
-积分掉因子得到 $\Sigma_g=\Lambda_g\Lambda_g^\top+\Psi_g$。PYP stick breaking：
+Integrating out the factors gives $\Sigma_g=\Lambda_g\Lambda_g^\top+\Psi_g$. The PYP stick-breaking construction is
 
 $$v_g\sim\operatorname{Beta}(1-d,\alpha+gd),\quad \pi_g=v_g\prod_{l<g}(1-v_l),\quad 0\le d<1,\ \alpha>-d.$$
 
-$d=0$ 为 DP。独立 slice sampler 使用 $\xi_g=(1-\rho)\rho^{g-1}$，$u_i\mid z_i=g\sim U(0,\xi_g)$；allocation 的权重包含 $\pi_g/\xi_g$ 和 $1(u_i<\xi_g)$。不能把 slice-active components 与 occupied clusters 混同。原文 $\rho=.75$。
+$d=0$ gives the DP. The independent slice sampler uses $\xi_g=(1-\rho)\rho^{g-1}$ and $u_i\mid z_i=g\sim U(0,\xi_g)$. Allocation weights include $\pi_g/\xi_g$ and $1(u_i<\xi_g)$. Components active under the slice bound and occupied clusters are distinct. The paper uses $\rho=.75$.
 
-MGP shape-rate 参数化：
+MGP in the shape-rate parameterization:
 
 $$\lambda_{jkg}\mid\phi,\tau,\sigma\sim N(0,(\phi_{jkg}\tau_{kg}\sigma_g)^{-1}),\quad \tau_{kg}=\prod_{h=1}^k\delta_{hg}.$$
 
 $$\phi_{jkg}\sim Ga(\nu_1,\nu_2),\quad \delta_{1g}\sim Ga(\alpha_1,\beta_1),\quad \delta_{hg}\sim Ga(\alpha_2,\beta_2),\ h\ge2.$$
 
-原文 Table 1：均值 precision .01；uniqueness prior 的 (shape, ridge hyperparameter)=(2.5,3)；local (3,2)，first column (2.1,1)，later columns (3.1,1)，cluster shrinkage (3,2)；PYP concentration hyperprior (2,4)，discount spike-and-slab (1,1,.5)。这些不是当前 RS 模型默认值。原文 AGS adaptation probability $\exp(-.1-5\times10^{-5}t)$，零邻域 .1，冗余比例 $\lfloor .7p\rfloor/p$；允许 q=0。原文讨论小簇因子过多、PYP 簇数一致性问题，并提出额外全局 shrinkage 作为未来工作。
+Table 1 of the original paper gives prior precision .01 for the mean, (shape, ridge hyperparameter)=(2.5,3) for the uniqueness prior, (3,2) for local shrinkage, (2.1,1) for the first column, (3.1,1) for later columns, and (3,2) for cluster shrinkage. The PYP concentration hyperprior is (2,4), and the discount spike-and-slab is (1,1,.5). These are the paper's values, not documented defaults of the current RS model. The paper's AGS adaptation probability is $\exp(-.1-5\times10^{-5}t)$, its neighborhood of zero is .1, and its redundancy proportion is $\lfloor .7p\rfloor/p$. It allows q=0. The paper discusses too many factors in small clusters and the consistency of the PYP cluster count. It proposes additional global shrinkage as future work.
 
-[D] $E(\delta^{-1})=\beta/(\alpha-1)$（shape>1），所以 later-column prior variance 在期望上递减要求 $\alpha_2>\beta_2+1$。这不保证每次 draw 都单调，也不保证 posterior q 正确。
+[D] $E(\delta^{-1})=\beta/(\alpha-1)$ for shape>1, so decreasing expected prior variance in later columns requires $\alpha_2>\beta_2+1$. This guarantees neither monotonicity in each draw nor correct posterior q.
 
-### 3.2 Row-sparse 扩展的数学核心
+### 3.2 Mathematical core of the row-sparse extension
 
-历史 Group-ReLU 表达可写为 $D_g=\operatorname{diag}(s_{1g},\ldots,s_{pg})$，$x_i=\mu_0+D_g(a_g+B_g\eta_i)+\epsilon_{ig}$。由此推导：
+The historical Group-ReLU representation can be written as $D_g=\operatorname{diag}(s_{1g},\ldots,s_{pg})$ and $x_i=\mu_0+D_g(a_g+B_g\eta_i)+\epsilon_{ig}$. It follows that
 
 $$m_g=\mu_0+D_ga_g,\qquad \Sigma_g=D_gB_gB_g^\top D_g+\Psi_g.$$
 
-这是对历史公式的代数整理，并非对 V6 源代码的确认。$s_{jg}=0$ 时该行均值偏移和共同因子贡献均消失，但若 $\psi_{jg}$ 仍簇特异，该变量仍可能通过 residual variance 参与分簇。因此 row support 与全部判别信息并不天然等价。需要明确 selection estimand：均值/共同因子活动，还是全部簇判别相关性。
+This is an algebraic rearrangement of the historical formula. It does not confirm the V6 source code. When $s_{jg}=0$, the mean shift and the common-factor contribution both vanish for that row. If $\psi_{jg}$ remains cluster-specific, the variable can still inform clustering through its residual variance. Row support therefore need not capture all discriminating information. The selection estimand needs to be explicit: activity in the mean or common factors, or all relevance to cluster discrimination.
 
-7 月历史 slab 版本：
+The historical July slab was
 
 $$b_{jkg}\mid\phi,\tau,\sigma,\omega\sim N(0,(\omega\phi_{jkg}\tau_{kg}\sigma_g)^{-1}).$$
 
-$\omega$ 为额外全局 shrinkage；与共享 gate、共享 nuisance 或共享簇参数并非同一概念。11 月不跨簇共享的决策下是否仍保留该参数必须查代码，不能擅自合并不同版本。
+$\omega$ is additional global shrinkage, distinct from sharing gates, nuisance parameters or cluster parameters. Check the code to determine whether the November decision against cross-cluster sharing retained this parameter. Do not silently combine versions.
 
-### 3.3 后验汇总与识别
+### 3.3 Posterior summaries and identifiability
 
-PIP 是活动事件的后验概率；若 gate 为连续 ReLU，活动事件应由其实际定义确定，不应把连续 gate 数值直接当 PIP。历史上讨论过 PIP 参与 relabel，但具体 assignment cost 和权重未恢复。标签交换与因子旋转是不同问题；PSM 对簇标签置换不变，适合先诊断分区。行支持在正交旋转下不变，但逐 loading 的解释通常不具此性质。
+A PIP is the posterior probability of an activity event. With a continuous ReLU gate, define that event from the actual gate implementation. The numeric value of a continuous gate is not itself a PIP. The project discussed using PIPs in relabeling, but the specific assignment cost and its weights were not recovered. Label switching and factor rotation are separate issues. A PSM is invariant to permutations of cluster labels and is suitable for diagnosing partitions first. Row support is invariant to orthogonal rotation. Interpretations of individual loadings generally lack that invariance.
 
-Post-hoc 输出约定（5 月）：feature-level `cluster`, `feature`, `p_inclusion`, `selected`, `mean_row_l2`；cluster summary `cluster`, `n_features`, `n_selected`, `mean_pip_selected`。不保留冗余 communality/row squared-sum 汇总列。此约定可能早于当前输出格式。
+The May post-hoc output convention specified feature-level fields `cluster`, `feature`, `p_inclusion`, `selected` and `mean_row_l2`, and cluster summaries `cluster`, `n_features`, `n_selected` and `mean_pip_selected`. Redundant communality and row squared-sum summary columns were dropped. This convention may predate the current output format.
 
 ## 4. Current Research State
 
-截至可恢复的最新记录，模型主线仍是 cluster-local RS-IMIFA；V6 是用户选择继续研究的审计分支，不是已证实稳定的最终 sampler。FS8 的 494 行实现是更早的代码基线，不能直接视为 V6。11 月 20 日四模型 olive QMD 是最新已知报告工作，未核对 Git commit。
+As of the latest records recovered for this snapshot, cluster-local RS-IMIFA remained the main direction. V6 was the audit branch the user chose to investigate further. Its stability as a final sampler had not been established. The 494-line FS8 implementation was an earlier code baseline and should not be equated with V6. The November 20 four-model olive QMD was the most recent known report work. Its Git commit had not been checked.
 
-主要困难：高维 nuisance overfitting、门控与因子/均值/分区的后验耦合、跨分区模态探索不足、q 自适应与精确行门控的冲突，以及如何判断是目标后验本身错误还是采样器未探索到目标。现有证据不足以宣布解决。
+The principal difficulties were high-dimensional nuisance overfitting, posterior coupling between the gate, factors, means and partition, insufficient exploration across partition modes, and a conflict between q adaptation and exact row gating. A further question was whether the target posterior itself favored an undesirable solution or the sampler failed to explore its target. The available evidence did not establish a resolution.
 
-[R] 7 月长任务曾在约九小时后传输超时。用户要求保留 66 initialization-screening fits、small-model posterior validation、joint parent–child split diagnostics、已完成 independent-seed validation；检查长链进程、RDS/CSV、日志，优先完成 multichain partition R-hat/PSM 与 local vs pooled spectral initialization 独立验证。当前无法确认这些文件是否仍存在或后续是否完成；不得重跑已完成任务。
+[R] A long July task hit a transfer timeout after roughly nine hours. The user asked to preserve 66 initialization-screening fits, small-model posterior validation, joint parent–child split diagnostics, and completed independent-seed validation. The user requested that the long-chain processes, RDS/CSV files and logs be checked, with priority given to completing multichain partition R-hat/PSM and independent validation of local vs pooled spectral initialization. The snapshot could not establish whether the files still existed or whether the remaining work was later completed. Completed tasks must not be rerun.
 
 ## 5. Ongoing Research Directions
 
-### 5.1 分析实验报告：RS-IMIFA 不稳定性与 V6 主线（最高优先级）
+### 5.1 Analysis of the Experiment Report: RS-IMIFA instability and the V6 direction (highest priority)
 
 #### Research Question
 
-为什么高维 RS-IMIFA 在真实信号维数不变时仍会产生极端不稳定的分区？如何在不牺牲 cluster-local 独立稀疏结构的条件下，改善联合后验探索？
+Why can high-dimensional RS-IMIFA produce extremely unstable partitions while the true signal dimension stays fixed? How can exploration of the joint posterior improve while preserving independent cluster-local sparsity?
 
 #### Motivation
 
-若增加纯噪声变量就破坏 clustering，即使 feature selection 看似成功，联合模型也不能可靠用于高维数据。需要区分统计目标与计算问题，而非无休止调先验或更换初始化。
+If adding pure noise variables destroys clustering, the joint model is unreliable in high dimensions even when feature selection appears successful. The statistical target and computational difficulties need to be distinguished. Endless prior tuning or changes of initialization cannot settle that distinction.
 
 #### Current Understanding
 
-11 月审计将问题区分为 A：后验本身偏好错误分区；B：不同分区模态之间探索不足；C：后验参数耦合。A/B/C 的完整原始定义未恢复，此处保留可确认的含义。用户选择先解决 C、有限探索 B，暂缓 A。
+The November audit distinguished three explanations. Under A the posterior itself favors an incorrect partition. B denotes insufficient exploration across partition modes. C denotes posterior coupling among parameters. The complete original definitions of A/B/C were not recovered. These are the meanings that could be confirmed. The user chose C first, a limited investigation of B, and deferred A.
 
-[R] R0 covariance-only DGP：oracle 增维最大 log-odds 变化 2.27e-13。说明在该受控真参数设置中，纯噪声不改变分类信息；不能推广为任何未知参数模型都不受维度影响。
+[R] R0 covariance-only DGP: the largest change in oracle log-odds as dimensions were added was 2.27e-13. In this controlled setting with known true parameters, the pure noise variables added no classification information. This does not establish dimension invariance for models with unknown parameters.
 
-[R] p=240 独立 nuisance 参数：训练 ARI=1，测试 ARI=.4904。独立测试对照：均值方差共享 .7664；仅共享均值 .6532；仅共享方差 .5305；均独立 .4904。支持 nuisance 参数估计导致过拟合的解释，但不意味着共享参数应成为最终模型。历史均值提议损失约 -.540541/维，235 维约 -127.0。
+[R] At p=240 with separate nuisance parameters, training ARI=1 and test ARI=.4904. In the independent test comparison, sharing both means and variances gave .7664, sharing only means gave .6532, sharing only variances gave .5305, and keeping both independent gave .4904. This supports overfitting from estimating nuisance parameters as an explanation. It does not imply that sharing should define the final model. The historical loss for the mean proposal was about -.540541 per dimension, or roughly -127.0 over 235 dimensions.
 
-[D] 若两个簇在新增变量上有完全相同的条件密度且与信号部分独立，则新增变量的 likelihood ratio 为 1，log-odds 不变。若拟合中为每簇估计独立 nuisance 参数，则该抵消不再必然成立。许多弱惩罚累加可导致 proposal acceptance 指数级下降。
+[D] If two clusters have identical conditional densities for the added variables and these variables are independent of the signal block, then the added variables contribute a likelihood ratio of 1. The log-odds are unchanged. Separate estimates of the nuisance parameters for each fitted cluster can prevent that cancellation. Accumulating many weak penalties can drive proposal acceptance down exponentially.
 
 #### Proposed Approaches
 
-审计版本映射（仅恢复部分，不补造缺失版本）：
+Only the following parts of the mapping between audit versions and methods were recovered. The missing entries remain open.
 
-| 版本 | 可恢复的核心创新 | 状态 |
+| Version | Method or main change recovered | Status |
 |---|---|---|
-| R0 | covariance-only DGP 与 oracle 对照 | 已报告诊断证据 |
-| V2 | Gaussian collapse | 未建立可信多链分区一致性 |
-| V3 | threshold interweaving / PGAS | 同上；完整 transition 未恢复 |
-| V4–V5 | 未恢复具体对应关系 | 不推测 |
-| V6 A | augmented tempering | 多链失败 |
-| V6 C | global bridge | 一例 PSM 接近但主要单簇 |
-| V7 | Count-DP / guided bridge / joint covariance | split–merge 接受率极低 |
+| R0 | Covariance-only DGP and oracle comparison | Diagnostic evidence reported |
+| V2 | Gaussian collapse | Credible multichain partition agreement not established |
+| V3 | Threshold interweaving / PGAS | Same limitation. The complete transition was not recovered |
+| V4–V5 | Specific correspondence not recovered | No attribution made |
+| V6 A | Augmented tempering | Multichain check failed |
+| V6 C | Global bridge | Close PSMs in one case, predominantly a single cluster |
+| V7 | Count-DP / guided bridge / joint covariance | Extremely low split–merge acceptance |
 
-11 月 11 日另有 learned residual pooling/NIG、mean-collapsed allocation 及组合核；与 V2–V7 的精确版本映射未知。NIG pooling 关闭旧 split–merge。局部正确性测试已报告完成，但不是完整 sampler 的全局正确性证明。
+The November 11 work also included learned residual pooling/NIG, mean-collapsed allocation and a combined kernel. Their exact correspondence to V2–V7 is unknown. NIG pooling disabled the old split–merge move. Local correctness tests were reported as complete. They do not establish global correctness of the entire sampler.
 
-[H] 后续可从条件化与边缘化的差别、gate/score/loading 的联合几何、阈值坐标的可逆重参数化理解 C。任何新 transition 必须证明或检验其目标不变性。V6 的具体 bridge/tempering 目标、辅助变量和接受率公式需从报告或代码恢复后再推导；不应凭名字重建。
+[H] Possible routes to understanding C include comparing conditioning with marginalization, examining the joint geometry of gate/score/loading parameters, and studying invertible reparameterizations of the threshold coordinates. Any new transition must be shown or tested to leave its target invariant. Recover the actual V6 bridge/tempering target, auxiliary variables and acceptance formula from the report or code before deriving further results. The names alone are insufficient to reconstruct them.
 
 #### Latest Progress
 
-[R] V2–V7 均未建立可信多链分区一致性。V6 A p60/data200：PSM RMS .4085，四链 G=3/3/3/3，FAIL；p60/data201：.5404，G=1/1/1/2，FAIL。V6 C p60/data201：PSM RMS .008335，但主要单簇，不能据此证明正确探索。V7 208 次仅一次反向 merge 接受；典型 split log MH≈-213.08，对应接受概率约 2.9e-93。不能把该典型值当所有提议的平均接受率。
+[R] None of V2–V7 established credible multichain partition agreement. V6 A at p60/data200 gave PSM RMS .4085 and four-chain G=3/3/3/3, FAIL. At p60/data201 it gave .5404 and G=1/1/1/2, FAIL. V6 C at p60/data201 gave PSM RMS .008335, but the chains predominantly occupied a single cluster. This cannot establish correct exploration. Across 208 V7 attempts only one reverse merge was accepted. A typical split had log MH≈-213.08, corresponding to acceptance probability about 2.9e-93. That example is not the mean acceptance rate across all proposals.
 
-[R] 11 月 11 日历史记录称正式 p150/p240 长链及 132 项实验尚未运行；后续审计是否覆盖其中部分未知。不要直接认定现在仍全部未运行，也不要直接重启。
+[R] According to the November 11 record, the formal p150/p240 long chains and 132 experiments had not yet run at that date. Whether the later audit covered any of them is unknown. Do not assume that they all remain unrun, or restart them without checking.
 
 #### Unresolved Issues
 
-- A/B/C 的相对贡献尚未分离；一致的错误单簇可能是后验目标问题，也可能是共同陷入同一模态。
-- V6 的确切目标密度、bridge 构造、温度路径、局部正确性验证及最新实现未恢复。
-- V7 split 拒绝的各 log-MH 项分解、Count-DP 的精确含义与适用范围待原文核对。
-- 是否存在能保留 cluster-local prior 且改善 C 的低复杂度 kernel？B 的有限探索能否提供真正的跨模态证据？
+- The relative contributions of A/B/C remain unresolved. Consistently obtaining an incorrect single cluster could reflect the posterior target or chains all getting trapped in the same mode.
+- The exact V6 target density, bridge construction, temperature path, local correctness checks and latest implementation were not recovered.
+- The individual log-MH terms behind V7 split rejection, the exact meaning of Count-DP and its scope require comparison with the original source.
+- Can a low-complexity kernel improve C while preserving the cluster-local prior? Can a limited investigation of B supply genuine evidence of movement between modes?
 
 #### Research Continuation
 
-[U] 保持 cluster-local Group-ReLU/模型/先验；不做跨簇共享、复杂 split–merge 或广泛先验调参；以 V6 为主线，先 C 后有限 B，暂缓 A；若 split–merge 持续拒绝则放弃。这里的优先级是研究决策，不是要求立即启动新计算。先恢复审计报告和 V6 实现，理解现有创新的数学机制及失败原因，再决定是否有必要进行小规模针对性验证。不要用单簇 PSM 一致性作为成功标准。
+[U] Retain the cluster-local Group-ReLU structure, model and prior. Exclude cross-cluster sharing, complex split–merge and broad prior tuning. Use V6 as the main direction, address C first, explore B to a limited extent and defer A. Abandon split–merge if it continues to reject. These are research priorities, not an instruction to start new computation immediately. First recover the audit report and V6 implementation to understand the mathematics of the existing changes and why they failed. Then decide whether small, targeted checks are warranted. Single-cluster PSM agreement is an inadequate success criterion.
 
-### 5.2 FS8：联合行稀疏、因子维度与门控
+### 5.2 FS8: joint row sparsity, factor dimension and gating
 
 #### Research Question
 
-精确行稀疏如何与 MGP/AGS、cluster allocation 以及 cluster-specific factor structure 共存？为什么部分簇无法恢复真因子和 active features？
+How can exact row sparsity coexist with MGP/AGS, cluster allocation and cluster-specific factor structure? Why do some clusters fail to recover their true factors and active features?
 
 #### Motivation
 
-Post-hoc `Rsparse()` 不改变 z 或 q；联合模型必须让 gate 参与分簇，并保留均值与协方差的信号。原始 IMIFA 连续 shrinkage 不能直接实现精确行选择。
+Post-hoc `Rsparse()` leaves z and q fixed. In the joint model the gate must participate in clustering, with signals in both means and covariances preserved. The original IMIFA's continuous shrinkage does not directly implement exact row selection.
 
 #### Current Understanding
 
-[R] 历史模拟配置 n=50、p=60、q=(2,2,3)、active=5、loading strengths=(2,3,4)、psi=1、seed=200；n 是每簇还是总数需查 `simfun`。另有 `simfun1(n_g,p,q_g,cluster_id,active_features=1:5,mu_active,loading_strength=.5,psi=.5,feature_names=NULL,seed=NULL)` 片段。不能将这两套默认值混用。
+[R] A historical simulation used n=50, p=60, q=(2,2,3), active=5, loading strengths=(2,3,4), psi=1 and seed=200. Check `simfun` to determine whether n was the per-cluster or total sample size. There is also a fragment `simfun1(n_g,p,q_g,cluster_id,active_features=1:5,mu_active,loading_strength=.5,psi=.5,feature_names=NULL,seed=NULL)`. Keep the defaults in that fragment separate from the settings of the historical experiment.
 
-[R] 固定 q=(2,2,3) ARI=.323–.354，高 q=.144，AGS=.231，oracle=.612。q 过估计有害但非唯一原因。exact row gate 与原 MIFA 列冗余判据不兼容：大量被 gate 关闭的行可能使有效列被误判冗余（机制解释，需核对实际判据）。collapsed MGP 仅降至约 (5,7,7)，加强先验约 (5,4,5)，未替换 494 行主模型。
+[R] With q fixed at (2,2,3), ARI was .323–.354. With high q it was .144, with AGS .231 and for the oracle .612. Overestimating q was harmful and only part of the explanation. The exact row gate conflicts with the original MIFA column-redundancy criterion. Many rows shut off by the gate may make an effective column appear redundant. This is a proposed mechanism that needs to be checked against the actual criterion. Collapsed MGP only reduced the counts to about (5,7,7), and stronger priors gave about (5,4,5). Neither replaced the 494-line main model.
 
-[D] 若 AGS 对有效 loading 的全部 p 行计数，精确零行比例可能主导列冗余统计；若对未门控 slab 计数，又可能把未参与 likelihood 的参数视为活跃。如何定义有效因子仍是问题，不能把改分母当已验证解决方案。
+[D] If AGS counts all p rows of the effective loadings, the fraction of exact zeros can dominate the column-redundancy statistic. If it counts the ungated slab, it may regard parameters outside the likelihood as active. Defining an effective factor remains an open problem. Changing the denominator has not been validated as a solution.
 
 #### Proposed Approaches
 
-历史讨论包含 fixed-z/fixed-psi selection 诊断、固定 q 与 AGS 对照、SVD/谱初始化、default/threshold 模式、cluster/global threshold、ESS.GIBBS、sigmoid annealing。用户要求检验并拒绝不成立的假设，不依赖原始 IMIFA 分区初始化。保留原始模型作为 baseline。
+Historical discussions included fixed-z/fixed-psi selection diagnostics, fixed q versus AGS, SVD/spectral initialization, default/threshold modes, cluster/global thresholds, ESS.GIBBS and sigmoid annealing. The user wanted hypotheses tested and rejected when unsupported, without relying on the original IMIFA partition for initialization. Retain the original model as a baseline.
 
 #### Latest Progress
 
-[R] warmup=350 使 ARI .2011→.2839；退火仅升至 .2974，却使 active PIP 恶化（C1 .8128→.1888，C3 .0896→.0248）。历史正式版本保留 warmup（仅冻结 allocation）而拒绝 sigmoid annealing。交付线索：`group_sparse_mifa_sigmoid.R`, `compare_indicator_sigmoid.R`, `SIGMOID_WARMUP_DIAGNOSIS.md`。这些文件未实际检查。
+[R] With warmup=350, ARI rose from .2011 to .2839. Annealing raised it only to .2974 and worsened PIPs for active rows (C1 .8128 to .1888, C3 .0896 to .0248). The historical formal version retained warmup with allocations alone frozen and rejected sigmoid annealing. Possible deliverables were `group_sparse_mifa_sigmoid.R`, `compare_indicator_sigmoid.R` and `SIGMOID_WARMUP_DIAGNOSIS.md`. These files were not inspected for the snapshot.
 
 #### Unresolved Issues
 
-当前 gate 函数精确定义、threshold prior/default、PIP relabel cost、MGP 参数与 q adaptation 逻辑、warmup 结束后的 kernel 是否与 V6 一致均需恢复。不能仅从 FS8 摘要断定当前版本。应区分真实 q=0 与误删因子；区分支持恢复、分区恢复、协方差恢复和 posterior mixing。
+The exact current gate function, threshold prior and defaults, PIP relabeling cost, MGP parameters and q adaptation logic still need to be recovered. It also remains to be established whether the post-warmup kernel matches V6. An FS8 summary alone cannot identify the current version. Distinguish true q=0 from wrongly deleting a factor, and distinguish support recovery, partition recovery, covariance recovery and posterior mixing.
 
 #### Research Continuation
 
-FS8 的价值是保留模型设计及失败诊断，而非回到旧版重复调参。后续围绕 V6 的实际 gate 和 factor representation 重新连接这些问题。用户仍对全局阈值表达与 group structure 的数学潜力感兴趣；跨簇共享限制下，历史 global threshold 模式是否保留需确认，不能擅自启用。
+FS8 preserves the model design and diagnoses of failures. It is not a reason to return to the old version and repeat tuning. Reconnect these questions to the gate and factor representation actually used in V6. The user remains interested in the mathematical potential of the global threshold representation and group structure. Whether the historical global threshold mode survives the restriction on cross-cluster sharing needs confirmation before enabling it.
 
-### 5.3 Olive oil 四模型实际数据比较
+### 5.3 Four-model comparison on the real olive oil data
 
 #### Research Question
 
-RS 模型与原始 MIFA/IMIFA 在真实数据中是否给出可解释的分区及簇特异变量选择？粗细两级真实标签下表现如何？
+Do the RS models and original MIFA/IMIFA yield interpretable partitions and cluster-specific variable selections on real data? How do they perform against known geographical labels at two resolutions?
 
 #### Motivation
 
-原始论文 olive oil 有 572 样本、8 fatty acids、3 areas 和 9 regions；不同地理层级可能对应不同合理分区，不能只看 area ARI。原文 IMIFA G=4、area ARI=.94，进一步按北部细分的四类 ARI=.994（原文 Table 2–3，非本项目复现结果）。
+The original paper's olive oil data contain 572 observations, 8 fatty acids, 3 areas and 9 regions. Different geographical resolutions may support different reasonable partitions. Area ARI alone is insufficient. The paper reports IMIFA G=4 and area ARI=.94. ARI for the four-class reference that further subdivides the north was .994 (Tables 2–3 of the paper). These figures come from the paper, not from a reproduction in this project.
 
 #### Current Understanding
 
-[U/R] 11 月 16 日原始 RS-IMIFA：area ARI=.4944、region ARI=.7922、modal G=10，G=10 占 85.2%，G=11 占 14.7%。与 4 月六簇 post-hoc 结果属于不同版本，不合并。
+[U/R] On November 16 original RS-IMIFA gave area ARI=.4944, region ARI=.7922 and modal G=10. G=10 accounted for 85.2% and G=11 for 14.7%. The April post-hoc six-cluster results came from a different version. Keep the two results separate.
 
 #### Proposed Approaches
 
-四模型并列比较，固定簇数与自动簇数分开：RS-MIFA/MIFA 固定 9 components；RS-IMIFA/IMIFA 从 7 簇初始化并推断簇数。历史记录另有 K=3，含义待核对。旧超参数 `a_psi=20`, `bpsi_shape=38`, `bpsi_rate=2`，不能未经代码确认解释为原文参数或全项目默认。
+Compare the four models side by side, distinguishing fixed and inferred cluster counts. RS-MIFA/MIFA fix 9 components. RS-IMIFA/IMIFA start from 7 clusters and infer the count. A historical record also gives K=3. Its meaning still needs to be checked. The older hyperparameters were `a_psi=20`, `bpsi_shape=38` and `bpsi_rate=2`. Check the code before interpreting them as the paper's parameters or project-wide defaults.
 
 #### Latest Progress
 
-[R] 11 月 20 日已报告生成 `test/olive_four_models_visual_diagnostic.qmd`，包含文献背景、比较表、PCA、RS PIP heatmap、四模型最终分簇图。用户要求移除 split–merge、slice ceiling 及末尾 Interpretation 等诊断输出；报告开头说明 3 Areas/9 Regions 的意义。未取得四模型完整最终数值。
+[R] A November 20 record reports that `test/olive_four_models_visual_diagnostic.qmd` had been generated. It included the literature background, a comparison table, PCA, an RS PIP heatmap and plots of the final partitions for the four models. The user requested removal of the split–merge output, slice ceiling and final Interpretation section, among other diagnostic output. The report was to open by explaining 3 Areas/9 Regions. Complete final numerical results for all four models were not obtained.
 
 #### Unresolved Issues
 
-QMD 是否实际完整运行、各模型的 seed/预处理/链长、固定 9 与 K=3 的关系、四模型最终 ARI/PIP 与 posterior uncertainty 尚未核对。真实数据无已知 feature support，不应以 PIP 热图证明选择正确。
+The snapshot did not establish whether the entire QMD had run, the seeds, preprocessing and chain lengths for each model, the relation between the fixed 9 and K=3, or the four models' final ARIs, PIPs and posterior uncertainty. Real data have no known feature support here, so a PIP heatmap cannot establish correct selection.
 
 #### Research Continuation
 
-先核对报告及缓存结果；保留简洁的真实数据比较，不把它当成 V6 mixing 已解决的证据。若后续需要多链诊断，应作为科学验证与展示报告的不同任务处理。
+First check the report and cached results. Retain a concise real-data comparison and avoid treating it as evidence that V6 mixing has been resolved. If multichain diagnostics are needed later, distinguish the scientific validation work from the task of presenting the comparison.
 
 ## 6. Important Research Decisions
 
-- 联合学习而非固定 zMAP/q 后处理；均值与 loading 均需纳入选择结构。[U]
-- 区分列因子选择与行变量选择；MGP 连续收缩不等于 exact sparsity。[L/U]
-- 不用失败的 IMIFA baseline 作为 z_init 或 ARI gate；保留其对照价值。[R/U]
-- 保留 warmup，历史 sigmoid annealing 因 PIP 损害未采纳；不要无证据重复该实验。[R]
-- V6 为研究基线，C/B 优先，A 暂缓；cluster-local 独立结构为当前硬约束，禁止擅自改为共享 nuisance 主模型。[U]
-- split–merge 持续拒绝则放弃；不要因为提议复杂就认定创新有效。[U]
-- 不把 q 过估计视为唯一病因，不把 PSM 接近或训练 ARI=1 当成功。[R/D]
-- 不重复已完成实验；先查存档、进程和 checkpoint，再继续未完成工作。[U]
-- simulation 必须从完整科学问题出发；仅移动截距的错误分阶段设计不得重演。[U]
+- Learn jointly rather than conditioning post-processing on fixed zMAP/q. The selection structure must cover both means and loadings. [U]
+- Distinguish factor selection by column from variable selection by row. Continuous MGP shrinkage does not yield exact sparsity. [L/U]
+- Retain the failed IMIFA baseline for comparison. Do not use its partition as z_init or as an ARI gate. [R/U]
+- Retain warmup. The historical sigmoid annealing experiment was rejected because it harmed PIPs. Do not repeat it without new evidence. [R]
+- V6 is the research baseline at this point in the history. Prioritize C/B and defer A. The independent cluster-local structure is a firm constraint. Do not unilaterally replace the main model with one that shares nuisance parameters. [U]
+- Abandon split–merge if its proposals are consistently rejected. The complexity of a proposal is no evidence of its effectiveness as an innovation. [U]
+- Overestimating q is not the sole cause. Similar PSMs or training ARI=1 do not establish success. [R/D]
+- Do not repeat completed experiments. Inspect archives, processes and checkpoints before continuing unfinished work. [U]
+- Begin simulations with the full scientific question. Do not repeat the flawed staged design that shifted only the intercept. [U]
 
 ## 7. User Research Preferences
 
-Chat 用于开放数学讨论、理论探索、研究灵感、方法创新及结果解释；Codex 承担实现、实验与仓库维护。不要自动把每个数学讨论转成工程计划。允许保留未成熟的想法，明确其假设与潜在数学困难。
+Chat is for open mathematical discussion, theoretical exploration, research ideas, methodological innovation and interpretation of results. Codex handles implementation, experiments and repository maintenance. Do not automatically turn every mathematical discussion into an engineering plan. Leave room for early ideas and state their assumptions and potential mathematical difficulties.
 
-解释模型时不仅给公式，还要对应实际函数头参数、当前默认值、增减影响、代码路径和数值证据；未知默认值必须标未知。区分数学目标、实际 transition、实验表现。对于代码要求简洁可读、少 helper/安全函数、避免过度换行；以真实 494 行优化版本为历史基线而不是恢复旧 1251 行版本。不要为形式化的防御式编程牺牲核心逻辑。
+In explaining a model, relate the formulas to the actual function arguments, current defaults, what happens when each value increases or decreases, code paths and numerical evidence. Mark unknown defaults as unknown. Distinguish the mathematical target, the transition actually implemented and experimental behavior. Keep code concise and readable, with few helpers or safety wrappers and without excessive line breaks. Use the actual optimized 494-line implementation as the historical baseline rather than resurrecting the old 1251-line version. Keep the central logic clear when writing defensive code.
 
-实验设计应有可识别的机制对照、已知真值、独立 seed、训练/测试区分、多链分区诊断；优先检查已有结果而非盲目扩大网格。用户曾要求固定 z/psi 先隔离 selection，再研究联合 clustering。报告保留科学必要的表图和参数说明，删除无关冗余列及展示型诊断。论文式表达应接近用户自己的数学草稿，避免繁杂堆砌。
+Design experiments with controls that distinguish mechanisms, known truth, independent seeds, separate training and test data, and multichain partition diagnostics. Check existing results before expanding a grid. The user previously asked to fix z/psi to isolate selection before studying joint clustering. Reports should retain scientifically necessary tables, figures and parameter descriptions. Remove irrelevant or redundant columns and diagnostics included solely for display. Manuscript prose should stay close to the user's mathematical drafts and avoid unnecessary detail.
 
-AI 可自主整理证据、推导条件分布、提出开放假设和诊断建议；改变模型目标、跨簇共享约束、采纳新主线、启动昂贵实验或重跑已完成实验需用户明确同意或已有授权。不得用 AI 建议替代用户决策。
+AI may independently organize evidence, derive conditional distributions, pose open hypotheses and suggest diagnostics. Changing the model target or cross-cluster sharing constraints, adopting a new research direction, launching costly experiments or rerunning completed experiments requires the user's explicit agreement or prior authorization. An AI suggestion does not replace a user decision.
 
 ## 8. Repository Reconciliation References
 
-仓库 owner/name、branch、commit、实际目录尚未取得；以下均为历史搜索线索，不是已确认存在的文件清单。
+The repository owner/name, branch, commit and actual directories had not been obtained when the snapshot was written. The following were historical search leads. Their presence had yet to be confirmed.
 
-| 线索 | 用途 |
+| Search lead | Purpose |
 |---|---|
-| `RS_IMIFA_complete_research_audit.html` | 11 月 Astra 完整审计，优先恢复；Library 中找到约 72 MB 文件，但原始字节无法授权复制，本次未读取正文 |
-| `group_sparse_mifa` | 历史模型名称；区分旧 1251 行与优化 494 行 |
-| `group_sparse_mifa_sigmoid.R` | FS8 warmup/annealing 历史交付 |
-| `compare_indicator_sigmoid.R` | 门控比较 |
-| `SIGMOID_WARMUP_DIAGNOSIS.md` | FS8 诊断报告 |
-| `test/olive_four_models_visual_diagnostic.qmd` | 11 月 20 日四模型报告 |
-| `Rsparse()`, `Rsparse_imifa`, `fs_RS` | 早期 post-hoc 选择 |
-| `simfun1`, `dominant_true_for_est_cluster`, `eval_support` | 模拟、真簇匹配、支持评价线索 |
-| `factorControl()`, `Gibbs_MIFA.R`, `Gibbs_IMIFA.R`, `FullConditionals.R` | 3 月 CUSP 提案涉及的原始包接口；不是已实现 CUSP 的证据 |
-| R0, V2–V7, V6 A, V6 C | 审计实验名称 |
-| 66 initialization-screening fits, small-model posterior validation, joint parent–child split diagnostics | 7 月 checkpoint 结果检索关键词 |
-| local vs pooled spectral initialization, partition R-hat/PSM, p150/p240, 132 experiments | 未完成或状态待核对的实验线索 |
+| `RS_IMIFA_complete_research_audit.html` | Astra's full November audit, a priority for recovery. A roughly 72 MB file was found in the Library, but copying the original bytes could not be authorized. The text was not read for this snapshot |
+| `group_sparse_mifa` | Historical model name. Distinguish the older 1251-line and optimized 494-line versions |
+| `group_sparse_mifa_sigmoid.R` | Historical FS8 warmup/annealing deliverable |
+| `compare_indicator_sigmoid.R` | Gating comparison |
+| `SIGMOID_WARMUP_DIAGNOSIS.md` | FS8 diagnostic report |
+| `test/olive_four_models_visual_diagnostic.qmd` | November 20 four-model report |
+| `Rsparse()`, `Rsparse_imifa`, `fs_RS` | Early post-hoc selection |
+| `simfun1`, `dominant_true_for_est_cluster`, `eval_support` | Leads on simulation, matching true clusters and evaluating support |
+| `factorControl()`, `Gibbs_MIFA.R`, `Gibbs_IMIFA.R`, `FullConditionals.R` | Original package interfaces involved in the March CUSP proposal. These references do not establish that CUSP was implemented |
+| R0, V2–V7, V6 A, V6 C | Audit experiment names |
+| 66 initialization-screening fits, small-model posterior validation, joint parent–child split diagnostics | Search terms for the July checkpoint results |
+| local vs pooled spectral initialization, partition R-hat/PSM, p150/p240, 132 experiments | Leads on unfinished experiments or experiments whose status needs checking |
 
-建议 Codex 先读取实际仓库状态、Git log、研究文档（如存在 `research/PROJECT.md`, `THEORY.md`, `STATE.md`, `ONGOING.md`, `DECISIONS.md`, `REPORT.md`），定位上述文件、RDS/CSV/log 与 V6 sampler，核对公式和参数默认值；确认当前 branch/commit 后更新本文件的版本信息。历史环境中的长链 R 进程不能假设仍存在。不要因找不到旧路径而自动重跑。
+The snapshot recommended that Codex first inspect the actual repository state, Git log and research documents (if present, `research/PROJECT.md`, `THEORY.md`, `STATE.md`, `ONGOING.md`, `DECISIONS.md` and `REPORT.md`). Locate the files listed above, the RDS/CSV/log outputs and the V6 sampler. Verify formulas and parameter defaults, and update the version information in this document once the branch/commit is known. Do not assume that long-running R chains from the historical environment are still active. Failure to find an old path is not grounds to rerun an experiment automatically.
 
 ## 9. Knowledge Gaps and Migration Notes
 
-本次依据：项目上下文中的 FS4–FS7 摘录、7 月 checkpoint 请求、历史记忆检索返回的 FS8 与 11 月审计摘要/用户决策，以及完整可读的 Murphy et al. (2020) 原文。原文用于确认基线模型，不用于填补自研实现。
+This snapshot drew on FS4–FS7 excerpts in the project context, the July checkpoint request, FS8 and November audit summaries and user decisions returned by historical-memory searches, and the complete readable original paper by Murphy et al. (2020). The paper was used to verify the baseline model. It cannot fill gaps in the project's own implementation.
 
-指定 Ongoing Chat「分析实验报告」已恢复关键审计数值、V2/V3/V6/V7 名称和 11 月 15 日用户决策，但未获得完整聊天逐字记录。指定 FS8 已恢复 post-hoc→联合模型、494 行版本、q 诊断、warmup/annealing、olive 四模型等多段摘要，未获得完整原始聊天。部分检索结果将不同日期归入 FS8，本文按实际内容与日期组织，不宣称精确聊天归属。
+The designated ongoing chat "Analysis of the Experiment Report" (Fenxi Shiyan Baogao) yielded key audit values, the V2/V3/V6/V7 names and the November 15 user decision. The complete transcript was not available. The designated FS8 material yielded multiple summaries covering the move from post-hoc to joint inference, the 494-line version, q diagnostics, warmup/annealing and the four olive models. The full original chat was unavailable. Some search results assigned different dates to FS8. This account follows content and dates without claiming exact attribution to particular chats.
 
-审计 HTML 已找到准确文件名，但检索返回的是嵌入式编码片段，原始字节 materialization 被拒绝，故未直接读取正文；所有审计数值均标为历史报告 [R]，未独立复核。V4/V5、V6 完整公式、FS1–FS3 细节、最新代码与实验文件、PIP relabel 算法、完整四模型结果仍是重要缺口。其他项目的 RAT/flow、临床预测、farm 等检索结果已排除，避免混入。
+The exact audit HTML filename was found, but the search returned embedded encoded fragments, and access to the original bytes was denied. The report text was therefore not read directly. All audit figures carry the historical-report label [R] and were not independently verified. Important gaps remain: V4/V5, the complete V6 formulas, FS1–FS3 details, the latest code and experiment files, the PIP relabeling algorithm, and complete four-model results. Search results from other projects on RAT/flow, clinical prediction and farm were excluded to avoid conflation.
 
-迁移后优先恢复审计 HTML 或其纯文本版本、FS8 原始聊天关键段落和真实 Git repository。若新证据与本文冲突，以用户确认和实际版本化证据为准，保留冲突来源。本文未执行任何新实验、未修改仓库、未确定最终研究方案，也未包含凭据或受限原始数据。
+After migration, prioritize recovery of the audit HTML or a plain-text version, the key passages of the original FS8 chat and the actual Git repository. When new evidence conflicts with this document, give precedence to user confirmation and actual versioned evidence, and preserve the source of the discrepancy. No new experiments, repository modifications or final research decisions were made in preparing the snapshot. It contains no credentials or restricted raw data.

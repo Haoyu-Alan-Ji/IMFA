@@ -1,44 +1,17 @@
-# 当前论文工作与后续研究
+# Open research questions
 
-## 当前论文 · 用已有证据支持簇特异性选择
+## How do the priors affect cluster-specific row selection?
 
-按 [最终范围决定](DECISIONS.md)，当前工作是整理已有 RS-IMIFA 模型与结果，以原生 IMIFA 为直接基线，写清整行 Group-ReLU gate 如何让每个推断簇拥有自己的 $S_g$。先核对候选证据的代码版本、混合类型、DGP、seed、支持定义、簇匹配规则和输出位置，再用少量可追溯的案例组织论文。
+B12 compared three settings each for the row gate, MGP shrinkage of successive columns and uniqueness (residual variance). Conditional on three occupied clusters, the posterior distributions of the active fraction were closer together than the three priors. The dense setting retained a longer right tail. This fraction averages activity over all variable–cluster pairs. Different variables and clusters can produce the same fraction.
 
-| 论文要回答的问题 | 已有证据与待核实之处 |
-|---|---|
-| 能否从已知真支持中识别活跃行？ | 固定 G 的 Group-ReLU spectral MIFA 已有结果使用真标签初始化，随后更新分区。三个簇的逐簇 F1 均为 `1.000`，ARI 为 `.5295`，三簇共用前 5 个真活跃变量。可用于说明行选择和分区准确度各回答一个问题。 [固定 G 模拟与结果](../file/RS_MIFA_methods.qmd) |
-| 能否恢复随簇变化的真支持？ | 固定几何的部分重叠候选 B 已完成三次配对，九个匹配簇均找回三个共有行和各自三个私有行。较弱信号或额外全局噪声下的选择尚未标定。见 [SimFun 设计审计](SIMFUN_DESIGN_AUDIT.md)。另有历史部分重叠或大小不等的支持设计（`geometry_partial`、`geometry_unequal`），当前可定位它们的 DGP 与配置，完整拟合输出尚未核实。已有 `strong3_G2` 报告使用三组不重叠真支持，逐簇 F1 为 `1/1/1`，这是 PYP 分支在强信号单 seed 上的历史结果。引用时标明版本、初始化和支持结构；有限模型证据单列。 [异质支持设置与历史结果](../file/RS_MIFA_methods.qmd) |
-| 相较原生 IMIFA，增加了什么？ | 配对描述 RS-IMIFA 与原生 IMIFA 的数据和配置，列出 RS-IMIFA 新增的簇内行选择输出。常规载荷收缩、有效 q、PIP 和阈值化的 $\widehat S_g$ 分别解释。Olive 已有同数据、同迭代预算的有限混合对照，先验和占据数仍有差异。 [四模型配置和对照](../test/olive_four_models.qmd) |
-| 真实数据能否展示不同的估计支持？ | Olive 用已有 RS-MIFA PIP 热图或簇特异性行表展示变量模式，ARI 与地理标签比较单列。真实支持未知。RS-IMIFA 结果如被引用，明确标为 PYP 分支。 [Olive 图表](../test/olive_four_models.html) · [结果与配置](STATE.md#olive-四模型实证) |
+It remains unclear how the three priors separately affect support and partition recovery across data realizations, with weaker cluster-specific signals or with more globally null rows. The B12 archive also lacks the draws needed to reconstruct the posterior of a single MGP increment or residual variance. [Completed prior comparison](../test/synthetic_simulation/RS_IMIFA_SYNTHETIC_SIMULATION_REPORT_EN.html#prior)
 
-模拟结果按推断簇与真簇的匹配报告逐簇 TPR、FPR、F1 或 PIP，ARI 和 occupied $G$ 单列。$G$ 与真值不等时仍能描述估计支持；只有在匹配有明确含义时才把它与真支持比较，记录无法匹配、合并或拆分的情况。案例取舍以它能支持的主张和证据完整性为准，保留影响所选结论的限制。论文先使用现有数据和输出。
+## Why do different starting points yield different partitions?
 
-## 已知局限与后续研究
+Hierarchical clustering on projected and unprojected versions of the same B240 training data led RS to markedly different final partitions. Initialization therefore affected these finite runs. We still do not know how much posterior mass the partitions carry, whether a chain can move back and forth between them, or how high-dimensional noise and parameter estimation contribute. Counts of which partition each initialization reaches cannot directly estimate posterior probabilities. [Initialization and working factor capacity](../test/synthetic_simulation/RS_IMIFA_SYNTHETIC_SIMULATION_REPORT_EN.html#diagnostics)
 
-高维 nuisance 场景中，行门、载荷、均值、残差和分区的联合后验探索可能困难。历史 V6-A、V6-C 与 V7 等实验记录见迁移时的 `7021604:file/RS_IMIFA_ASTRA_OLIVE_extended.qmd` 和[迁移报告](RECONCILIATION_REPORT.md)。这些诊断用于解释既有局限。平均场景表现、单 seed 有利案例和单簇 PSM 需按证据范围解读。
+## Paper scope and subsequent methods research
 
-本论文完成后，独立研究 MCMC/Gibbs inference 的参数分块、边缘化更新及跨模态探索。早期共同均值门、CUSP、warmup 和阈值的讨论保存在[原始研究记忆](PROJECT_MEMORY.md)。
+The paper focuses on cluster-specific loading-row selection. All 18 simulation conditions used one data seed. The replication design and the choice of examples for the paper remain open. Olive allows interpretation of fitted chemical support and geographic resolution, with unknown true support. The $K=6$ spectral and residual checks, evaluations of tiny-cluster merges and local predictive comparisons have concluded. [Research status](STATE.md)
 
-本轮历史分区调查已结束。现有初值、容量和两套已有残差先验未能稳定恢复高维分区；行选择与分区恢复继续分别报告。模型偏好与有限链混合的相对作用留给独立的推断研究。[Failure Resolution Map](FAILURE_RESOLUTION_MAP.md)
-
-在历史共享五行的压力 DGP 中，原生 IMIFA 在零噪声起点尚未建立稳定的分区恢复范围。该 DGP 作为负面基准保留；本轮未启动 constrained 或 isotropic 的比较，未把协方差约束列为当前模型的修改。[原生 IMIFA 稀疏边界](NATIVE_IMIFA_CEILING.md)
-
-每簇 50 人的固定 Candidate B 已完成 12/20/60/150/240 维配对。RS 从 p60 到 p240 仍保留三个有正确支持的主要组，但 p150/240 均多出两个组分。此前每簇 100 人的校准和历史共享五行压力实验各有独立的适用范围。高维分配中噪声打分、初始化和参数估计的影响仍未完全分离。[N=150 历史失败复评](FAILURE_REASSESSMENT_CANDIDATE_B.md)
-
-本轮 why-sparsity、四格 PYP 和 Olive 复核已结束。可以报告 RS 对噪声行共同因子能量的抑制，以及信号协方差和分区在配对数据上的优势。剪枝未能挽救已失败的原生链，拟合期间行门、初始化、先验和混合各自的因果份额仍未识别。高维固定 PYP 可改变额外组的规模，八条固定链都未达到三组。Olive 的粗粒度结果需说明采用直接三组拟合还是细组事后合并。用户提出的更稀疏模拟设计留待下一阶段讨论。[本轮证据与停止位置](WHY_SPARSITY_PYP_OLIVE.md)
-
-## Olive 原论文对照结束 · 2026-12-09
-
-工作列数由 3 放宽至 6 缓解了南部的部分拆分。Sardinia 的内陆/沿海划分在两条 RS 链间逐油相同，所选脂肪酸却随 K 改变。两个设置仍细分原论文的四组，分半的占据数也有差异。独特方差层级、行门和有限链混合的各自贡献仍待区分。现有结果作为真实数据的细分与过度拆簇局限写入讨论。历史固定三组结果只在有限 MIFA 项下引用。[本轮结论与停止位置](OLIVE_PAPER_BENCHMARK.md)
-
-## Olive 解释停点 · 2026-12-09
-
-K=6 的两个微簇没有跨阈值行支持。现有高斯预测比较、样本分配和实际地域结构均不足以支持合并，也不足以把九成分解释为九个产区。论文可报告若干主要簇的稳定化学支持，并保留微簇与过度拆分的局限。Olive 后处理至此结束。[最终报告](olive_paper_benchmark/POSTPROCESSING.md)
-
-## Olive 主要成分诊断结束 · 2026-12-09
-
-C6 的全局 K=6 有效秩众数为 4，整体协方差与拟合相容，Region 之间仍有可辨的化学差异。局部两成分没有留出预测优势，停止 targeted split 研究。原始全局链的前、后半共聚频率不同，当前证据未确定全局后验偏好与混合各自的作用。七个主要成分按地理和化学轮廓解释，两个微簇保留为既有局限。[最终停点](OLIVE_MAJOR_CLUSTER_MERGE_DIAGNOSIS.md)
-
-## Synthetic simulation 的讨论停点 · 2026-12-10
-
-在嵌套噪声路径，RS 抑制了全局空行上的载荷。p=100 仍会把两个真组并到一起，p=240 既能找到三大簇，也能在相同训练集上到达严重合并的分区。短链无法确定这些分区各占多少后验质量。复合端点的四个最优成员匹配给出 RS 支持 F1 为 .394–.455，两个方法的留出 ARI 均为 0。导师讨论应区分行支持、样本分区和后验稳定性；正式论文采用哪些条件与哪些敏感性留待讨论。[分区、预测与诊断](RS_IMIFA_SYNTHETIC_SIMULATION_REPORT.html#s6)
+The original Chat project considered a shared row gate for means and loadings, a cumulative shrinkage process for factor columns, and sampler changes involving blocking, marginalization or transitions between modes. In the current implementation, means and residual variances can inform clustering independently of the loading gate. These ideas remain in the project memory. Sampler redesign is a separate research direction after the paper. [Research memory](PROJECT_MEMORY.md) · [Scope decision](DECISIONS.md)

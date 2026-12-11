@@ -1,0 +1,35 @@
+# Native IMIFA on the synthetic data
+
+Both native IMIFA chains recovered three clusters on the clean 12-variable Candidate B training data. Training adjusted Rand index (ARI) was .950 for the main chain and .975 for the second chain. Held-out ARI was .898 for both. This establishes a baseline for the dimension comparisons.
+
+| B dimension | Modal occupied $G$ in training | Training ARI | Held-out ARI | MAP cluster sizes |
+|---:|---:|---:|---:|---|
+| 12 | 3 | .950 | .898 | 38/40/42 |
+| 20 | 3 | .529 | .560 | 18/51/51 |
+| 40 | 5 | .644 | .794 | 43/31/18/12/16 |
+| 60 | 5 | .006 | .000 | 111/1/1/6/1 |
+| 100 | 5 | −.0004 | .000 | 116/1/1/1/1 |
+| 120 | 5 | .053 | .000 | 77/12/9/10/12 |
+| 240 | 5 | .046 | .000 | 75/11/11/11/12 |
+
+Held-out ARI rose from .560 at $p=20$ to .794 at $p=40$ along this single data path. At $p=60,100,120,240$, each main chain occupied five components at every retained iteration and assigned all 30 test cases to one group. At 60 and 100 dimensions, one training cluster dominated several very small clusters. At 120 and 240 dimensions, the secondary clusters each had roughly ten observations, yet test classification still collapsed. The same training cluster count thus accompanied different allocations. The composite endpoint also had five training groups, with training ARI −.012 and test ARI 0. [Condition-level checks](native_checks.csv)
+
+The paired chains at B12, B60 and B240 used the same data and unsupervised hierarchical clustering (HC) initialization. Each chain seeded both random-number generators independently of the other chain. ARIs between the two training MAP partitions were .975, .856 and .737, respectively. Mean absolute off-diagonal differences between the posterior similarity matrices (PSMs) were .005, .028 and .130. Both B240 chains had modal $G=5$, with appreciably different co-clustering probabilities. Their collapsed test classifications document repetition across these two short chains. [Same-data chain comparisons](native_chain_agreement.csv)
+
+With progressively weaker private signals at $p=12$, training ARIs for private075, private050 and private025 were .925, .558 and .336. Held-out ARIs were .898, .529 and .486. Native IMIFA also recovered three clusters for A and C, with held-out ARIs of 1.000 and .898. At snr4, this fit recovered five groups and test ARI was .597. One setting provides limited evidence about behavior over the full range of signal-to-noise ratios. The dimension comparisons also vary the package's minimum initial factor dimension as well as the data geometry.
+
+## Fitting and scoring
+
+- **Training configuration.** The runner uses the original CRAN IMIFA 2.2.0 sampler on 120 of the 150 rows at their generating scale. It withholds all labels and the features of the 30 test cases during fitting. The calibrated setup uses internal HC, five initial groups, a slice cap of 80, free residual variances for each variable and cluster, and explicitly truncated multiplicative gamma process (MGP) increments. The Pitman–Yor process starts at $\alpha=.5$, $d=.1$, with the package's updates for both and $\kappa=0$. Each chain runs 1,200 iterations with 400 burn-in iterations, retaining every fourth subsequent iteration for 200 draws. Both R and Rfast use seed 700 for the main chain and 1700 for the second chain.
+- **Factor dimension.** The adaptive native model sets the initial $Q$ to the package lower bound, $\min(\lceil\log(p)\rceil,\lceil\log(120)\rceil)$. For $p=6,12,18,20,40,60,100,120,240$ the values are 2/3/3/3/4/5/5/5/5. The package reported attempts to exceed the initial $Q$ in multiple chains. At B12, 99.5% of component-by-draw observations at modal $G$ reached the $Q=3$ cap. The reported $q$ is the package's factor count. The effective rank of the row-sparse fit and the generating rank are separate quantities.
+- **Partition and covariance.** `zhat` is the native MAP partition conditional on the modal occupied count. `psm` uses all 200 training partitions. For each modal-$G$ draw, Hungarian matching maximizes training membership overlap with the MAP partition. `Sigma` is the posterior mean of the complete draw-specific $\Lambda\Lambda^\top+\Psi$. `common_diag` gives the posterior mean diagonal of $\Lambda\Lambda^\top$, the continuous shared variance for each row. Native IMIFA has no discrete row gate. Accordingly, `pip` is empty and the threshold and active-row traces are NA.
+- **Held-out prediction.** At each modal-$G$ draw, `test_logpred` renormalizes weights over occupied components and evaluates the Gaussian densities using each component's mean, full loadings and residual variances. It averages the predictive densities across draws before taking logs. `test_z` identifies the aligned group with the largest aggregated predictive density contribution. The training observer records only numeric model parameters. The runner reads the test features after the original sampler returns.
+- **Prior-tail sensitivity.** `test_logpred_full` uses all 200 draws and the original weights for every instantiated active component. It keeps track of uninstantiated tail mass and gives a lower bound before that residual contribution. `test_logpred_full_upper` bounds the remaining density using the maximum density of the native Gaussian mean prior. For individual imb100 cases, the bounds differ by as much as 4.12 nats. Comparisons between methods use the primary occupied-component predictive score.
+- **Within-chain diagnostics.** The package's stored `ll.store` is a training diagnostic. With several active components it is derived from the slice-restricted allocation log probabilities. `loading_energy` sums squared loadings over every entry of $\Lambda$ in all occupied components at each draw. Each method uses its own within-chain traces for effective sample size (ESS). Cross-method predictions use the common held-out scoring definition.
+- **Computation.** Read-only timing hooks in the Gibbs loop measure burn-in and sampling. Initialization includes package loading and preparation. Sampling includes packaging the sampler's original return object. Postprocessing includes relabeling, scoring, the PSM and parameter summaries. Peak memory is the R process's Windows `PeakWorkingSet64` in MiB. Jobs ran in independent processes, sometimes concurrently. Elapsed times describe this machine, configuration and workload.
+
+## Reproduction
+
+From the repository root, change into `test/synthetic_simulation`. To run the main B12 chain, use `Rscript --vanilla native/fit_native.R . B12 main`. Use `chain2` as the final argument for its second chain.
+
+`Rscript --vanilla native/audit_native.R . require_complete` checks the actual training-data fingerprint, the PSM reconstructed from all posterior partitions, predictive probabilities, parameter dimensions, positive definiteness and energy decomposition for all 21 fit records. `Rscript --vanilla native/compare_native_chains.R .` produces the independent-chain comparison table. The 18 main fits and three second chains occupy about 8.0 MB.

@@ -1,8 +1,0 @@
-"component","size","region_counts","q_mode","selected","top_high_acid","top_high_standardized_mu","top_low_acid","top_low_standardized_mu","strongest_cor_acids","cor"
-1,48,"West Liguria=48",1,"palmitic/palmitoleic/stearic/linolenic/arachidic","oleic",1.5930661342844,"linoleic",-1.56091329430625,"palmitoleic/linolenic",-0.467224489357995
-2,64,"Inland Sardinia=64",2,"palmitic/oleic/linoleic/linolenic","arachidic",0.718894628061906,"eicosenoic",-1.01721998382491,"palmitic/linoleic",-0.368640213928284
-3,34,"Coastal Sardinia=33/Inland Sardinia=1",2,"palmitic/oleic/linoleic/arachidic","linoleic",1.45876706741713,"eicosenoic",-1.02087168346973,"oleic/linoleic",-0.757764301204361
-4,52,"Umbria=49/West Liguria=3",3,"palmitic/oleic/linoleic/linolenic/arachidic","oleic",1.05189562379524,"linoleic",-1.22999008106751,"oleic/linoleic",-0.825907808183774
-5,198,"South Apulia=196/Calabria=1/Sicily=1",4,"palmitic/palmitoleic/stearic/oleic/linoleic/linolenic/arachidic/eicosenoic","palmitoleic",1.0955074127474,"oleic",-0.961485618605499,"palmitic/oleic",-0.777294406514615
-6,123,"Calabria=55/Sicily=35/North Apulia=25/South Apulia=8",4,"palmitic/palmitoleic/stearic/oleic/linoleic/linolenic/arachidic/eicosenoic","eicosenoic",1.16718279153771,"linoleic",-0.683947937968976,"palmitic/oleic",-0.922624315845611
-7,50,"East Liguria=50",3,"palmitic/palmitoleic/stearic/oleic/linoleic/linolenic/arachidic","oleic",0.905582497025077,"arachidic",-2.31853983217138,"oleic/linoleic",-0.59127414491306

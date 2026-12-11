@@ -1,2 +1,0 @@
-"alpha","discount","G","Q","trunc_G","rho","prop","epsilon","b0","b1","psi_alpha","kappa","learn_alpha","learn_d","force_Qg"
-1,0,25,6,50,0.75,0.625,0.1,0.1,5e-05,2.5,0.5,TRUE,TRUE,FALSE
